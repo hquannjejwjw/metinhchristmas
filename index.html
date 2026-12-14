@@ -10,12 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: #020617; color: #f8fafc;
       font-family: 'Inter', sans-serif;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; overscroll-behavior: none;
     }
     #stage-wrap {
       --ui-scale: 1;
@@ -28,9 +30,21 @@
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      touch-action: manipulation;
     }
-    #stage-wrap.pseudo-fs,
-    #stage-wrap:fullscreen {
+    #stage-wrap.pseudo-fs {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    #stage-wrap:fullscreen,
+    #stage-wrap:-webkit-full-screen {
       width: 100vw !important;
       height: 100vh !important;
       max-width: none !important;
@@ -41,6 +55,7 @@
     canvas#game-canvas {
       display: block; width: 100%; height: 100%;
       image-rendering: pixelated; image-rendering: crisp-edges;
+      touch-action: none;
     }
     .pixel-font { font-family: 'Press Start 2P', monospace; }
 
@@ -428,6 +443,7 @@
         <button class="pbtn dark" id="btn-lang-menu" onclick="toggleLang()">🌐 VI / EN</button>
         <button class="pbtn dark" id="btn-ctrl-menu" onclick="toggleControlMode()">💻 PC</button>
         <button class="pbtn dark" id="btn-fs-menu" onclick="toggleFullscreen()">⛶ Toàn Màn Hình</button>
+        <button class="pbtn dark" id="btn-rename-menu" onclick="openNameGate()">✏️ Đổi Tên</button>
         <button class="pbtn dark" id="btn-mute-menu" onclick="toggleAudio()">🔊 Âm Thanh</button>
       </div>
       <div class="menu-footer" id="menu-footer">WASD: Di chuyển • E: Tương tác • Space/J: Chém • Q: Né • 1: Kiếm • Z/X/C: Chiêu • 2/3/4: Đồ</div>
@@ -573,7 +589,7 @@
         </div>
         <div id="chat-messages">Đang tải tin nhắn...</div>
         <div style="display:flex;gap:6px;">
-          <input id="chat-input" class="opt-input" style="flex:1;" maxlength="120" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" />
+          <input id="chat-input" class="opt-input" style="flex:1;" maxlength="30" placeholder="Nhập tin nhắn (tối đa 30 chữ)..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" />
           <button class="pbtn green" onclick="OnlineRace.sendChat()">Gửi</button>
         </div>
       </div>
@@ -608,12 +624,8 @@
     <div class="modal-bg" id="modal-options">
       <div class="modal-card">
         <div class="modal-head">
-          <h3 class="modal-title" id="opt-title">⚙️ Đặt Tên & Tùy Chọn Trò Chơi</h3>
+          <h3 class="modal-title" id="opt-title">⚙️ Tùy Chọn Trò Chơi</h3>
           <button class="pbtn dark" onclick="closeModals()">✕</button>
-        </div>
-        <div class="opt-group">
-          <label id="opt-name-lbl">Tên Nhân Vật Chính</label>
-          <input class="opt-input" id="opt-name-input" maxlength="16" value="" placeholder="Nhập tên nhân vật của bạn (bắt buộc)..." />
         </div>
         <div class="opt-group">
           <label id="opt-diff-lbl">Độ Khó</label>
@@ -819,15 +831,90 @@
 
     const SAVE_KEY = 'metinh_xmas_save_v6';
     const META_KEY = 'metinh_xmas_meta_v6';
+    const NAME_KEY = 'metinh_xmas_player_name_v1';
 
     let LANG = 'vi';
     let MODE = 'menu';
     let G = null;
     let godMode = false;
     let soundOn = true;
-    let gameOptions = { name: '', diff: 'normal', snow: 'med' };
+    let savedPlayerName = '';
+    try { savedPlayerName = (localStorage.getItem(NAME_KEY) || '').trim().slice(0, 16); } catch (e) {}
+    let gameOptions = { name: savedPlayerName, diff: 'normal', snow: 'med' };
     let introIndex = 0;
 
+    function savePlayerNamePref(name) {
+      const clean = (name || '').trim().slice(0, 16);
+      savedPlayerName = clean;
+      gameOptions.name = clean;
+      try {
+        if (clean) localStorage.setItem(NAME_KEY, clean);
+        else localStorage.removeItem(NAME_KEY);
+      } catch (e) {}
+      const rBtn = document.getElementById('btn-rename-menu');
+      if (rBtn) rBtn.textContent = clean ? `✏️ ${clean}` : '✏️ Đổi Tên';
+    }
+
+    function updateUIScale() {
+      const stage = document.getElementById('stage-wrap');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const sw = rect.width || window.innerWidth;
+      const sh = rect.height || window.innerHeight;
+      const scale = Math.max(0.35, Math.min(2.4, Math.min(sw / W, sh / H)));
+      stage.style.setProperty('--ui-scale', scale.toFixed(4));
+    }
+
+    function updateFullscreenButtons() {
+      const stage = document.getElementById('stage-wrap');
+      const nativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!nativeFs && stage && stage.dataset.nativeFs === '1') {
+        stage.dataset.nativeFs = '0';
+      }
+      const isFs = Boolean(nativeFs || (stage && stage.classList.contains('pseudo-fs')));
+      const mBtn = document.getElementById('btn-fs-menu');
+      const hBtn = document.getElementById('btn-fs-hud');
+      if (mBtn) mBtn.textContent = isFs ? (LANG === 'vi' ? '🗗 Thoát Toàn Màn' : '🗗 Exit Fullscreen') : (LANG === 'vi' ? '⛶ Toàn Màn Hình' : '⛶ Fullscreen');
+      if (hBtn) hBtn.textContent = isFs ? '🗗' : '⛶';
+      requestAnimationFrame(updateUIScale);
+      setTimeout(updateUIScale, 80);
+    }
+
+    async function toggleFullscreen() {
+      const stage = document.getElementById('stage-wrap');
+      if (!stage) return;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (e) {}
+        stage.classList.remove('pseudo-fs');
+        updateFullscreenButtons();
+        return;
+      }
+      if (stage.classList.contains('pseudo-fs')) {
+        stage.classList.remove('pseudo-fs');
+        updateFullscreenButtons();
+        return;
+      }
+      try {
+        if (stage.requestFullscreen) {
+          await stage.requestFullscreen();
+          stage.dataset.nativeFs = '1';
+        } else if (stage.webkitRequestFullscreen) {
+          stage.webkitRequestFullscreen();
+          stage.dataset.nativeFs = '1';
+        } else {
+          stage.classList.add('pseudo-fs');
+        }
+      } catch (e) {
+        stage.classList.add('pseudo-fs');
+      }
+      updateFullscreenButtons();
+    }
+
+    // Runtime entities
     let enemies = [];
     let bosses = [];
     let projectiles = [];
@@ -857,55 +944,6 @@
     let editLayoutMode = false;
     let selectedCtrlId = 'dpad';
     let touchMove = { x: 0, y: 0 };
-    let uiScale = 1;
-
-    function updateUIScale() {
-      const stage = document.getElementById('stage-wrap');
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        uiScale = Math.max(0.42, Math.min(1.65, Math.min(rect.width / W, rect.height / H)));
-        stage.style.setProperty('--ui-scale', uiScale.toFixed(4));
-      }
-    }
-
-    function updateFullscreenButtons() {
-      const stage = document.getElementById('stage-wrap');
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || (stage && stage.classList.contains('pseudo-fs')));
-      const mBtn = document.getElementById('btn-fs-menu');
-      const hBtn = document.getElementById('btn-fs-hud');
-      if (mBtn) mBtn.textContent = isFs ? (LANG === 'vi' ? '🗗 Thoát Toàn Màn' : '🗗 Exit Fullscreen') : (LANG === 'vi' ? '⛶ Toàn Màn Hình' : '⛶ Fullscreen');
-      if (hBtn) hBtn.textContent = isFs ? '🗗' : '⛶';
-      setTimeout(updateUIScale, 40);
-    }
-
-    async function toggleFullscreen() {
-      const stage = document.getElementById('stage-wrap');
-      if (!stage) return;
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fsEl) {
-        try {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        } catch (e) {}
-        stage.classList.remove('pseudo-fs');
-        updateFullscreenButtons();
-        return;
-      }
-      if (stage.classList.contains('pseudo-fs')) {
-        stage.classList.remove('pseudo-fs');
-        updateFullscreenButtons();
-        return;
-      }
-      try {
-        if (stage.requestFullscreen) await stage.requestFullscreen();
-        else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
-        else stage.classList.add('pseudo-fs');
-      } catch (e) {
-        stage.classList.add('pseudo-fs');
-      }
-      updateFullscreenButtons();
-    }
 
     function loadControlPrefs() {
       try {
@@ -3668,10 +3706,19 @@
     // ======================== MENU, OPTIONS, INTRO & ENDINGS ========================
     function openGameOptions() {
       closeModals();
-      const inp = document.getElementById('opt-name-input');
-      inp.value = gameOptions.name || '';
+      if (!gameOptions.name && !savedPlayerName) {
+        openNameGate();
+        return;
+      }
       document.getElementById('modal-options').style.display = 'flex';
-      setTimeout(() => inp.focus(), 50);
+    }
+    function openNameGate() {
+      closeModals();
+      const gate = document.getElementById('name-gate');
+      const inp = document.getElementById('gate-name-input');
+      if (inp) inp.value = savedPlayerName || gameOptions.name || '';
+      if (gate) gate.style.display = 'flex';
+      setTimeout(() => { if (inp) inp.focus(); }, 40);
     }
     function confirmGateName() {
       const inp = document.getElementById('gate-name-input');
@@ -3681,7 +3728,8 @@
         showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên trước khi vào sảnh!' : '⚠️ Please enter your name first!', true);
         return;
       }
-      gameOptions.name = val;
+      savePlayerNamePref(val);
+      if (G) { G.name = val; saveGame(); updateHUD(); }
       document.getElementById('name-gate').style.display = 'none';
       if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
     }
@@ -3701,13 +3749,13 @@
       initSnow();
     }
     function startNewGameFromOptions() {
-      const val = document.getElementById('opt-name-input').value.trim();
+      const val = (savedPlayerName || gameOptions.name || '').trim();
       if (!val) {
-        document.getElementById('opt-name-input').focus();
-        showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên nhân vật trước khi bắt đầu!' : '⚠️ Please enter a character name first!', true);
+        closeModals();
+        openNameGate();
         return;
       }
-      gameOptions.name = val;
+      savePlayerNamePref(val);
       closeModals();
       G = createFreshState();
       unlockAch('ach_start');
@@ -4057,8 +4105,24 @@
     document.addEventListener('fullscreenchange', updateFullscreenButtons);
     document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
 
-    // ======================== ONLINE RACE, LIVE PLAYERS, CHAT & INVITES ========================
+    // Chặn phóng to màn hình khi chạm 2 lần liên tiếp (double-tap zoom) trên thiết bị cảm ứng
+    let lastTouchEndAt = 0;
+    document.addEventListener('touchend', ev => {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      const now = Date.now();
+      if (now - lastTouchEndAt <= 320) {
+        ev.preventDefault();
+      }
+      lastTouchEndAt = now;
+    }, { passive: false });
+    document.addEventListener('dblclick', ev => {
+      if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+      ev.preventDefault();
+    }, { passive: false });
+
+    // ======================== ONLINE RACE & SPEEDRUN LEADERBOARD (FIREBASE) ========================
     const OnlineRace = (() => {
+      // ======= CẤU HÌNH FIREBASE CỦA hquanxmetinh =======
       const firebaseConfig = {
         apiKey: "AIzaSyDFQlgsMhUrnRIuOoWgt7QJsK-12RI_WpQ",
         authDomain: "hquanxmetinh.firebaseapp.com",
@@ -4069,6 +4133,7 @@
         appId: "1:153522261755:web:cf8c2cb01cdcc5d4a3ea5e",
         measurementId: "G-Q27B66N09R"
       };
+      // ==================================================
 
       const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
       let db = null;
@@ -4145,7 +4210,7 @@
       function sendChat() {
         if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
         const inp = document.getElementById('chat-input');
-        const text = (inp ? inp.value : '').trim();
+        const text = (inp ? inp.value : '').trim().slice(0, 30);
         if (!text) return;
         const sender = getPlayerName();
         if (!sender) return showToast('⚠️ Bạn cần nhập tên trước khi chat!', true);
@@ -4153,7 +4218,7 @@
         db.ref('global_chat').push({
           id: myId,
           name: sender,
-          text: text.slice(0, 120),
+          text,
           ts: firebase.database.ServerValue.TIMESTAMP
         });
       }
@@ -4546,8 +4611,16 @@
       initSnow();
       initMobileControls();
       refreshTexts();
+      const gate = document.getElementById('name-gate');
       const gateInp = document.getElementById('gate-name-input');
-      if (gateInp) gateInp.focus();
+      if (savedPlayerName) {
+        savePlayerNamePref(savedPlayerName);
+        if (gate) gate.style.display = 'none';
+        if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(savedPlayerName);
+      } else {
+        if (gate) gate.style.display = 'flex';
+        if (gateInp) gateInp.focus();
+      }
       lastTime = performance.now();
       requestAnimationFrame(loop);
     };
