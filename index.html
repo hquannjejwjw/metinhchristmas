@@ -2373,13 +2373,9 @@
         if (G.q.bridge) {
           openDialogue(n, LANG === 'vi' ? 'Cầu đã mở, cháu cứ tự nhiên sang Rừng Thông Tuyết nhé!' : 'The bridge is open, feel free to cross!');
         } else {
-          openDialogue(n, LANG === 'vi' ? 'Đứng lại! Cầu sang Rừng Thông bị ta chặn rồi! Đưa ta 1 Trà Gừng Nóng hoặc 20 Xu Băng thì ta mới mở cầu!' : 'Halt! Give me 1 Hot Ginger Tea or 20 Frost Coins to cross the bridge!', [
-            { label: '🍵 Đưa 1 Trà Gừng', cls: 'green', fn: () => {
-              if (G.inv.tea > 0) { G.inv.tea--; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateQuestPanel(); saveGame(); }
-              else showToast('❌ Không có Trà Gừng!');
-            }},
-            { label: '❄️ Trả 20 Xu Băng', cls: 'gold', fn: () => {
-              if (G.p.coins >= 20) { G.p.coins -= 20; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
+          openDialogue(n, LANG === 'vi' ? 'Đứng lại! Cầu sang Rừng Thông bị ta chặn rồi! Trả ta 300 Xu Băng thì ta mới mở cầu!' : 'Halt! Pay me 300 Frost Coins to cross the bridge!', [
+            { label: '❄️ Trả 300 Xu Băng', cls: 'gold', fn: () => {
+              if (G.p.coins >= 300) { G.p.coins -= 300; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
               else showToast(T('toastNoCoins'));
             }},
             { label: LANG === 'vi' ? 'Để sau' : 'Later' }
@@ -2389,13 +2385,9 @@
         if (G.q.gate) {
           openDialogue(n, LANG === 'vi' ? 'Cổng Băng đã mở, phía trước là Hồ Đóng Băng!' : 'The Ice Gate is open!');
         } else {
-          openDialogue(n, LANG === 'vi' ? 'Ta là Chú Tặc Kèo gác Cổng Băng! Phải có Than Me Cổ (từ Gấu Tuyết Khổng Lồ trong rừng) hoặc trả 50 Xu Băng ta mới mở cổng!' : 'Need Ancient Ember (from Giant Frost Bear) or 50 Frost Coins to open the Ice Gate!', [
-            { label: '🔥 Đưa xem Than Me Cổ', cls: 'green', fn: () => {
-              if (G.q.ember) { G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateQuestPanel(); saveGame(); }
-              else showToast('❌ Chưa có Than Me Cổ!');
-            }},
-            { label: '❄️ Trả 50 Xu Băng', cls: 'gold', fn: () => {
-              if (G.p.coins >= 50) { G.p.coins -= 50; G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
+          openDialogue(n, LANG === 'vi' ? 'Ta là Chú Tặc Kèo gác Cổng Băng! Phải trả 600 Xu Băng ta mới mở cổng!' : 'I am Chú Tặc Kèo guarding the Ice Gate! Pay 600 Frost Coins to open the gate!', [
+            { label: '❄️ Trả 600 Xu Băng', cls: 'gold', fn: () => {
+              if (G.p.coins >= 600) { G.p.coins -= 600; G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
               else showToast(T('toastNoCoins'));
             }},
             { label: LANG === 'vi' ? 'Đóng' : 'Close' }
