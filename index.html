@@ -350,11 +350,65 @@
       padding: 6px 8px; border-bottom: 1px solid #334155;
     }
     .online-item:last-child { border-bottom: none; }
+
+    /* Name Gate Screen (Before Menu) */
+    #name-gate {
+      position: absolute; inset: 0; z-index: 65;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 40%, rgba(15,23,42,0.88), rgba(2,6,23,0.97));
+      backdrop-filter: blur(4px);
+    }
+    .gate-card {
+      width: 420px; max-width: calc(92% / max(0.45, var(--ui-scale)));
+      background: #0f172a; border: 2px solid #facc15; border-radius: 14px; padding: 20px 22px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.85);
+      transform: scale(var(--ui-scale)); transform-origin: center center;
+    }
+
+    /* Global Chat Box & Invite Popup */
+    #chat-modal {
+      position: absolute; inset: 0; z-index: 55; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(2,6,23,0.65); padding: 12px;
+    }
+    .chat-card {
+      width: 440px; max-width: calc(94% / max(0.45, var(--ui-scale)));
+      background: #0f172a; border: 2px solid #38bdf8; border-radius: 12px; padding: 12px 14px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+      transform: scale(var(--ui-scale)); transform-origin: center center;
+    }
+    #chat-messages {
+      height: 210px; overflow-y: auto; background: #1e293b; border: 1px solid #334155;
+      border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .chat-msg { line-height: 1.35; word-break: break-word; }
+    .chat-msg .who { font-weight: 800; color: #38bdf8; }
+    .chat-msg.me .who { color: #fde047; }
+
+    #invite-popup {
+      position: absolute; top: calc(52px * var(--ui-scale)); right: calc(10px * var(--ui-scale));
+      z-index: 62; display: none; width: 290px;
+      background: rgba(15,23,42,0.96); border: 2px solid #22c55e; border-radius: 12px; padding: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+      transform: scale(var(--ui-scale)); transform-origin: top right;
+    }
   </style>
 </head>
 <body>
   <div id="stage-wrap">
     <canvas id="game-canvas" width="960" height="540"></canvas>
+
+    <!-- NAME ENTRY GATE (BEFORE MAIN MENU) -->
+    <div id="name-gate">
+      <div class="gate-card">
+        <div class="menu-badge" style="margin-bottom:10px;">🎄 METỊNH CHRISTMAS RPG</div>
+        <h2 style="margin:0 0 6px;font-size:18px;color:#fef08a;" id="gate-title">Nhập Tên Nhân Vật Của Bạn</h2>
+        <p style="margin:0 0 14px;font-size:12px;color:#94a3b8;" id="gate-sub">Bắt buộc nhập tên để vào sảnh và chơi cùng bạn bè</p>
+        <input class="opt-input" id="gate-name-input" maxlength="16" placeholder="Nhập tên của bạn..." onkeydown="if(event.key==='Enter') confirmGateName()" />
+        <button class="pbtn gold" style="width:100%;margin-top:12px;padding:10px;font-size:13px;" onclick="confirmGateName()" id="gate-btn">🎄 Vào Sảnh Game</button>
+      </div>
+    </div>
 
     <!-- MAIN MENU -->
     <div id="menu-screen">
@@ -367,6 +421,7 @@
         <button class="pbtn gold" id="btn-start" onclick="openGameOptions()">▶ Bắt Đầu Chơi</button>
         <button class="pbtn green" id="btn-continue" style="display:none;" onclick="continueSavedGame()">⏯ Tiếp Tục</button>
         <button class="pbtn blue" id="btn-online-menu" onclick="OnlineRace.openModal()">🏁 Đua Online & BXH</button>
+        <button class="pbtn green" id="btn-chat-menu" onclick="OnlineRace.openChat()">💬 Chat</button>
         <button class="pbtn blue" id="btn-endings" onclick="openModal('endings')">🏆 Kết Thúc (0/3)</button>
         <button class="pbtn dark" id="btn-ach-menu" onclick="openModal('ach')">🏅 Thành Tựu</button>
         <button class="pbtn dark" id="btn-guide-menu" onclick="openModal('guide')">❓ Hướng Dẫn</button>
@@ -421,6 +476,7 @@
           <button class="hud-btn" id="btn-ctrl-hud" onclick="toggleControlMode()">💻 PC</button>
           <button class="hud-btn" id="btn-edit-mobile" style="display:none;border-color:#facc15;color:#fef08a;" onclick="toggleMobileEditMode()">🎛️ Chỉnh Nút</button>
           <button class="hud-btn" id="btn-online-hud" style="border-color:#38bdf8;color:#bae6fd;" onclick="OnlineRace.openModal()">🏁 Online</button>
+          <button class="hud-btn" id="btn-chat-hud" style="border-color:#22c55e;color:#86efac;" onclick="OnlineRace.openChat()">💬 Chat</button>
           <button class="hud-btn" id="btn-fs-hud" title="Toàn màn hình" onclick="toggleFullscreen()">⛶</button>
           <button class="hud-btn" id="btn-mute-hud" onclick="toggleAudio()">🔊</button>
           <button class="hud-btn" id="btn-menu-hud" onclick="returnToMenu()">🏠</button>
@@ -497,6 +553,31 @@
 
     <!-- TOASTS -->
     <div id="toast-wrap"></div>
+
+    <!-- INCOMING RACE INVITE POPUP -->
+    <div id="invite-popup">
+      <div style="font-size:12px;font-weight:800;color:#86efac;margin-bottom:4px;">📨 LỜI MỜI ĐUA ONLINE</div>
+      <div id="invite-text" style="font-size:12.5px;color:#f8fafc;margin-bottom:10px;line-height:1.4;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="pbtn green" style="flex:1;" onclick="OnlineRace.acceptInvite()">✅ Chấp Nhận</button>
+        <button class="pbtn red" style="flex:1;" onclick="OnlineRace.declineInvite()">✕ Từ Chối</button>
+      </div>
+    </div>
+
+    <!-- GLOBAL CHAT MODAL -->
+    <div id="chat-modal" onclick="if(event.target===this) OnlineRace.closeChat()">
+      <div class="chat-card">
+        <div class="modal-head" style="margin-bottom:4px;">
+          <h3 class="modal-title" style="color:#38bdf8;">💬 Kênh Chat Trực Tuyến</h3>
+          <button class="pbtn dark" onclick="OnlineRace.closeChat()">✕</button>
+        </div>
+        <div id="chat-messages">Đang tải tin nhắn...</div>
+        <div style="display:flex;gap:6px;">
+          <input id="chat-input" class="opt-input" style="flex:1;" maxlength="120" placeholder="Nhập tin nhắn..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" />
+          <button class="pbtn green" onclick="OnlineRace.sendChat()">Gửi</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ONLINE RACE LIVE HUD -->
     <div id="race-hud">
@@ -3592,6 +3673,18 @@
       document.getElementById('modal-options').style.display = 'flex';
       setTimeout(() => inp.focus(), 50);
     }
+    function confirmGateName() {
+      const inp = document.getElementById('gate-name-input');
+      const val = inp.value.trim();
+      if (!val) {
+        inp.focus();
+        showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên trước khi vào sảnh!' : '⚠️ Please enter your name first!', true);
+        return;
+      }
+      gameOptions.name = val;
+      document.getElementById('name-gate').style.display = 'none';
+      if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
+    }
     function setDiff(d) {
       gameOptions.diff = d;
       document.querySelectorAll('.dbtn').forEach(b => {
@@ -3608,22 +3701,21 @@
       initSnow();
     }
     function startNewGameFromOptions() {
-      const inp = document.getElementById('opt-name-input');
-      const val = inp.value.trim();
+      const val = document.getElementById('opt-name-input').value.trim();
       if (!val) {
-        inp.focus();
-        showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên nhân vật trước khi bắt đầu!' : '⚠️ Please enter your character name first!', true);
+        document.getElementById('opt-name-input').focus();
+        showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên nhân vật trước khi bắt đầu!' : '⚠️ Please enter a character name first!', true);
         return;
       }
       gameOptions.name = val;
       closeModals();
       G = createFreshState();
-      if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
       unlockAch('ach_start');
       document.getElementById('menu-screen').style.display = 'none';
       document.getElementById('ending-screen').style.display = 'none';
       MODE = 'intro';
       introIndex = 0;
+      if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
       showIntroScene();
     }
     function showIntroScene() {
@@ -3652,6 +3744,8 @@
         const s = JSON.parse(localStorage.getItem(SAVE_KEY));
         if (!s) return openGameOptions();
         G = s;
+        if (gameOptions.name && gameOptions.name.trim()) G.name = gameOptions.name.trim();
+        else gameOptions.name = G.name || '';
         recalcMaxHp();
         document.getElementById('menu-screen').style.display = 'none';
         document.getElementById('hud').style.display = 'block';
@@ -3958,7 +4052,12 @@
       keys[ev.code] = false;
     });
 
-    // ======================== ONLINE RACE & SPEEDRUN LEADERBOARD ========================
+    window.addEventListener('resize', updateUIScale);
+    window.addEventListener('orientationchange', () => setTimeout(updateUIScale, 120));
+    document.addEventListener('fullscreenchange', updateFullscreenButtons);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+
+    // ======================== ONLINE RACE, LIVE PLAYERS, CHAT & INVITES ========================
     const OnlineRace = (() => {
       const firebaseConfig = {
         apiKey: "AIzaSyDFQlgsMhUrnRIuOoWgt7QJsK-12RI_WpQ",
@@ -3990,6 +4089,11 @@
       let lastSync = 0;
       let opponents = {};
       let roomRef = null;
+      let lastPresenceSync = 0;
+      let presenceRef = null;
+      let unreadChat = 0;
+      let chatOpen = false;
+      let pendingInvite = null;
 
       function formatTime(ms) {
         const totalSec = Math.max(0, ms / 1000);
@@ -4001,18 +4105,133 @@
 
       function getPlayerName() {
         const inp = document.getElementById('ol-name');
-        const raw = (inp && inp.value.trim()) ? inp.value.trim() : ((G && G.name) || gameOptions.name || '');
-        return raw.trim().slice(0, 16);
+        const fallback = (G && G.name) || gameOptions.name || '';
+        return (inp && inp.value.trim() ? inp.value.trim() : fallback).trim().slice(0, 16);
       }
 
       function setPresenceName(name) {
         const inp = document.getElementById('ol-name');
-        if (inp && name) inp.value = name;
-        syncPresence();
+        if (inp) inp.value = name || '';
+        syncPresence(true);
       }
 
-      let lastPresenceSync = 0;
-      let presenceRef = null;
+      function updateChatBadges() {
+        const txt = unreadChat > 0 ? `💬 Chat (${unreadChat})` : '💬 Chat';
+        const mBtn = document.getElementById('btn-chat-menu');
+        const hBtn = document.getElementById('btn-chat-hud');
+        if (mBtn) mBtn.textContent = txt;
+        if (hBtn) hBtn.textContent = txt;
+      }
+
+      function openChat() {
+        closeModals();
+        chatOpen = true;
+        unreadChat = 0;
+        updateChatBadges();
+        document.getElementById('chat-modal').style.display = 'flex';
+        const box = document.getElementById('chat-messages');
+        if (box) box.scrollTop = box.scrollHeight;
+        setTimeout(() => {
+          const inp = document.getElementById('chat-input');
+          if (inp) inp.focus();
+        }, 40);
+      }
+
+      function closeChat() {
+        chatOpen = false;
+        document.getElementById('chat-modal').style.display = 'none';
+      }
+
+      function sendChat() {
+        if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
+        const inp = document.getElementById('chat-input');
+        const text = (inp ? inp.value : '').trim();
+        if (!text) return;
+        const sender = getPlayerName();
+        if (!sender) return showToast('⚠️ Bạn cần nhập tên trước khi chat!', true);
+        inp.value = '';
+        db.ref('global_chat').push({
+          id: myId,
+          name: sender,
+          text: text.slice(0, 120),
+          ts: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+
+      function watchChatAndInvites() {
+        if (!db) return;
+        let firstLoad = true;
+        db.ref('global_chat').limitToLast(30).on('value', snap => {
+          const box = document.getElementById('chat-messages');
+          const msgs = [];
+          snap.forEach(ch => { msgs.push(ch.val()); });
+          if (box) {
+            box.innerHTML = msgs.length
+              ? msgs.map(m => `<div class="chat-msg ${m.id === myId ? 'me' : ''}"><span class="who">${m.name}:</span> <span>${String(m.text || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span></div>`).join('')
+              : '<div style="color:#94a3b8;">Chưa có tin nhắn nào. Hãy gửi lời chào!</div>';
+            box.scrollTop = box.scrollHeight;
+          }
+          if (!firstLoad && !chatOpen && msgs.length) {
+            const last = msgs[msgs.length - 1];
+            if (last && last.id !== myId) {
+              unreadChat++;
+              updateChatBadges();
+            }
+          }
+          firstLoad = false;
+        });
+
+        db.ref('invites/' + myId).on('value', snap => {
+          const inv = snap.val();
+          const pop = document.getElementById('invite-popup');
+          if (!inv || !inv.roomCode) {
+            pendingInvite = null;
+            if (pop) pop.style.display = 'none';
+            return;
+          }
+          pendingInvite = inv;
+          const txt = document.getElementById('invite-text');
+          if (txt) txt.innerHTML = `<strong>${inv.fromName}</strong> mời bạn vào phòng đua <strong>#${inv.roomCode}</strong>!`;
+          if (pop) pop.style.display = 'block';
+        });
+      }
+
+      function invitePlayer(targetId, targetName) {
+        if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
+        const myName = getPlayerName();
+        if (!myName) return showToast('⚠️ Vui lòng nhập tên trước khi mời!', true);
+        if (!roomCode) {
+          const code = Math.floor(1000 + Math.random() * 9000).toString();
+          isHost = true;
+          enterRoom(code);
+        }
+        db.ref('invites/' + targetId).set({
+          fromId: myId,
+          fromName: myName,
+          roomCode,
+          ts: firebase.database.ServerValue.TIMESTAMP
+        });
+        showToast(`📨 Đã gửi lời mời tới ${targetName}!`, true);
+      }
+
+      function acceptInvite() {
+        if (!pendingInvite || !pendingInvite.roomCode) return;
+        const code = pendingInvite.roomCode;
+        if (db) db.ref('invites/' + myId).remove();
+        document.getElementById('invite-popup').style.display = 'none';
+        isHost = false;
+        closeChat();
+        openModal();
+        switchTab('room');
+        enterRoom(code);
+        showToast(`🚪 Đã vào phòng đua #${code}!`, true);
+      }
+
+      function declineInvite() {
+        if (db) db.ref('invites/' + myId).remove();
+        pendingInvite = null;
+        document.getElementById('invite-popup').style.display = 'none';
+      }
 
       function syncPresence(force = false) {
         if (!db) return;
@@ -4060,9 +4279,11 @@
             return `<div class="online-item">
               <div>
                 <strong>${isMe ? '⭐ ' : '🟢 '}${p.name}</strong>
-                <div style="font-size:11px;color:#94a3b8;">📍 ${p.map || 'Ngoài Sảnh'}</div>
+                <div style="font-size:11px;color:#94a3b8;">📍 ${p.map || 'Ngoài Sảnh'} • ${p.racing ? '🏁 Đang đua' : `${p.progress || 0}%`}</div>
               </div>
-              <span style="color:${p.racing ? '#facc15' : '#38bdf8'};font-weight:800;font-size:11.5px;">${p.racing ? '🏁 Đang đua' : `${p.progress || 0}%`}</span>
+              ${isMe
+                ? '<span style="color:#fde047;font-weight:800;font-size:11px;">Bạn</span>'
+                : `<button class="pbtn green" style="padding:4px 9px;font-size:11px;" onclick="OnlineRace.invitePlayer('${p.id}','${String(p.name).replace(/'/g, '')}')">📨 Mời</button>`}
             </div>`;
           }).join('');
         });
@@ -4071,15 +4292,15 @@
       if (db) {
         syncPresence(true);
         watchLivePlayers();
+        watchChatAndInvites();
       }
 
       function openModal() {
         closeModals();
         const inp = document.getElementById('ol-name');
-        if (inp && ((G && G.name) || gameOptions.name)) inp.value = (G && G.name) || gameOptions.name;
+        if (inp) inp.value = (G && G.name) || gameOptions.name || '';
         document.getElementById('modal-online').style.display = 'flex';
         syncPresence(true);
-        watchLivePlayers();
         loadLeaderboard();
       }
 
@@ -4094,17 +4315,18 @@
         document.getElementById('tab-room-btn').classList.toggle('active', tab === 'room');
         document.getElementById('tab-live-btn').classList.toggle('active', tab === 'live');
         document.getElementById('tab-lb-btn').classList.toggle('active', tab === 'lb');
-        if (tab === 'live') watchLivePlayers();
         if (tab === 'lb') loadLeaderboard();
       }
 
       function createRoom() {
         if (!db) return showToast('⚠️ Bạn chưa dán firebaseConfig của hquanxmetinh vào code!', true);
-        if (!getPlayerName()) {
+        const pname = getPlayerName();
+        if (!pname) {
           const inp = document.getElementById('ol-name');
           if (inp) inp.focus();
-          return showToast('⚠️ Vui lòng nhập tên người chơi trước!', true);
+          return showToast('⚠️ Vui lòng nhập tên người chơi trước khi tạo phòng!', true);
         }
+        gameOptions.name = pname;
         const code = Math.floor(1000 + Math.random() * 9000).toString();
         isHost = true;
         enterRoom(code);
@@ -4112,11 +4334,13 @@
 
       function joinRoom() {
         if (!db) return showToast('⚠️ Bạn chưa dán firebaseConfig của hquanxmetinh vào code!', true);
-        if (!getPlayerName()) {
+        const pname = getPlayerName();
+        if (!pname) {
           const inp = document.getElementById('ol-name');
           if (inp) inp.focus();
-          return showToast('⚠️ Vui lòng nhập tên người chơi trước!', true);
+          return showToast('⚠️ Vui lòng nhập tên người chơi trước khi vào phòng!', true);
         }
+        gameOptions.name = pname;
         const code = document.getElementById('ol-code').value.trim();
         if (!/^\d{4}$/.test(code)) return showToast('❌ Vui lòng nhập đúng mã phòng 4 chữ số!');
         isHost = false;
@@ -4163,17 +4387,14 @@
           document.getElementById('race-opponents').textContent = hudLines.length ? hudLines.join(' | ') : 'Đang đua 1 mình';
 
           if (data.status === 'racing' && !raceRunning) {
-            const pName = getPlayerName();
-            if (!pName) {
-              showToast('⚠️ Vui lòng nhập tên trước khi bắt đầu đua!', true);
-              return;
-            }
+            const pname = getPlayerName();
+            if (!pname) return;
             raceRunning = true;
             raceStartTime = data.startTime || Date.now();
             document.getElementById('race-hud').style.display = 'block';
             closeModal();
             if (MODE !== 'play') {
-              gameOptions.name = pName;
+              gameOptions.name = pname;
               G = createFreshState();
               document.getElementById('menu-screen').style.display = 'none';
               document.getElementById('ending-screen').style.display = 'none';
@@ -4194,6 +4415,12 @@
 
       function startRace() {
         if (!roomRef || !isHost) return;
+        const pname = getPlayerName();
+        if (!pname) {
+          const inp = document.getElementById('ol-name');
+          if (inp) inp.focus();
+          return showToast('⚠️ Bạn phải nhập tên trước khi bắt đầu đua!', true);
+        }
         roomRef.update({ status: 'racing', startTime: Date.now(), winner: null });
       }
 
@@ -4213,7 +4440,7 @@
       }
 
       function syncPlayer(mapId, x, y, progressPercent) {
-        syncPresence();
+        syncPresence(false);
         if (raceRunning) {
           document.getElementById('race-timer').textContent = '⏱️ ' + formatTime(Date.now() - raceStartTime);
         }
@@ -4222,7 +4449,7 @@
         if (now - lastSync < 200) return;
         lastSync = now;
         roomRef.child('players/' + myId).update({
-          name: getPlayerName(),
+          name: getPlayerName() || 'Ẩn danh',
           map: mapId,
           x: Math.round(x),
           y: Math.round(y),
@@ -4257,7 +4484,7 @@
       function onGameWin() {
         if (!db) return;
         const elapsed = raceStartTime ? (Date.now() - raceStartTime) : 0;
-        const name = getPlayerName();
+        const name = getPlayerName() || 'Ẩn danh';
         if (elapsed > 1000) {
           db.ref('leaderboard').push({
             name,
@@ -4297,22 +4524,20 @@
         });
       }
 
-      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName };
+      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite };
     })();
 
     // ======================== MAIN GAME LOOP ========================
     function loop(now) {
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+      if (typeof OnlineRace !== 'undefined' && MODE !== 'play') {
+        OnlineRace.syncPlayer('menu', 0, 0, 0);
+      }
       if (MODE === 'menu' || MODE === 'intro') renderMenuBG(now);
       else if (MODE === 'play' && G) { updatePlay(dt); renderPlay(now); }
       requestAnimationFrame(loop);
     }
-
-    window.addEventListener('resize', updateUIScale);
-    window.addEventListener('orientationchange', () => setTimeout(updateUIScale, 120));
-    document.addEventListener('fullscreenchange', updateFullscreenButtons);
-    document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
 
     window.onload = function () {
       updateUIScale();
@@ -4321,6 +4546,8 @@
       initSnow();
       initMobileControls();
       refreshTexts();
+      const gateInp = document.getElementById('gate-name-input');
+      if (gateInp) gateInp.focus();
       lastTime = performance.now();
       requestAnimationFrame(loop);
     };
