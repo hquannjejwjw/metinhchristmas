@@ -614,6 +614,7 @@
       <h2 id="end-title"></h2>
       <p id="end-desc"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="pbtn blue" id="end-explore" style="display:none;" onclick="continueExploringAfterWin()">▶ Tiếp Tục Khám Phá</button>
         <button class="pbtn gold" id="end-respawn" style="display:none;" onclick="respawnAtCheckpoint()">✨ Hồi Sinh Tại Điểm Spawn</button>
         <button class="pbtn green" id="end-replay" onclick="openGameOptions()">↻ Chơi Lại</button>
         <button class="pbtn dark" id="end-menu" onclick="returnToMenu()">🏠 Menu Chính</button>
@@ -1041,6 +1042,7 @@
         bossWyrm: '🔥 XÍCH LONG CỔ ĐẠI (ẨN)',
         bossChimera: '🌈 THẦN THÚ CẦU VỒNG (ẨN)',
         bossOuter: '🌌 BÓNG MA RÌA TUYẾT (NGOÀI RÌA)',
+        bossDuck: '🦆 VỊCH QUỐC PRIME (CÚP VÀNG)',
         lockedEnding: '🔒 Chưa mở khóa',
         mapNames: {
           world: 'Làng Metịnh & Miền Tuyết',
@@ -1097,6 +1099,7 @@
         bossWyrm: '🔥 ANCIENT CRIMSON WYRM (HIDDEN)',
         bossChimera: '🌈 RAINBOW CHIMERA (HIDDEN)',
         bossOuter: '🌌 BORDER PHANTOM (OUTER EDGE)',
+        bossDuck: '🦆 VỊCH QUỐC PRIME (GOLDEN CUP)',
         lockedEnding: '🔒 Locked',
         mapNames: {
           world: 'Metịnh Village & Snowlands',
@@ -1475,7 +1478,7 @@
           armorId: null, ownedArmors: [],
           relics: [],
           dashT: 0, dashCd: 0, atkT: 0, atkCd: 0, invulnT: 0,
-          buffT: 0, stickT: 0,
+          buffT: 0, stickT: 0, itemUseCd: 0, pillarCd: 0,
           holyCd: 0, burnT: 0, burnCd: 0, burnBossId: null,
           prismShield: true, prismCd: 0
         },
@@ -1515,14 +1518,45 @@
     // ======================== ENTITY SPAWNING ========================
     function makeBoss(id, nameKey, x, y, hp, phases, col, ultType, r = 24, zone = null) {
       const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.25 : 1;
-      const maxHp = Math.round(hp * mult);
+      const phaseHpMult = phases >= 2 ? 1.8 : 1; // Tăng thêm 80% máu cho các boss 2 dạng và boss cuối
+      const maxHp = Math.round(hp * 4 * phaseHpMult * mult);
       return {
         id, nameKey, x, y, homeX: x, homeY: y, r, col,
-        hp: maxHp, maxHp, phase: 1, maxPhases: phases,
+        hp: maxHp, maxHp, basePhaseHp: maxHp, phase: 1, maxPhases: phases,
         alive: true, ultType, zone, dmgMult: id === 'final' ? 1.3 : 1,
         atkCd: 1.5, ultCd: 6.5, volleyCount: 0,
         screenCd: 15.0, hitFlash: 0, engaged: false
       };
+    }
+
+    function resetBossesToHome(silent = false) {
+      let anyReset = false;
+      for (const b of bosses) {
+        if (!b.alive) continue;
+        const moved = Math.hypot(b.x - b.homeX, b.y - b.homeY) > 6;
+        if (b.engaged || b.hp < b.maxHp || b.phase > 1 || moved) {
+          b.x = b.homeX;
+          b.y = b.homeY;
+          b.phase = 1;
+          b.maxHp = b.basePhaseHp || b.maxHp;
+          b.hp = b.maxHp;
+          b.engaged = false;
+          b.volleyCount = 0;
+          b.atkCd = 1.5;
+          b.ultCd = 6.5;
+          b.screenCd = 15.0;
+          b.hitFlash = 0;
+          anyReset = true;
+        }
+      }
+      if (anyReset) {
+        bossAoEs = [];
+        projectiles = projectiles.filter(pr => pr.from !== 'boss');
+        screenAoEWarn = 0;
+        if (!silent) {
+          showToast(LANG === 'vi' ? '🔄 Boss đã hồi đầy máu và trở về vị trí cũ!' : '🔄 Bosses fully healed and returned to their posts!');
+        }
+      }
     }
 
     function spawnMapEntities(mapKey) {
@@ -1552,8 +1586,9 @@
         if (!G.q.bossBear) bosses.push(makeBoss('bear', 'bossBear', 48 * TILE, 29 * TILE, 650, 1, '#e2e8f0', 'bear_slam', 24));
         if (!G.q.bossGolem) bosses.push(makeBoss('golem', 'bossGolem', 79 * TILE, 23 * TILE, 780, 1, '#38bdf8', 'ice_ring', 24));
         if (!G.q.bossVampire) bosses.push(makeBoss('vampire', 'bossVampire', 44 * TILE, 3 * TILE, 1150, 2, '#be123c', 'vamp_nova', 22, 'sec_vamp'));
+        if (!G.q.bossDuck) bosses.push(makeBoss('duck', 'bossDuck', 9 * TILE, 33 * TILE, 40, 1, '#facc15', 'duck_cup', 22));
       } else if (mapKey === 'hill') {
-        if (!G.q.bossFinal) bosses.push(makeBoss('final', 'bossName', 22 * TILE, 10 * TILE, 1450, 3, '#0284c7', 'ice_prison', 28));
+        bosses.push(makeBoss('final', 'bossName', 22 * TILE, 10 * TILE, 1450, 3, '#0284c7', 'ice_prison', 28));
       } else if (mapKey === 'volcano') {
         if (!G.q.bossDragon) bosses.push(makeBoss('dragon', 'bossDragon', 26 * TILE, 15 * TILE, 1300, 2, '#ea580c', 'meteor_rain', 26));
         if (!G.q.bossWyrm) bosses.push(makeBoss('wyrm', 'bossWyrm', 4 * TILE, 15 * TILE, 1250, 2, '#facc15', 'wyrm_burst', 22, 'sec_wyrm'));
@@ -1569,6 +1604,7 @@
     }
 
     function changeMap(mapKey, tx, ty) {
+      resetBossesToHome(true);
       G.map = mapKey;
       G.p.x = tx * TILE;
       G.p.y = ty * TILE;
@@ -1599,16 +1635,37 @@
     }
 
     function addSword(id) {
+      if (!G.p.ownedSwords) G.p.ownedSwords = ['s1'];
       if (!G.p.ownedSwords.includes(id)) {
         G.p.ownedSwords.push(id);
-        G.p.swordId = id;
-        G.p.swordEquipped = true;
-        AudioSys.quest();
-        showToast(`⚔️ ${SWORDS[id].name[LANG]}!`, true);
-        if (G.p.ownedSwords.length >= 5) unlockAch('ach_swords5');
-      } else {
-        G.p.swordId = id;
       }
+      G.p.swordId = id;
+      G.p.swordEquipped = true;
+      AudioSys.quest();
+      showToast(`⚔️ ${SWORDS[id].name[LANG]}!`, true);
+      if (G.p.ownedSwords.length >= 5) unlockAch('ach_swords5');
+      updateHUD();
+      saveGame();
+    }
+
+    function equipSword(id) {
+      if (!G.p.ownedSwords.includes(id)) return;
+      G.p.swordId = id;
+      G.p.swordEquipped = true;
+      updateHUD();
+      renderSwordsModal();
+    }
+
+    function addArmor(id) {
+      if (!G.p.ownedArmors) G.p.ownedArmors = [];
+      if (!G.p.ownedArmors.includes(id)) {
+        G.p.ownedArmors.push(id);
+      }
+      G.p.armorId = id;
+      recalcMaxHp();
+      AudioSys.quest();
+      showToast(`🛡️ ${ARMORS[id].name[LANG]}!`, true);
+      if (G.p.ownedArmors.length >= 4) unlockAch('ach_armors4');
       updateHUD();
       saveGame();
     }
@@ -1666,10 +1723,14 @@
 
     function useQuickItem(id) {
       if (MODE !== 'play' || !G) return;
+      if ((G.p.itemUseCd || 0) > 0) {
+        return;
+      }
       if ((G.inv[id] || 0) <= 0) {
         showToast(LANG === 'vi' ? '❌ Hết vật phẩm này!' : '❌ Out of item!');
         return;
       }
+      G.p.itemUseCd = 0.5;
       G.inv[id]--;
       if (id === 'tea') {
         G.p.warm = Math.min(100, G.p.warm + 45);
@@ -1758,7 +1819,10 @@
         } else if (b.id === 'paladin') {
           G.q.bossPaladin = true; addSword('s9'); addCoins(300);
         } else if (b.id === 'prism') {
-          G.q.bossPrism = true; addSword('s10'); addCoins(350);
+          G.q.bossPrism = true;
+          addSword('s10');
+          addCoins(350);
+          showToast('🌈 Đã nhận Kiếm 10: Kiếm Cầu Vồng!', true);
         } else if (b.id === 'vampire') {
           G.q.bossVampire = true; addArmor('a4'); addRelic('r_blood'); addCoins(200);
         } else if (b.id === 'seraph') {
@@ -1766,9 +1830,16 @@
         } else if (b.id === 'wyrm') {
           G.q.bossWyrm = true; addArmor('a6'); addRelic('r_heart'); addCoins(260);
         } else if (b.id === 'chimera') {
-          G.q.bossChimera = true; addArmor('a8'); addRelic('r_crystal'); addCoins(320);
+          G.q.bossChimera = true;
+          addArmor('a8');
+          addRelic('r_crystal');
+          addCoins(320);
+          showToast('🌈 Đã nhận Giáp 8: Giáp Cầu Vồng & Pha Lê Ngũ Sắc!', true);
         } else if (b.id === 'outer') {
           G.q.bossOuter = true; addRelic('r_void'); addCoins(400);
+        } else if (b.id === 'duck') {
+          G.q.bossDuck = true; addCoins(100);
+          showToast('🦆🏆 Đã hạ Vịch Quốc Prime (+100 Xu Băng)!', true);
         } else if (b.id === 'final') {
           G.q.bossFinal = true;
           unlockAch('ach_true');
@@ -2107,6 +2178,13 @@
           const a = (Math.PI * 2 / 12) * i;
           projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: 24, life: 2.2, r: 10, color: 'rainbow', blade: true });
         }
+      } else if (b.ultType === 'duck_cup') {
+        showToast('🦆🏆 Vịch Quốc Prime tung: CÚP VÀNG QUANG VINH!');
+        bossAoEs.push({ x: px, y: py, r: 46, t: 0.85, maxT: 0.85, dmg: 18, col: '#facc15' });
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI * 2 / 8) * i;
+          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, dmg: 14, life: 2.0, r: 8, color: '#facc15' });
+        }
       } else if (b.ultType === 'ice_prison') {
         const m = b.dmgMult || 1;
         b.ultStep = ((b.ultStep || 0) + 1) % 6;
@@ -2399,10 +2477,22 @@
           { label: LANG === 'vi' ? 'Đóng' : 'Close' }
         ]);
       } else if (npc.id === 'nghenhan') {
-        openDialogue(n, LANG === 'vi' ? 'Đảo Cầu Vồng Tuyết rực rỡ sắc màu nhưng cực kỳ nguy hiểm. Ngươi có muốn tiến vào không?' : 'Rainbow Frost Isle is dazzling yet deadly. Ready to enter?', [
-          { label: '🌈 Vào Đảo Cầu Vồng Tuyết', cls: 'gold', fn: () => changeMap('rainbow', 6, 15) },
-          { label: LANG === 'vi' ? 'Đóng' : 'Close' }
-        ]);
+        const reqSwords = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
+        const reqArmors = ['a1', 'a2', 'a3', 'a4', 'a5'];
+        const has9Swords = reqSwords.every(id => G.p.ownedSwords.includes(id));
+        const has5Armors = reqArmors.every(id => G.p.ownedArmors.includes(id));
+        const owned9Count = reqSwords.filter(id => G.p.ownedSwords.includes(id)).length;
+        const owned5Count = reqArmors.filter(id => G.p.ownedArmors.includes(id)).length;
+        if (!has9Swords || !has5Armors) {
+          openDialogue(n, LANG === 'vi'
+            ? `Đảo Cầu Vồng Tuyết bị phong ấn bởi kết giới ngũ sắc! Ngươi phải thu thập đủ 9 thanh kiếm đầu (${owned9Count}/9) và 5 bộ giáp đầu (${owned5Count}/5) thì ta mới có thể mở cổng cho ngươi tiến vào!`
+            : `Rainbow Frost Isle is sealed! You must collect all first 9 swords (${owned9Count}/9) and first 5 armors (${owned5Count}/5) before I can open the portal!`);
+        } else {
+          openDialogue(n, LANG === 'vi' ? 'Ngươi đã hội tụ đủ 9 thanh kiếm đầu và 5 bộ giáp đầu! Cổng vào Đảo Cầu Vồng Tuyết đã sẵn sàng, ngươi muốn tiến vào không?' : 'You possess all first 9 swords and first 5 armors! Ready to enter Rainbow Frost Isle?', [
+            { label: '🌈 Vào Đảo Cầu Vồng Tuyết', cls: 'gold', fn: () => changeMap('rainbow', 6, 15) },
+            { label: LANG === 'vi' ? 'Đóng' : 'Close' }
+          ]);
+        }
       } else if (npc.id === 'nguong') {
         if (!G.q.nguongGift) { G.q.nguongGift = true; addCoins(35); }
         openDialogue(n, LANG === 'vi' ? 'Hồ đóng băng cá lạnh lắm, lão tặng cháu ít Xu Băng đi đường nhé!' : 'Take some Frost Coins for your journey!');
@@ -2441,6 +2531,14 @@
       addArmor(id);
     }
 
+    function isPlayerInCombat() {
+      if (!G) return false;
+      const px = G.p.x + 15, py = G.p.y + 15;
+      if (bosses.some(b => b.alive && (b.engaged || Math.hypot(px - b.x, py - b.y) < 330))) return true;
+      if (enemies.some(e => e.hp > 0 && (e.moving || Math.hypot(px - (e.x + 15), py - (e.y + 15)) < 220))) return true;
+      return false;
+    }
+
     function interactNearby() {
       if (document.getElementById('dialogue-box').style.display === 'block') {
         closeDialogue();
@@ -2455,10 +2553,20 @@
         for (let dx = -1; dx <= 1; dx++) {
           const nx = tx + dx, ny = ty + dy;
           if (m.grid[ny] && m.grid[ny][nx] === 'P') {
+            if (isPlayerInCombat()) {
+              showToast(LANG === 'vi' ? '⚔️ Đang trong trạng thái chiến đấu, không thể dùng Trụ Hồi Sinh!' : '⚔️ Cannot use Spawn Pillar while in combat!');
+              return;
+            }
+            if ((p.pillarCd || 0) > 0) {
+              const sec = Math.ceil(p.pillarCd);
+              showToast(LANG === 'vi' ? `⏳ Trụ Hồi Sinh đang hồi (${sec}s nữa)!` : `⏳ Spawn Pillar on cooldown (${sec}s left)!`);
+              return;
+            }
             G.spawn = { map: G.map, x: nx * TILE, y: ny * TILE };
             p.hp = p.maxHp; p.warm = 100;
+            p.pillarCd = 60.0;
             AudioSys.quest();
-            showToast('✨ Đã lưu Điểm Spawn & hồi đầy HP/Ấm!', true);
+            showToast('✨ Đã lưu Điểm Spawn & hồi đầy HP/Ấm! (Hồi chiêu 60s)', true);
             updateHUD(); saveGame();
             return;
           }
@@ -2521,6 +2629,8 @@
       if (p.dashCd > 0) p.dashCd = Math.max(0, p.dashCd - dt);
       if (p.invulnT > 0) p.invulnT = Math.max(0, p.invulnT - dt);
       if (p.buffT > 0) p.buffT = Math.max(0, p.buffT - dt);
+      if ((p.itemUseCd || 0) > 0) p.itemUseCd = Math.max(0, p.itemUseCd - dt);
+      if ((p.pillarCd || 0) > 0) p.pillarCd = Math.max(0, p.pillarCd - dt);
       if (p.holyCd > 0) p.holyCd = Math.max(0, p.holyCd - dt);
       if (p.prismCd > 0) {
         p.prismCd = Math.max(0, p.prismCd - dt);
@@ -2588,6 +2698,20 @@
 
       const tx = Math.floor((p.x + 15) / TILE);
       const ty = Math.floor((p.y + 15) / TILE);
+
+      // Khi đi qua 2 gác cổng (Cầu Tặc Cài x=28..29 hoặc Cổng Băng Chú Tặc Kèo x=62..63), Boss hồi đầy máu & về vị trí cũ
+      if (G.map === 'world') {
+        const atGate1 = (tx === 28 || tx === 29);
+        const atGate2 = (tx === 62 || tx === 63);
+        const curGate = atGate1 ? 'g1' : atGate2 ? 'g2' : null;
+        if (curGate && G.p._lastGate !== curGate) {
+          G.p._lastGate = curGate;
+          resetBossesToHome(false);
+        } else if (!curGate) {
+          G.p._lastGate = null;
+        }
+      }
+
       if (G.map === 'world' && tx === 0 && ty === 22) {
         changeMap('void_edge', 38, 13);
         return;
@@ -3043,6 +3167,69 @@
 
       ctx.scale(s, s);
       ctx.translate(0, bob);
+
+      // Tạo hình riêng cho Boss Vịch Quốc Prime (chú vịt pixel cầm cúp vàng)
+      if (id === 'duck') {
+        // Chân vịt màu cam
+        ctx.fillStyle = flash ? '#ffffff' : '#f97316';
+        ctx.fillRect(-8, 13 + (step > 0 ? 1.5 : 0), 6, 6);
+        ctx.fillRect(2, 13 + (step < 0 ? 1.5 : 0), 6, 6);
+        ctx.fillRect(-10, 17 + (step > 0 ? 1.5 : 0), 8, 3);
+        ctx.fillRect(2, 17 + (step < 0 ? 1.5 : 0), 8, 3);
+
+        // Thân vịt vàng béo tròn + đuôi nhỏ
+        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
+        ctx.fillRect(-12, -4, 24, 18);
+        ctx.fillRect(dir > 0 ? -15 : 11, 2, 5, 7);
+        // Cánh vịt
+        ctx.fillStyle = flash ? '#ffffff' : '#eab308';
+        ctx.fillRect(-9, 0, 13, 9);
+
+        // Đầu vịt
+        ctx.fillStyle = flash ? '#ffffff' : '#fde047';
+        ctx.fillRect(-9, -18, 18, 15);
+        // Chỏm lông trên đầu + vương miện nhỏ
+        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
+        ctx.fillRect(-3, -22, 6, 4);
+
+        // Mỏ vịt màu cam
+        ctx.fillStyle = flash ? '#ffffff' : '#f97316';
+        ctx.fillRect(dir > 0 ? 7 : -16, -11, 9, 5);
+        ctx.fillStyle = flash ? '#ffffff' : '#ea580c';
+        ctx.fillRect(dir > 0 ? 7 : -15, -8, 8, 2);
+
+        // Mắt vịt
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(dir > 0 ? 2 : -5, -14, 3, 3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(dir > 0 ? 3 : -4, -14, 1, 1);
+
+        // Cúp vàng cầm trên tay
+        const cupX = dir > 0 ? 15 : -15;
+        ctx.save();
+        ctx.translate(cupX, 1);
+        ctx.rotate(dir * (0.12 + Math.sin(now * 0.008) * 0.1));
+        // Đế cúp
+        ctx.fillStyle = flash ? '#ffffff' : '#78350f';
+        ctx.fillRect(-5, 6, 10, 4);
+        // Thân & chân cúp vàng
+        ctx.fillStyle = flash ? '#ffffff' : '#f59e0b';
+        ctx.fillRect(-2, 2, 4, 4);
+        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
+        ctx.fillRect(-6, -9, 12, 11);
+        // Quai cúp 2 bên
+        ctx.fillRect(-8, -7, 2, 6);
+        ctx.fillRect(6, -7, 2, 6);
+        // Viền sáng & ngôi sao trên cúp
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-5, -9, 10, 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-1, -5, 2, 3);
+        ctx.restore();
+
+        ctx.restore();
+        return;
+      }
 
       const flap = Math.sin(now * 0.01) * 3;
       if (id === 'dragon' || id === 'wyrm') {
@@ -3623,9 +3810,10 @@
         else el.textContent = G.skillCd[k] > 0 ? G.skillCd[k].toFixed(1) + 's' : k.toUpperCase();
       });
       document.getElementById('cd-q').textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) + 's' : 'Né';
-      document.getElementById('cnt-tea').textContent = `x${G.inv.tea || 0}`;
-      document.getElementById('cnt-cookie').textContent = `x${G.inv.cookie || 0}`;
-      document.getElementById('cnt-candy').textContent = `x${G.inv.candy || 0}`;
+      const itemDelay = (p.itemUseCd || 0) > 0 ? `${p.itemUseCd.toFixed(1)}s` : null;
+      document.getElementById('cnt-tea').textContent = itemDelay || `x${G.inv.tea || 0}`;
+      document.getElementById('cnt-cookie').textContent = itemDelay || `x${G.inv.cookie || 0}`;
+      document.getElementById('cnt-candy').textContent = itemDelay || `x${G.inv.candy || 0}`;
     }
 
     function updateQuestPanel() {
@@ -3864,8 +4052,20 @@
       document.getElementById('end-badge').textContent = e.badge;
       document.getElementById('end-title').textContent = e.t;
       document.getElementById('end-desc').textContent = e.d;
+      document.getElementById('end-explore').style.display = id === 'true_end' ? 'inline-flex' : 'none';
       document.getElementById('end-respawn').style.display = id === 'bad_freeze' ? 'inline-flex' : 'none';
       document.getElementById('ending-screen').style.display = 'flex';
+    }
+    function continueExploringAfterWin() {
+      if (!G) return;
+      G.p.hp = G.p.maxHp;
+      G.p.warm = 100;
+      document.getElementById('ending-screen').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+      MODE = 'play';
+      applyControlModeUI();
+      changeMap('world', 10, 22);
+      showToast(LANG === 'vi' ? '🎄 Tiếp tục hành trình khám phá toàn bộ bí mật!' : '🎄 Continue exploring all hidden secrets!', true);
     }
     function respawnAtCheckpoint() {
       if (!G) return;
