@@ -4215,25 +4215,55 @@
         const sender = getPlayerName();
         if (!sender) return showToast('⚠️ Bạn cần nhập tên trước khi chat!', true);
         inp.value = '';
-        db.ref('global_chat').push({
-          id: myId,
-          name: sender,
-          text,
-          ts: firebase.database.ServerValue.TIMESTAMP
+        checkAndResetChat12h().finally(() => {
+          db.ref('global_chat').push({
+            id: myId,
+            name: sender,
+            text,
+            ts: Date.now()
+          });
         });
+      }
+
+      const CHAT_RESET_MS = 12 * 60 * 60 * 1000; // 12 tiếng xóa chat 1 lần
+
+      function checkAndResetChat12h() {
+        if (!db) return Promise.resolve();
+        const now = Date.now();
+        return db.ref('chat_meta/lastReset').transaction(last => {
+          if (!last || (now - last) >= CHAT_RESET_MS) {
+            return now;
+          }
+          return;
+        }).then(res => {
+          if (res && res.committed) {
+            return db.ref('global_chat').remove();
+          }
+        }).catch(() => {});
       }
 
       function watchChatAndInvites() {
         if (!db) return;
+        checkAndResetChat12h();
+        setInterval(checkAndResetChat12h, 5 * 60 * 1000); // Kiểm tra định kỳ mỗi 5 phút
+
         let firstLoad = true;
         db.ref('global_chat').limitToLast(30).on('value', snap => {
           const box = document.getElementById('chat-messages');
           const msgs = [];
-          snap.forEach(ch => { msgs.push(ch.val()); });
+          const now = Date.now();
+          snap.forEach(ch => {
+            const v = ch.val();
+            if (v && (!v.ts || (now - v.ts) < CHAT_RESET_MS)) {
+              msgs.push(v);
+            } else if (v && v.ts && (now - v.ts) >= CHAT_RESET_MS) {
+              ch.ref.remove();
+            }
+          });
           if (box) {
             box.innerHTML = msgs.length
               ? msgs.map(m => `<div class="chat-msg ${m.id === myId ? 'me' : ''}"><span class="who">${m.name}:</span> <span>${String(m.text || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</span></div>`).join('')
-              : '<div style="color:#94a3b8;">Chưa có tin nhắn nào. Hãy gửi lời chào!</div>';
+              : '<div style="color:#94a3b8;">Chưa có tin nhắn nào (tự xóa sau mỗi 12 tiếng).</div>';
             box.scrollTop = box.scrollHeight;
           }
           if (!firstLoad && !chatOpen && msgs.length) {
