@@ -10,18 +10,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --ui-scale: 1;
-    }
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-touch-callout: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: #020617; color: #f8fafc;
       font-family: 'Inter', sans-serif;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
-      touch-action: none;
     }
     #stage-wrap {
+      --ui-scale: 1;
       position: relative;
       width: min(100vw, calc(100vh * 16 / 9));
       height: min(100vh, calc(100vw * 9 / 16));
@@ -31,50 +28,15 @@
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-      transition: border-radius 0.2s ease, border-color 0.2s ease;
-      touch-action: none;
     }
-    #stage-wrap {
-      position: relative;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
-      aspect-ratio: 16 / 9;
-      background: #0b1120;
-      border: 2px solid #1e293b;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
-      transition: border-radius 0.2s ease, border-color 0.2s ease;
-    }
-    /* Chế độ Toàn Màn Hình thực tế hoặc Fallback trong iframe */
-    #stage-wrap:fullscreen,
-    #stage-wrap:-webkit-full-screen,
-    #stage-wrap.pseudo-fullscreen {
-      position: fixed !important;
-      inset: 0 !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
+    #stage-wrap.pseudo-fs,
+    #stage-wrap:fullscreen {
       width: 100vw !important;
       height: 100vh !important;
-      height: 100dvh !important;
-      max-width: 100vw !important;
-      max-height: 100vh !important;
-      max-height: 100dvh !important;
-      aspect-ratio: auto !important;
-      margin: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
       border: none !important;
       border-radius: 0 !important;
-      z-index: 9999 !important;
-    }
-    html.mobile-pseudo-fs,
-    body.mobile-pseudo-fs {
-      overflow: hidden !important;
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
     }
     canvas#game-canvas {
       display: block; width: 100%; height: 100%;
@@ -82,17 +44,14 @@
     }
     .pixel-font { font-family: 'Press Start 2P', monospace; }
 
-    /* Buttons - co giãn theo --ui-scale */
+    /* Buttons */
     .pbtn {
-      border: calc(2px * var(--ui-scale)) solid rgba(255,255,255,0.22);
-      border-radius: calc(8px * var(--ui-scale));
-      padding: calc(7px * var(--ui-scale)) calc(12px * var(--ui-scale));
-      font-weight: 800;
-      font-size: calc(12px * var(--ui-scale));
-      color: #fff;
+      border: 2px solid rgba(255,255,255,0.22);
+      border-radius: 8px; padding: 7px 12px;
+      font-weight: 800; font-size: 12px; color: #fff;
       cursor: pointer; transition: transform 0.1s, filter 0.15s;
-      display: inline-flex; align-items: center; justify-content: center; gap: calc(6px * var(--ui-scale));
-      box-shadow: 0 calc(3px * var(--ui-scale)) 0 rgba(0,0,0,0.45);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
     }
     .pbtn:hover { filter: brightness(1.12); transform: translateY(-1px); }
     .pbtn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
@@ -106,35 +65,33 @@
     #menu-screen {
       position: absolute; inset: 0; z-index: 30;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: calc(18px * var(--ui-scale)) calc(22px * var(--ui-scale)) calc(14px * var(--ui-scale));
+      padding: calc(18px * var(--ui-scale)) calc(20px * var(--ui-scale)) calc(14px * var(--ui-scale));
       background: radial-gradient(circle at 50% 35%, rgba(15,23,42,0.18), rgba(2,6,23,0.72));
     }
-    .menu-title-box { text-align: center; margin-top: calc(4px * var(--ui-scale)); }
+    .menu-title-box {
+      text-align: center; margin-top: calc(4px * var(--ui-scale));
+      transform: scale(var(--ui-scale)); transform-origin: top center;
+    }
     .menu-badge {
-      display: inline-block;
-      padding: calc(4px * var(--ui-scale)) calc(12px * var(--ui-scale));
-      border-radius: 999px;
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
       background: rgba(234,179,8,0.2); border: 1px solid #facc15;
-      color: #fef08a; font-size: calc(11px * var(--ui-scale));
-      font-weight: 800; letter-spacing: 1px; margin-bottom: calc(6px * var(--ui-scale));
+      color: #fef08a; font-size: 11px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px;
     }
     .menu-title {
-      margin: 0; font-size: calc(26px * var(--ui-scale)); line-height: 1.3;
-      color: #fef08a; text-shadow: 0 calc(4px * var(--ui-scale)) 0 #713f12, 0 0 calc(24px * var(--ui-scale)) rgba(250,204,21,0.55);
+      margin: 0; font-size: 28px; line-height: 1.3;
+      color: #fef08a; text-shadow: 0 4px 0 #713f12, 0 0 24px rgba(250,204,21,0.55);
     }
-    .menu-sub {
-      margin: calc(5px * var(--ui-scale)) 0 0;
-      font-size: calc(13px * var(--ui-scale));
-      color: #bae6fd; font-weight: 600; text-shadow: 0 2px 4px #000;
-    }
+    .menu-sub { margin: 6px 0 0; font-size: 13px; color: #bae6fd; font-weight: 600; text-shadow: 0 2px 4px #000; }
     .menu-actions {
-      display: flex; flex-wrap: wrap; gap: calc(8px * var(--ui-scale)); justify-content: center;
-      max-width: min(92%, calc(740px * var(--ui-scale)));
-      background: rgba(15,23,42,0.74); border: 1px solid rgba(148,163,184,0.35);
-      padding: calc(10px * var(--ui-scale)) calc(14px * var(--ui-scale));
-      border-radius: calc(12px * var(--ui-scale)); backdrop-filter: blur(4px);
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 680px; max-width: 92vw;
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(148,163,184,0.35);
+      padding: 12px 16px; border-radius: 12px; backdrop-filter: blur(4px);
+      transform: scale(var(--ui-scale)); transform-origin: center center;
     }
-    .menu-footer { font-size: calc(11px * var(--ui-scale)); color: #cbd5e1; text-shadow: 0 1px 3px #000; text-align: center; }
+    .menu-footer {
+      font-size: 11px; color: #cbd5e1; text-shadow: 0 1px 3px #000; text-align: center;
+      transform: scale(var(--ui-scale)); transform-origin: bottom center;
+    }
 
     /* Intro Screen */
     #intro-screen {
@@ -143,206 +100,164 @@
       padding: calc(20px * var(--ui-scale)); background: rgba(2,6,23,0.45);
     }
     .intro-card {
-      width: min(92%, calc(720px * var(--ui-scale))); background: rgba(15,23,42,0.92);
-      border: 2px solid #facc15; border-radius: calc(12px * var(--ui-scale));
-      padding: calc(14px * var(--ui-scale)) calc(18px * var(--ui-scale));
+      width: min(92%, 720px); background: rgba(15,23,42,0.92);
+      border: 2px solid #facc15; border-radius: 12px; padding: 16px 20px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+      transform: scale(var(--ui-scale)); transform-origin: bottom center;
     }
-    #intro-step { font-size: calc(11px * var(--ui-scale)); color: #facc15; font-weight: 800; letter-spacing: 1px; margin-bottom: calc(6px * var(--ui-scale)); }
-    #intro-text { font-size: calc(14px * var(--ui-scale)); line-height: 1.55; color: #f8fafc; margin: 0 0 calc(12px * var(--ui-scale)); min-height: calc(44px * var(--ui-scale)); }
+    #intro-step { font-size: 11px; color: #facc15; font-weight: 800; letter-spacing: 1px; margin-bottom: 6px; }
+    #intro-text { font-size: 14px; line-height: 1.55; color: #f8fafc; margin: 0 0 12px; min-height: 44px; }
 
-    /* HUD - co giãn toàn diện theo --ui-scale */
+    /* HUD */
     #hud {
       position: absolute; inset: 0; z-index: 20; pointer-events: none; display: none;
     }
     .hud-top {
-      position: absolute;
-      top: calc(8px * var(--ui-scale));
-      left: calc(8px * var(--ui-scale));
-      right: calc(8px * var(--ui-scale));
-      display: flex; justify-content: space-between; align-items: flex-start; gap: calc(8px * var(--ui-scale));
+      position: absolute; top: 0; left: 0; right: 0; pointer-events: none;
     }
     .hud-stats {
-      pointer-events: auto; display: flex; flex-direction: column; gap: calc(5px * var(--ui-scale));
+      position: absolute; top: calc(8px * var(--ui-scale)); left: calc(8px * var(--ui-scale));
+      pointer-events: auto; display: flex; flex-direction: column; gap: 5px;
       background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.35);
-      border-radius: calc(10px * var(--ui-scale));
-      padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale));
-      min-width: calc(205px * var(--ui-scale));
+      border-radius: 10px; padding: 7px 10px; min-width: 215px;
+      transform: scale(var(--ui-scale)); transform-origin: top left;
     }
-    .bar-row { display: flex; align-items: center; gap: calc(6px * var(--ui-scale)); font-size: calc(11px * var(--ui-scale)); font-weight: 700; }
-    .bar-bg { flex: 1; height: calc(9px * var(--ui-scale)); background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #334155; }
+    .bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+    .bar-bg { flex: 1; height: 9px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #334155; }
     .bar-fill { height: 100%; transition: width 0.15s; }
-    .hud-meta { display: flex; gap: calc(8px * var(--ui-scale)); font-size: calc(11px * var(--ui-scale)); font-weight: 800; color: #fef08a; flex-wrap: wrap; }
-    .hud-row { pointer-events: auto; display: flex; gap: calc(5px * var(--ui-scale)); flex-wrap: wrap; justify-content: flex-end; }
+    .hud-meta { display: flex; gap: 8px; font-size: 11px; font-weight: 800; color: #fef08a; flex-wrap: wrap; }
+    .hud-row {
+      position: absolute; top: calc(8px * var(--ui-scale)); right: calc(8px * var(--ui-scale));
+      pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end;
+      max-width: 680px;
+      transform: scale(var(--ui-scale)); transform-origin: top right;
+    }
     .hud-btn {
       background: rgba(15,23,42,0.85); color: #f8fafc; border: 1px solid #475569;
-      border-radius: calc(8px * var(--ui-scale));
-      padding: calc(5px * var(--ui-scale)) calc(8px * var(--ui-scale));
-      font-size: calc(11px * var(--ui-scale)); font-weight: 800; cursor: pointer;
+      border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .hud-btn:hover { background: #1e293b; border-color: #facc15; }
 
     /* Boss HP Bar */
     #boss-bar-wrap {
-      position: absolute; bottom: calc(64px * var(--ui-scale)); left: 50%; transform: translateX(-50%);
-      width: min(56%, calc(450px * var(--ui-scale))); display: none; flex-direction: column; align-items: center; gap: calc(4px * var(--ui-scale));
-      background: rgba(15,23,42,0.88); border: 1px solid #ef4444;
-      border-radius: calc(10px * var(--ui-scale));
-      padding: calc(6px * var(--ui-scale)) calc(12px * var(--ui-scale));
+      position: absolute; bottom: calc(64px * var(--ui-scale)); left: 50%;
+      width: 440px; display: none; flex-direction: column; align-items: center; gap: 4px;
+      background: rgba(15,23,42,0.88); border: 1px solid #ef4444; border-radius: 10px; padding: 6px 12px;
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
     }
-    #boss-bar-name { font-size: calc(11px * var(--ui-scale)); font-weight: 800; color: #fca5a5; text-align: center; }
-    #boss-bar-bg { width: 100%; height: calc(10px * var(--ui-scale)); background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #7f1d1d; }
+    #boss-bar-name { font-size: 11px; font-weight: 800; color: #fca5a5; text-align: center; }
+    #boss-bar-bg { width: 100%; height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; border: 1px solid #7f1d1d; }
     #boss-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.12s; }
 
     /* Quest Panel */
     #quest-panel {
-      position: absolute; right: calc(8px * var(--ui-scale)); top: 50%; transform: translateY(-50%);
-      width: calc(215px * var(--ui-scale)); pointer-events: auto;
+      position: absolute; right: calc(8px * var(--ui-scale)); top: 50%;
+      width: 215px; pointer-events: auto;
       background: rgba(15,23,42,0.84); border: 1px solid rgba(250,204,21,0.45);
-      border-radius: calc(10px * var(--ui-scale));
-      padding: calc(7px * var(--ui-scale)) calc(9px * var(--ui-scale));
-      transition: opacity 0.2s, width 0.2s;
+      border-radius: 10px; padding: 7px 9px; transition: opacity 0.2s, width 0.2s;
+      transform: translateY(-50%) scale(var(--ui-scale)); transform-origin: right center;
     }
     #quest-panel.dimmed { opacity: 0.35; }
     #quest-panel.dimmed:hover { opacity: 0.92; }
     #quest-panel.collapsed { width: auto; }
     #quest-panel.collapsed #quest-list { display: none; }
-    #quest-panel.collapsed .quest-head { margin-bottom: 0; }
-    .quest-head { display: flex; justify-content: space-between; align-items: center; gap: calc(6px * var(--ui-scale)); margin-bottom: calc(5px * var(--ui-scale)); }
-    .quest-title { font-size: calc(11px * var(--ui-scale)); font-weight: 800; color: #fde047; white-space: nowrap; }
+    .quest-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .quest-title { font-size: 11px; font-weight: 800; color: #fde047; }
     .q-ctrl {
       background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
-      border-radius: calc(5px * var(--ui-scale));
-      font-size: calc(10px * var(--ui-scale));
-      padding: calc(2px * var(--ui-scale)) calc(5px * var(--ui-scale));
-      cursor: pointer;
+      border-radius: 5px; font-size: 10px; padding: 2px 5px; cursor: pointer;
     }
-    #quest-list { display: flex; flex-direction: column; gap: calc(4px * var(--ui-scale)); max-height: calc(170px * var(--ui-scale)); overflow-y: auto; }
-    .q-item {
-      font-size: calc(10.5px * var(--ui-scale)); line-height: 1.3;
-      padding: calc(4px * var(--ui-scale)) calc(6px * var(--ui-scale));
-      border-radius: calc(6px * var(--ui-scale));
-      background: rgba(30,41,59,0.75); border-left: calc(3px * var(--ui-scale)) solid #38bdf8;
-    }
+    #quest-list { display: flex; flex-direction: column; gap: 4px; max-height: 170px; overflow-y: auto; }
+    .q-item { font-size: 10.5px; line-height: 1.3; padding: 4px 6px; border-radius: 6px; background: rgba(30,41,59,0.75); border-left: 3px solid #38bdf8; }
     .q-item.done { border-left-color: #22c55e; color: #86efac; text-decoration: line-through; opacity: 0.78; }
 
     /* Hotbar */
     #hotbar {
       position: absolute; left: calc(8px * var(--ui-scale)); bottom: calc(8px * var(--ui-scale)); pointer-events: auto;
-      display: flex; gap: calc(5px * var(--ui-scale)); align-items: flex-end; flex-wrap: wrap; max-width: 72%;
+      display: flex; gap: 5px; align-items: flex-end; flex-wrap: nowrap;
+      transform: scale(var(--ui-scale)); transform-origin: bottom left;
     }
     .slot {
-      background: rgba(15,23,42,0.86); border: 1px solid #475569;
-      border-radius: calc(8px * var(--ui-scale));
-      padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
-      min-width: calc(54px * var(--ui-scale)); text-align: center; cursor: pointer;
-      font-size: calc(10.5px * var(--ui-scale)); font-weight: 800; color: #f8fafc; position: relative;
+      background: rgba(15,23,42,0.86); border: 1px solid #475569; border-radius: 8px;
+      padding: 5px 7px; min-width: 54px; text-align: center; cursor: pointer;
+      font-size: 10px; font-weight: 800; color: #f8fafc; position: relative;
     }
-    .slot.active { border-color: #facc15; box-shadow: 0 0 calc(8px * var(--ui-scale)) rgba(250,204,21,0.45); }
-    .slot .k { position: absolute; top: calc(2px * var(--ui-scale)); left: calc(4px * var(--ui-scale)); font-size: calc(9px * var(--ui-scale)); color: #94a3b8; }
-    .slot .cd { font-size: calc(9px * var(--ui-scale)); color: #38bdf8; margin-top: calc(2px * var(--ui-scale)); }
+    .slot.active { border-color: #facc15; box-shadow: 0 0 8px rgba(250,204,21,0.45); }
+    .slot .k { position: absolute; top: 2px; left: 4px; font-size: 9px; color: #94a3b8; }
+    .slot .cd { font-size: 9px; color: #38bdf8; margin-top: 2px; }
 
     /* Toast Notifications */
     #toast-wrap {
-      position: absolute; top: calc(84px * var(--ui-scale)); left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; gap: calc(5px * var(--ui-scale)); align-items: center; pointer-events: none; z-index: 60;
+      position: absolute; top: calc(84px * var(--ui-scale)); left: 50%;
+      display: flex; flex-direction: column; gap: 5px; align-items: center; pointer-events: none; z-index: 60;
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: top center;
     }
     .toast {
       background: rgba(15,23,42,0.92); border: 1px solid #38bdf8; color: #f8fafc;
-      padding: calc(6px * var(--ui-scale)) calc(14px * var(--ui-scale));
-      border-radius: 999px; font-size: calc(12px * var(--ui-scale)); font-weight: 800;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.5); animation: popIn 0.2s ease; white-space: nowrap;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5); animation: popIn 0.2s ease;
     }
     .toast.gold { border-color: #facc15; color: #fef08a; background: rgba(66,32,6,0.94); }
     @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Dialogue Box */
     #dialogue-box {
-      position: absolute; left: 50%; bottom: calc(12px * var(--ui-scale)); transform: translateX(-50%);
-      width: min(92%, calc(740px * var(--ui-scale))); z-index: 35; display: none;
-      background: rgba(15,23,42,0.95); border: 2px solid #facc15;
-      border-radius: calc(12px * var(--ui-scale));
-      padding: calc(12px * var(--ui-scale)) calc(16px * var(--ui-scale));
-      box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      position: absolute; left: 50%; bottom: calc(12px * var(--ui-scale));
+      width: 740px; max-width: calc(94% / max(0.45, var(--ui-scale))); z-index: 35; display: none;
+      background: rgba(15,23,42,0.95); border: 2px solid #facc15; border-radius: 12px;
+      padding: 12px 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.75);
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
     }
-    #dlg-name { font-size: calc(13px * var(--ui-scale)); font-weight: 800; color: #fde047; margin-bottom: calc(5px * var(--ui-scale)); }
-    #dlg-text { font-size: calc(13px * var(--ui-scale)); line-height: 1.5; color: #f8fafc; min-height: calc(38px * var(--ui-scale)); margin-bottom: calc(10px * var(--ui-scale)); }
-    #dlg-choices { display: flex; flex-wrap: wrap; gap: calc(7px * var(--ui-scale)); justify-content: flex-end; }
+    #dlg-name { font-size: 13px; font-weight: 800; color: #fde047; margin-bottom: 5px; }
+    #dlg-text { font-size: 13px; line-height: 1.5; color: #f8fafc; min-height: 38px; margin-bottom: 10px; }
+    #dlg-choices { display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; }
 
     /* Modals */
     .modal-bg {
       position: absolute; inset: 0; z-index: 50; display: none;
       align-items: center; justify-content: center;
-      background: rgba(2,6,23,0.78); backdrop-filter: blur(3px); padding: calc(14px * var(--ui-scale));
+      background: rgba(2,6,23,0.78); backdrop-filter: blur(3px); padding: 14px;
     }
     .modal-card {
-      width: min(94%, calc(640px * var(--ui-scale))); max-height: 88%; overflow-y: auto;
-      background: #0f172a; border: 2px solid #334155;
-      border-radius: calc(12px * var(--ui-scale));
-      padding: calc(14px * var(--ui-scale)) calc(16px * var(--ui-scale));
+      width: 640px; max-width: calc(94% / max(0.45, var(--ui-scale)));
+      max-height: calc(86% / max(0.45, var(--ui-scale))); overflow-y: auto;
+      background: #0f172a; border: 2px solid #334155; border-radius: 12px; padding: 14px 16px;
       box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+      transform: scale(var(--ui-scale)); transform-origin: center center;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: calc(10px * var(--ui-scale)); border-bottom: 1px solid #1e293b; padding-bottom: calc(8px * var(--ui-scale)); }
-    .modal-title { margin: 0; font-size: calc(15px * var(--ui-scale)); color: #fef08a; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #1e293b; padding-bottom: 8px; }
+    .modal-title { margin: 0; font-size: 15px; color: #fef08a; }
     .list-row {
-      display: flex; justify-content: space-between; align-items: center; gap: calc(10px * var(--ui-scale));
-      background: #1e293b; border: 1px solid #334155;
-      border-radius: calc(8px * var(--ui-scale));
-      padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px;
     }
-    .list-row h4 { margin: 0 0 calc(2px * var(--ui-scale)); font-size: calc(12.5px * var(--ui-scale)); color: #f8fafc; }
-    .list-row p { margin: 0; font-size: calc(11px * var(--ui-scale)); color: #cbd5e1; }
-    .opt-group { margin-bottom: calc(10px * var(--ui-scale)); }
-    .opt-group label { display: block; font-size: calc(11.5px * var(--ui-scale)); font-weight: 800; color: #94a3b8; margin-bottom: calc(4px * var(--ui-scale)); }
+    .list-row h4 { margin: 0 0 2px; font-size: 12.5px; color: #f8fafc; }
+    .list-row p { margin: 0; font-size: 11px; color: #cbd5e1; }
+    .opt-group { margin-bottom: 10px; }
+    .opt-group label { display: block; font-size: 11.5px; font-weight: 800; color: #94a3b8; margin-bottom: 4px; }
     .opt-input {
       width: 100%; background: #1e293b; color: #fff; border: 1px solid #475569;
-      border-radius: calc(8px * var(--ui-scale));
-      padding: calc(8px * var(--ui-scale)) calc(10px * var(--ui-scale));
-      font-size: calc(13px * var(--ui-scale)); font-weight: 700;
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700;
     }
-    .opt-row { display: flex; gap: calc(6px * var(--ui-scale)); flex-wrap: wrap; }
+    .opt-row { display: flex; gap: 6px; flex-wrap: wrap; }
 
     /* Ending Screen */
     #ending-screen {
       position: absolute; inset: 0; z-index: 45; display: none;
       flex-direction: column; align-items: center; justify-content: center; text-align: center;
-      padding: calc(24px * var(--ui-scale)); background: radial-gradient(circle, rgba(15,23,42,0.92), rgba(2,6,23,0.98));
+      padding: 24px; background: radial-gradient(circle, rgba(15,23,42,0.92), rgba(2,6,23,0.98));
     }
-    #end-badge {
-      font-size: calc(12px * var(--ui-scale)); font-weight: 800; color: #fde047;
-      padding: calc(4px * var(--ui-scale)) calc(12px * var(--ui-scale));
-      border: 1px solid #facc15; border-radius: 999px; margin-bottom: calc(10px * var(--ui-scale));
+    #ending-screen > * {
+      transform: scale(var(--ui-scale)); transform-origin: center center;
     }
-    #end-title { margin: 0 0 calc(10px * var(--ui-scale)); font-size: calc(24px * var(--ui-scale)); color: #fff; }
-    #end-desc { max-width: calc(560px * var(--ui-scale)); font-size: calc(13.5px * var(--ui-scale)); line-height: 1.6; color: #cbd5e1; margin: 0 0 calc(18px * var(--ui-scale)); }
+    #end-badge { font-size: 12px; font-weight: 800; color: #fde047; padding: 4px 12px; border: 1px solid #facc15; border-radius: 999px; margin-bottom: 10px; }
+    #end-title { margin: 0 0 10px; font-size: 24px; color: #fff; }
+    #end-desc { max-width: 560px; font-size: 13.5px; line-height: 1.6; color: #cbd5e1; margin: 0 0 18px; }
 
-    /* Lucky Wheel Modal */
-    .wheel-stage {
-      display: flex; flex-direction: column; align-items: center; gap: calc(10px * var(--ui-scale));
-      padding: calc(6px * var(--ui-scale)) 0;
-    }
-    .wheel-box-wrap {
-      position: relative; width: calc(220px * var(--ui-scale)); height: calc(220px * var(--ui-scale));
-      display: flex; align-items: center; justify-content: center;
-    }
-    .wheel-pointer {
-      position: absolute; top: calc(-8px * var(--ui-scale)); left: 50%; transform: translateX(-50%);
-      z-index: 5; font-size: calc(22px * var(--ui-scale)); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
-      pointer-events: none;
-    }
-    canvas#wheel-canvas {
-      width: 100%; height: 100%; border-radius: 50%;
-      border: calc(3px * var(--ui-scale)) solid #facc15;
-      box-shadow: 0 0 calc(20px * var(--ui-scale)) rgba(250, 204, 21, 0.35);
-    }
-    #wheel-status {
-      font-size: calc(12.5px * var(--ui-scale)); font-weight: 800; color: #fde047;
-      text-align: center; min-height: calc(34px * var(--ui-scale)); line-height: 1.4;
-    }
-
-    /* Mobile Touch Controls & Customizer - cũng co giãn theo --ui-scale */
+    /* Mobile Touch Controls & Customizer */
     #stage-wrap.mobile-mode #hotbar {
-      left: 50%; transform: translateX(-50%); bottom: calc(6px * var(--ui-scale)); max-width: 48%;
+      left: 50%; bottom: calc(6px * var(--ui-scale));
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
       justify-content: center;
     }
     #stage-wrap.mobile-mode #slot-z,
@@ -350,36 +265,13 @@
     #stage-wrap.mobile-mode #slot-c,
     #stage-wrap.mobile-mode #slot-q { display: none; }
 
-    /* Trên Mobile: đưa Bảng Nhiệm Vụ gọn xuống góc dưới thanh trạng thái bên trái để nhường không gian cho nút chiến đấu bên phải */
-    #stage-wrap.mobile-mode #quest-panel {
-      left: calc(8px * var(--ui-scale));
-      right: auto;
-      top: calc(74px * var(--ui-scale));
-      transform: none;
-      width: calc(182px * var(--ui-scale));
-      padding: calc(4px * var(--ui-scale)) calc(7px * var(--ui-scale));
-    }
-    #stage-wrap.mobile-mode #quest-panel.collapsed {
-      width: auto;
-    }
-    #stage-wrap.mobile-mode #quest-list {
-      max-height: calc(76px * var(--ui-scale));
-    }
-    #stage-wrap.mobile-mode .q-item {
-      font-size: calc(9.5px * var(--ui-scale));
-      padding: calc(3px * var(--ui-scale)) calc(5px * var(--ui-scale));
-    }
-    #stage-wrap.mobile-mode .hud-row {
-      max-width: 62%;
-    }
-
     #mobile-controls {
       position: absolute; inset: 0; z-index: 26;
       pointer-events: none; display: none; touch-action: none;
     }
     .m-ctrl {
       position: absolute; pointer-events: auto; touch-action: none;
-      transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%) scale(var(--ui-scale));
       display: flex; align-items: center; justify-content: center;
       transition: box-shadow 0.12s;
     }
@@ -392,14 +284,14 @@
       box-shadow: 0 0 18px rgba(34, 197, 94, 0.7);
     }
     .m-joy-base {
-      width: calc(106px * var(--ui-scale)); height: calc(106px * var(--ui-scale)); border-radius: 50%;
+      width: 106px; height: 106px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.48);
       border: 2px solid rgba(148, 163, 184, 0.65);
       box-shadow: inset 0 0 16px rgba(0,0,0,0.45);
       position: relative;
     }
     .m-joy-knob {
-      width: calc(44px * var(--ui-scale)); height: calc(44px * var(--ui-scale)); border-radius: 50%;
+      width: 44px; height: 44px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #f8fafc, #94a3b8);
       border: 2px solid #facc15;
       position: absolute; left: 50%; top: 50%;
@@ -408,56 +300,54 @@
       pointer-events: none;
     }
     .m-btn {
-      width: calc(56px * var(--ui-scale)); height: calc(56px * var(--ui-scale)); border-radius: 50%;
+      width: 56px; height: 56px; border-radius: 50%;
       background: rgba(15, 23, 42, 0.72);
       border: 2px solid rgba(255, 255, 255, 0.45);
-      color: #fff; font-weight: 800; font-size: calc(13px * var(--ui-scale));
+      color: #fff; font-weight: 800; font-size: 13px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
       line-height: 1.05;
     }
     .m-btn:active { filter: brightness(1.25); }
-    .m-btn.atk { width: calc(68px * var(--ui-scale)); height: calc(68px * var(--ui-scale)); background: rgba(220, 38, 38, 0.8); border-color: #fca5a5; font-size: calc(18px * var(--ui-scale)); }
+    .m-btn.atk { width: 68px; height: 68px; background: rgba(220, 38, 38, 0.8); border-color: #fca5a5; font-size: 18px; }
     .m-btn.act { background: rgba(234, 179, 8, 0.82); border-color: #fef08a; color: #1e293b; }
     .m-btn.dodge { background: rgba(14, 165, 233, 0.8); border-color: #bae6fd; }
-    .m-btn.sk { width: calc(48px * var(--ui-scale)); height: calc(48px * var(--ui-scale)); background: rgba(124, 58, 237, 0.8); border-color: #ddd6fe; font-size: calc(12px * var(--ui-scale)); }
-    .m-btn span.sub { font-size: calc(9px * var(--ui-scale)); opacity: 0.9; }
+    .m-btn.sk { width: 48px; height: 48px; background: rgba(124, 58, 237, 0.8); border-color: #ddd6fe; font-size: 12px; }
+    .m-btn span.sub { font-size: 9px; opacity: 0.9; }
 
     #mobile-edit-bar {
-      position: absolute; top: calc(10px * var(--ui-scale)); left: 50%; transform: translateX(-50%);
-      z-index: 42; display: none; align-items: center; gap: calc(8px * var(--ui-scale)); flex-wrap: wrap; justify-content: center;
+      position: absolute; top: calc(10px * var(--ui-scale)); left: 50%;
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: top center;
+      z-index: 42; display: none; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
       background: rgba(15, 23, 42, 0.95); border: 2px solid #facc15;
-      border-radius: calc(12px * var(--ui-scale));
-      padding: calc(8px * var(--ui-scale)) calc(12px * var(--ui-scale)); max-width: 94%;
+      border-radius: 12px; padding: 8px 12px; width: 620px; max-width: calc(95% / max(0.45, var(--ui-scale)));
       box-shadow: 0 10px 28px rgba(0,0,0,0.8);
-      font-size: calc(11.5px * var(--ui-scale)); font-weight: 700;
+      font-size: 11.5px; font-weight: 700;
     }
-    #mobile-edit-bar input[type="range"] { width: calc(95px * var(--ui-scale)); accent-color: #facc15; cursor: pointer; }
+    #mobile-edit-bar input[type="range"] { width: 95px; accent-color: #facc15; cursor: pointer; }
 
     /* Online Race HUD & Modal */
     #race-hud {
-      display: none; position: absolute; top: calc(52px * var(--ui-scale)); left: 50%; transform: translateX(-50%);
+      display: none; position: absolute; top: calc(48px * var(--ui-scale)); left: 50%;
+      transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: top center;
       z-index: 28; background: rgba(15, 23, 42, 0.9); border: 1.5px solid #facc15;
-      border-radius: calc(10px * var(--ui-scale));
-      padding: calc(5px * var(--ui-scale)) calc(14px * var(--ui-scale));
-      color: #fef3c7; font-size: calc(12px * var(--ui-scale));
-      text-align: center; min-width: calc(230px * var(--ui-scale)); pointer-events: none;
+      border-radius: 10px; padding: 5px 14px; color: #fef3c7; font-size: 12px;
+      text-align: center; min-width: 230px; pointer-events: none;
       box-shadow: 0 6px 18px rgba(0,0,0,0.55);
     }
-    .online-tabs { display: flex; gap: calc(6px * var(--ui-scale)); margin-bottom: calc(10px * var(--ui-scale)); }
+    .online-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     .online-tabs button {
-      flex: 1; padding: calc(8px * var(--ui-scale)); border-radius: calc(8px * var(--ui-scale)); border: 1px solid #334155;
-      background: #1e293b; color: #cbd5e1; font-weight: 800; font-size: calc(12px * var(--ui-scale)); cursor: pointer;
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #334155;
+      background: #1e293b; color: #cbd5e1; font-weight: 800; font-size: 12px; cursor: pointer;
     }
     .online-tabs button.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
     .online-list {
-      max-height: calc(200px * var(--ui-scale)); overflow-y: auto; margin-top: calc(8px * var(--ui-scale));
-      background: #1e293b; border: 1px solid #334155; border-radius: calc(8px * var(--ui-scale));
-      padding: calc(6px * var(--ui-scale)); font-size: calc(12.5px * var(--ui-scale));
+      max-height: 200px; overflow-y: auto; margin-top: 8px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 6px; font-size: 12.5px;
     }
     .online-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: calc(6px * var(--ui-scale)) calc(8px * var(--ui-scale)); border-bottom: 1px solid #334155;
+      padding: 6px 8px; border-bottom: 1px solid #334155;
     }
     .online-item:last-child { border-bottom: none; }
   </style>
@@ -482,10 +372,10 @@
         <button class="pbtn dark" id="btn-guide-menu" onclick="openModal('guide')">❓ Hướng Dẫn</button>
         <button class="pbtn dark" id="btn-lang-menu" onclick="toggleLang()">🌐 VI / EN</button>
         <button class="pbtn dark" id="btn-ctrl-menu" onclick="toggleControlMode()">💻 PC</button>
-        <button class="pbtn dark" id="btn-mute-menu" onclick="toggleAudio()">🔊 Âm Thanh</button>
         <button class="pbtn dark" id="btn-fs-menu" onclick="toggleFullscreen()">⛶ Toàn Màn Hình</button>
+        <button class="pbtn dark" id="btn-mute-menu" onclick="toggleAudio()">🔊 Âm Thanh</button>
       </div>
-      <div class="menu-footer" id="menu-footer">WASD: Di chuyển • E: Tương tác • Space/J: Chém • Q: Lướt/Né • F: Toàn màn hình • 1: Kiếm • Z/X/C: Chiêu</div>
+      <div class="menu-footer" id="menu-footer">WASD: Di chuyển • E: Tương tác • Space/J: Chém • Q: Né • 1: Kiếm • Z/X/C: Chiêu • 2/3/4: Đồ</div>
     </div>
 
     <!-- INTRO CUTSCENE -->
@@ -531,8 +421,8 @@
           <button class="hud-btn" id="btn-ctrl-hud" onclick="toggleControlMode()">💻 PC</button>
           <button class="hud-btn" id="btn-edit-mobile" style="display:none;border-color:#facc15;color:#fef08a;" onclick="toggleMobileEditMode()">🎛️ Chỉnh Nút</button>
           <button class="hud-btn" id="btn-online-hud" style="border-color:#38bdf8;color:#bae6fd;" onclick="OnlineRace.openModal()">🏁 Online</button>
+          <button class="hud-btn" id="btn-fs-hud" title="Toàn màn hình" onclick="toggleFullscreen()">⛶</button>
           <button class="hud-btn" id="btn-mute-hud" onclick="toggleAudio()">🔊</button>
-          <button class="hud-btn" id="btn-fs-hud" title="Toàn màn hình (F)" onclick="toggleFullscreen()">⛶</button>
           <button class="hud-btn" id="btn-menu-hud" onclick="returnToMenu()">🏠</button>
         </div>
       </div>
@@ -561,7 +451,7 @@
         <div class="slot" id="slot-z" onclick="castSwordSkill('z')"><span class="k">Z</span><div>⚡</div><div class="cd" id="cd-z">Z</div></div>
         <div class="slot" id="slot-x" onclick="castSwordSkill('x')"><span class="k">X</span><div>🔥</div><div class="cd" id="cd-x">X</div></div>
         <div class="slot" id="slot-c" onclick="castSwordSkill('c')"><span class="k">C</span><div>🌟</div><div class="cd" id="cd-c">C</div></div>
-        <div class="slot" id="slot-q" onclick="triggerDash()"><span class="k">Q</span><div>💨</div><div class="cd" id="cd-q">Lướt</div></div>
+        <div class="slot" id="slot-q" onclick="triggerDash()"><span class="k">Q</span><div>💨</div><div class="cd" id="cd-q">Né</div></div>
         <div class="slot" id="slot-2" onclick="useQuickItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
         <div class="slot" id="slot-3" onclick="useQuickItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
         <div class="slot" id="slot-4" onclick="useQuickItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
@@ -579,8 +469,8 @@
       <div class="m-ctrl" id="mc-e" data-cid="e" data-label="Tương Tác (E)">
         <div class="m-btn act">E<span class="sub">Nói</span></div>
       </div>
-      <div class="m-ctrl" id="mc-q" data-cid="q" data-label="Lướt/Né (Q)">
-        <div class="m-btn dodge">Q<span class="sub">Lướt</span></div>
+      <div class="m-ctrl" id="mc-q" data-cid="q" data-label="Né (Q)">
+        <div class="m-btn dodge">Q<span class="sub">Né</span></div>
       </div>
       <div class="m-ctrl" id="mc-z" data-cid="z" data-label="Chiêu Z">
         <div class="m-btn sk">⚡<span class="sub">Z</span></div>
@@ -610,8 +500,8 @@
 
     <!-- ONLINE RACE LIVE HUD -->
     <div id="race-hud">
-      <div id="race-timer" style="font-weight:800;color:#fde047;">⏱️ 00:00.0</div>
-      <div id="race-opponents" style="margin-top:2px;color:#bae6fd;">Đang kết nối...</div>
+      <div id="race-timer" style="font-weight:800;font-size:14px;color:#fde047;">⏱️ 00:00.0</div>
+      <div id="race-opponents" style="margin-top:2px;font-size:11px;color:#bae6fd;">Đang kết nối...</div>
     </div>
 
     <!-- DIALOGUE BOX -->
@@ -628,28 +518,8 @@
       <p id="end-desc"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button class="pbtn gold" id="end-respawn" style="display:none;" onclick="respawnAtCheckpoint()">✨ Hồi Sinh Tại Điểm Spawn</button>
-        <button class="pbtn blue" id="end-continue-play" style="display:none;" onclick="continueAfterTrueEnding()">▶ Tiếp Tục Chơi</button>
         <button class="pbtn green" id="end-replay" onclick="openGameOptions()">↻ Chơi Lại</button>
         <button class="pbtn dark" id="end-menu" onclick="returnToMenu()">🏠 Menu Chính</button>
-      </div>
-    </div>
-
-    <!-- LUCKY WHEEL MODAL (DỊCH VỤ THREE) -->
-    <div class="modal-bg" id="modal-wheel">
-      <div class="modal-card" style="max-width:440px;">
-        <div class="modal-head">
-          <h3 class="modal-title" id="wheel-modal-title">🎡 Vòng Quay May Mắn — Dịch Vụ Three</h3>
-          <button class="pbtn dark" id="btn-wheel-close" onclick="closeWheelModal()">✕</button>
-        </div>
-        <div class="wheel-stage">
-          <div class="wheel-box-wrap">
-            <div class="wheel-pointer">🔻</div>
-            <canvas id="wheel-canvas" width="240" height="240"></canvas>
-          </div>
-          <div id="wheel-status">Đang quay vòng quay may mắn...</div>
-          <div id="wheel-reward-box" style="width:100%;display:none;flex-direction:column;gap:6px;"></div>
-          <button class="pbtn green" id="btn-wheel-ok" style="display:none;" onclick="closeWheelModal()">✅ Nhận Xong</button>
-        </div>
       </div>
     </div>
 
@@ -662,7 +532,7 @@
         </div>
         <div class="opt-group">
           <label id="opt-name-lbl">Tên Nhân Vật Chính</label>
-          <input class="opt-input" id="opt-name-input" maxlength="16" value="Tý" placeholder="Nhập tên của bạn..." />
+          <input class="opt-input" id="opt-name-input" maxlength="16" value="" placeholder="Nhập tên nhân vật của bạn (bắt buộc)..." />
         </div>
         <div class="opt-group">
           <label id="opt-diff-lbl">Độ Khó</label>
@@ -694,7 +564,7 @@
       </div>
     </div>
 
-    <!-- SWORDS ARMORY MODAL (10 SWORDS) -->
+    <!-- SWORDS ARMORY MODAL -->
     <div class="modal-bg" id="modal-swords">
       <div class="modal-card">
         <div class="modal-head">
@@ -705,7 +575,7 @@
       </div>
     </div>
 
-    <!-- ARMORS ARMORY MODAL (8 ARMORS) -->
+    <!-- ARMORS ARMORY MODAL -->
     <div class="modal-bg" id="modal-armors">
       <div class="modal-card">
         <div class="modal-head">
@@ -716,7 +586,7 @@
       </div>
     </div>
 
-    <!-- HIDDEN RELICS MODAL (6 ANCIENT ARTIFACTS) -->
+    <!-- HIDDEN RELICS MODAL -->
     <div class="modal-bg" id="modal-relics">
       <div class="modal-card">
         <div class="modal-head">
@@ -778,7 +648,7 @@
           <h3 class="modal-title" id="guide-modal-title">❓ Hướng Dẫn Chơi</h3>
           <button class="pbtn dark" onclick="closeModals()">✕</button>
         </div>
-        <div id="guide-body" style="line-height:1.65;color:#cbd5e1;"></div>
+        <div id="guide-body" style="font-size:12.5px;line-height:1.65;color:#cbd5e1;"></div>
       </div>
     </div>
 
@@ -807,6 +677,7 @@
         </div>
         <div class="online-tabs">
           <button id="tab-room-btn" class="active" onclick="OnlineRace.switchTab('room')">🏁 Phòng Đua (4 số)</button>
+          <button id="tab-live-btn" onclick="OnlineRace.switchTab('live')">🟢 Đang Chơi</button>
           <button id="tab-lb-btn" onclick="OnlineRace.switchTab('lb')">🏆 Bảng Xếp Hạng</button>
         </div>
 
@@ -814,7 +685,7 @@
         <div id="tab-room">
           <div class="opt-group">
             <label>Tên người chơi khi đua:</label>
-            <input id="ol-name" class="opt-input" maxlength="16" value="Tý" placeholder="Nhập tên của bạn..." />
+            <input id="ol-name" class="opt-input" maxlength="16" value="" placeholder="Nhập tên của bạn (bắt buộc)..." />
           </div>
           <div id="room-lobby">
             <div style="display:flex;gap:8px;margin-bottom:8px;">
@@ -838,7 +709,13 @@
           </div>
         </div>
 
-        <!-- TAB 2: BẢNG XẾP HẠNG SPEEDRUN -->
+        <!-- TAB 2: NGƯỜI ĐANG CHƠI ONLINE -->
+        <div id="tab-live" style="display:none;">
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Danh sách người chơi đang trực tuyến:</div>
+          <div id="live-players-list" class="online-list">Đang tải...</div>
+        </div>
+
+        <!-- TAB 3: BẢNG XẾP HẠNG SPEEDRUN -->
         <div id="tab-lb" style="display:none;">
           <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Top 10 phá đảo Cây Me Giáng Sinh nhanh nhất:</div>
           <div id="lb-list" class="online-list">Đang tải...</div>
@@ -863,14 +740,13 @@
     const META_KEY = 'metinh_xmas_meta_v6';
 
     let LANG = 'vi';
-    let MODE = 'menu'; // menu | intro | play | ending
+    let MODE = 'menu';
     let G = null;
     let godMode = false;
     let soundOn = true;
-    let gameOptions = { name: 'Tý', diff: 'normal', snow: 'med' };
+    let gameOptions = { name: '', diff: 'normal', snow: 'med' };
     let introIndex = 0;
 
-    // Runtime entities
     let enemies = [];
     let bosses = [];
     let projectiles = [];
@@ -885,21 +761,70 @@
     let lastTime = 0;
 
     // Mobile / PC Control Mode & Custom Layout State
-    const CTRL_KEY = 'metinh_xmas_ctrl_v2';
+    const CTRL_KEY = 'metinh_xmas_ctrl_v1';
     const DEFAULT_MOBILE_LAYOUT = {
-      dpad: { x: 11, y: 76, size: 0.92 },
-      atk:  { x: 90, y: 78, size: 0.95 },
-      e:    { x: 77, y: 82, size: 0.88 },
-      q:    { x: 91, y: 54, size: 0.88 },
-      z:    { x: 69, y: 66, size: 0.86 },
-      x:    { x: 78, y: 52, size: 0.86 },
-      c:    { x: 89, y: 34, size: 0.86 }
+      dpad: { x: 12, y: 74, size: 1.0 },
+      atk:  { x: 88, y: 74, size: 1.0 },
+      e:    { x: 78, y: 80, size: 0.95 },
+      q:    { x: 90, y: 54, size: 0.95 },
+      z:    { x: 74, y: 64, size: 0.95 },
+      x:    { x: 80, y: 50, size: 0.95 },
+      c:    { x: 89, y: 38, size: 0.95 }
     };
     let controlMode = 'pc';
     let mobileLayout = JSON.parse(JSON.stringify(DEFAULT_MOBILE_LAYOUT));
     let editLayoutMode = false;
     let selectedCtrlId = 'dpad';
     let touchMove = { x: 0, y: 0 };
+    let uiScale = 1;
+
+    function updateUIScale() {
+      const stage = document.getElementById('stage-wrap');
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        uiScale = Math.max(0.42, Math.min(1.65, Math.min(rect.width / W, rect.height / H)));
+        stage.style.setProperty('--ui-scale', uiScale.toFixed(4));
+      }
+    }
+
+    function updateFullscreenButtons() {
+      const stage = document.getElementById('stage-wrap');
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || (stage && stage.classList.contains('pseudo-fs')));
+      const mBtn = document.getElementById('btn-fs-menu');
+      const hBtn = document.getElementById('btn-fs-hud');
+      if (mBtn) mBtn.textContent = isFs ? (LANG === 'vi' ? '🗗 Thoát Toàn Màn' : '🗗 Exit Fullscreen') : (LANG === 'vi' ? '⛶ Toàn Màn Hình' : '⛶ Fullscreen');
+      if (hBtn) hBtn.textContent = isFs ? '🗗' : '⛶';
+      setTimeout(updateUIScale, 40);
+    }
+
+    async function toggleFullscreen() {
+      const stage = document.getElementById('stage-wrap');
+      if (!stage) return;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        try {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } catch (e) {}
+        stage.classList.remove('pseudo-fs');
+        updateFullscreenButtons();
+        return;
+      }
+      if (stage.classList.contains('pseudo-fs')) {
+        stage.classList.remove('pseudo-fs');
+        updateFullscreenButtons();
+        return;
+      }
+      try {
+        if (stage.requestFullscreen) await stage.requestFullscreen();
+        else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+        else stage.classList.add('pseudo-fs');
+      } catch (e) {
+        stage.classList.add('pseudo-fs');
+      }
+      updateFullscreenButtons();
+    }
 
     function loadControlPrefs() {
       try {
@@ -920,7 +845,6 @@
       try { localStorage.setItem(CTRL_KEY, JSON.stringify({ mode: controlMode, layout: mobileLayout })); } catch (e) {}
     }
 
-    // Meta (Unlocked Endings & Achievements)
     let META = { endings: [], achievements: [] };
     try {
       const m = JSON.parse(localStorage.getItem(META_KEY));
@@ -930,344 +854,40 @@
       try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch (e) {}
     }
 
-    // ======================== RESPONSIVE UI SCALING & FULLSCREEN ========================
-    let pseudoFullscreen = false;
-
-    function isFullscreenActive() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement ||
-        pseudoFullscreen
-      );
-    }
-
-    function updateFullscreenButtons() {
-      const active = isFullscreenActive();
-      const menuBtn = document.getElementById('btn-fs-menu');
-      const hudBtn = document.getElementById('btn-fs-hud');
-      if (menuBtn) {
-        menuBtn.textContent = active
-          ? (LANG === 'vi' ? '🗗 Thoát Toàn Màn Hình' : '🗗 Exit Fullscreen')
-          : (LANG === 'vi' ? '⛶ Toàn Màn Hình' : '⛶ Fullscreen');
-      }
-      if (hudBtn) {
-        hudBtn.textContent = active ? '🗗' : '⛶';
-      }
-    }
-
-    function setPseudoFullscreen(enable) {
-      pseudoFullscreen = Boolean(enable);
-      const wrap = document.getElementById('stage-wrap');
-      if (wrap) wrap.classList.toggle('pseudo-fullscreen', pseudoFullscreen);
-      document.documentElement.classList.toggle('mobile-pseudo-fs', pseudoFullscreen);
-      document.body.classList.toggle('mobile-pseudo-fs', pseudoFullscreen);
-      if (pseudoFullscreen && screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      } else if (!pseudoFullscreen && screen.orientation && screen.orientation.unlock) {
-        try { screen.orientation.unlock(); } catch (e) {}
-      }
-      updateResponsiveUIScale();
-    }
-
-    function toggleFullscreen() {
-      const wrap = document.getElementById('stage-wrap');
-      if (!wrap) return;
-      const doc = document;
-      const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
-      const isInIframe = window.self !== window.top;
-
-      if (fsEl || pseudoFullscreen) {
-        if (pseudoFullscreen) {
-          setPseudoFullscreen(false);
-        }
-        if (fsEl) {
-          const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
-          if (exit) {
-            try {
-              const res = exit.call(doc);
-              if (res && typeof res.catch === 'function') res.catch(() => {});
-            } catch (e) {}
-          }
-        }
-        updateResponsiveUIScale();
-        return;
-      }
-
-      // Trong iframe trên mobile, requestFullscreen thường bị chặn hoặc không thoát được đúng cách
-      if (isInIframe) {
-        setPseudoFullscreen(true);
-        return;
-      }
-
-      const target = (controlMode === 'mobile') ? document.documentElement : wrap;
-      const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen
-        || wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.mozRequestFullScreen || wrap.msRequestFullscreen;
-
-      if (req) {
-        try {
-          const promise = req.call(target);
-          if (promise && typeof promise.then === 'function') {
-            promise.then(() => {
-              if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch(() => {});
-              }
-              setTimeout(updateResponsiveUIScale, 120);
-            }).catch(() => {
-              setPseudoFullscreen(true);
-            });
-          } else {
-            setTimeout(updateResponsiveUIScale, 120);
-          }
-        } catch (e) {
-          setPseudoFullscreen(true);
-        }
-      } else {
-        setPseudoFullscreen(true);
-      }
-    }
-
-    function updateResponsiveUIScale() {
-      const wrap = document.getElementById('stage-wrap');
-      if (!wrap) return;
-      const vv = window.visualViewport;
-      const rect = wrap.getBoundingClientRect();
-      const availW = (pseudoFullscreen && vv) ? vv.width : (rect.width || window.innerWidth);
-      const availH = (pseudoFullscreen && vv) ? vv.height : (rect.height || window.innerHeight);
-
-      if (pseudoFullscreen && vv) {
-        wrap.style.left = `${vv.offsetLeft}px`;
-        wrap.style.top = `${vv.offsetTop}px`;
-        wrap.style.width = `${vv.width}px`;
-        wrap.style.height = `${vv.height}px`;
-      } else if (wrap.style.left || wrap.style.top || wrap.style.width || wrap.style.height) {
-        wrap.style.left = '';
-        wrap.style.top = '';
-        wrap.style.width = '';
-        wrap.style.height = '';
-      }
-
-      const ratioW = availW / W;
-      const ratioH = availH / H;
-      const rawScale = Math.min(ratioW, ratioH);
-      const clampedScale = Math.max(0.32, Math.min(1.65, rawScale || 1));
-      document.documentElement.style.setProperty('--ui-scale', clampedScale.toFixed(3));
-      updateFullscreenButtons();
-    }
-
-    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
-      document.addEventListener(evt, () => {
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          pseudoFullscreen = false;
-          document.getElementById('stage-wrap').classList.remove('pseudo-fullscreen');
-          document.documentElement.classList.remove('mobile-pseudo-fs');
-          document.body.classList.remove('mobile-pseudo-fs');
-        }
-        updateResponsiveUIScale();
-      });
-    });
-    window.addEventListener('resize', updateResponsiveUIScale);
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', updateResponsiveUIScale);
-      window.visualViewport.addEventListener('scroll', updateResponsiveUIScale);
-    }
-
-    // ======================== AUDIO SYSTEM (WEB AUDIO: CHRISTMAS BGM + PLAYER DASH + BOSS SFX) ========================
+    // ======================== AUDIO SYSTEM ========================
     const AudioSys = {
       ctx: null,
-      noiseBuf: null,
-      bgmTimer: null,
-      bgmStep: 0,
-      inBossCombat: false,
-
-      xmasMelody: [
-        [329.63, 1], [329.63, 1], [329.63, 2],
-        [329.63, 1], [329.63, 1], [329.63, 2],
-        [329.63, 1], [392.00, 1], [261.63, 1.5], [293.66, 0.5], [329.63, 4],
-        [349.23, 1], [349.23, 1], [349.23, 1.5], [349.23, 0.5],
-        [349.23, 1], [329.63, 1], [329.63, 1], [329.63, 0.5], [329.63, 0.5],
-        [329.63, 1], [293.66, 1], [293.66, 1], [329.63, 1], [293.66, 2], [392.00, 2],
-        [261.63, 1], [349.23, 1], [349.23, 0.5], [392.00, 0.5], [349.23, 0.5], [329.63, 0.5],
-        [293.66, 1], [293.66, 1], [293.66, 1],
-        [392.00, 1], [392.00, 0.5], [440.00, 0.5], [392.00, 0.5], [349.23, 0.5],
-        [329.63, 1], [261.63, 1], [261.63, 1],
-        [440.00, 1], [440.00, 0.5], [493.88, 0.5], [440.00, 0.5], [392.00, 0.5],
-        [349.23, 1], [293.66, 1], [261.63, 0.5], [261.63, 0.5],
-        [293.66, 1], [392.00, 1], [329.63, 1], [349.23, 3]
-      ],
-      bossMelody: [
-        [146.83, 0.5], [146.83, 0.5], [174.61, 0.5], [146.83, 0.5],
-        [220.00, 1], [207.65, 1],
-        [146.83, 0.5], [146.83, 0.5], [174.61, 0.5], [146.83, 0.5],
-        [261.63, 1], [220.00, 1],
-        [130.81, 0.5], [130.81, 0.5], [155.56, 0.5], [130.81, 0.5],
-        [196.00, 1], [174.61, 1],
-        [146.83, 1], [130.81, 1], [110.00, 2]
-      ],
-
       init() {
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            this.ctx = new AC();
-            const len = this.ctx.sampleRate * 1.0;
-            this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-            const data = this.noiseBuf.getChannelData(0);
-            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-          }
+          if (AC) this.ctx = new AC();
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-        if (soundOn && !this.bgmTimer) {
-          this.startBGM();
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       },
-
-      startBGM() {
-        if (this.bgmTimer) return;
-        const tick = () => {
-          if (!soundOn) {
-            this.bgmTimer = null;
-            return;
-          }
-          if (!this.ctx || this.ctx.state !== 'running') {
-            this.bgmTimer = setTimeout(tick, 350);
-            return;
-          }
-          const isBoss = MODE === 'play' && this.inBossCombat;
-          const seq = isBoss ? this.bossMelody : this.xmasMelody;
-          const [freq, beats] = seq[this.bgmStep % seq.length];
-          this.bgmStep++;
-
-          const beatMs = isBoss ? 240 : 280;
-          const durSec = (beats * beatMs) / 1000;
-
-          try {
-            const now = this.ctx.currentTime;
-            const o1 = this.ctx.createOscillator();
-            const g1 = this.ctx.createGain();
-            o1.type = isBoss ? 'sawtooth' : 'triangle';
-            o1.frequency.setValueAtTime(freq, now);
-            g1.gain.setValueAtTime(isBoss ? 0.032 : 0.038, now);
-            g1.gain.exponentialRampToValueAtTime(0.001, now + durSec * 0.92);
-            o1.connect(g1); g1.connect(this.ctx.destination);
-            o1.start(now); o1.stop(now + durSec * 0.95);
-
-            if (!isBoss) {
-              const o2 = this.ctx.createOscillator();
-              const g2 = this.ctx.createGain();
-              o2.type = 'sine';
-              o2.frequency.setValueAtTime(freq * 2, now);
-              g2.gain.setValueAtTime(0.016, now);
-              g2.gain.exponentialRampToValueAtTime(0.0008, now + Math.min(0.28, durSec * 0.7));
-              o2.connect(g2); g2.connect(this.ctx.destination);
-              o2.start(now); o2.stop(now + Math.min(0.3, durSec * 0.75));
-            }
-          } catch (e) {}
-
-          this.bgmTimer = setTimeout(tick, beats * beatMs);
-        };
-        this.bgmTimer = setTimeout(tick, 120);
-      },
-
-      stopBGM() {
-        if (this.bgmTimer) {
-          clearTimeout(this.bgmTimer);
-          this.bgmTimer = null;
-        }
-      },
-
       tone(freq, dur = 0.1, type = 'square', vol = 0.08, endFreq = null) {
         if (!soundOn) return;
         this.init();
         if (!this.ctx) return;
         try {
-          const now = this.ctx.currentTime;
           const o = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           o.type = type;
-          o.frequency.setValueAtTime(freq, now);
-          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
-          g.gain.setValueAtTime(vol, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, this.ctx.currentTime + dur);
+          g.gain.setValueAtTime(vol, this.ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
           o.connect(g); g.connect(this.ctx.destination);
-          o.start(now); o.stop(now + dur);
+          o.start(); o.stop(this.ctx.currentTime + dur);
         } catch (e) {}
       },
-
-      noise(dur = 0.18, startFreq = 1200, endFreq = 260, vol = 0.12) {
-        if (!soundOn) return;
-        this.init();
-        if (!this.ctx || !this.noiseBuf) return;
-        try {
-          const now = this.ctx.currentTime;
-          const src = this.ctx.createBufferSource();
-          src.buffer = this.noiseBuf;
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(startFreq, now);
-          filter.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
-          filter.Q.value = 1.6;
-          const g = this.ctx.createGain();
-          g.gain.setValueAtTime(vol, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-          src.connect(filter); filter.connect(g); g.connect(this.ctx.destination);
-          src.start(now); src.stop(now + dur);
-        } catch (e) {}
-      },
-
-      dash() {
-        if (!soundOn) return;
-        this.noise(0.22, 1650, 280, 0.16);
-        this.tone(460, 0.14, 'sine', 0.075, 920);
-        setTimeout(() => this.tone(680, 0.09, 'triangle', 0.05, 310), 65);
-      },
-
-      bossRoar() {
-        if (!soundOn) return;
-        this.noise(0.45, 340, 85, 0.18);
-        this.tone(135, 0.48, 'sawtooth', 0.12, 48);
-        setTimeout(() => this.tone(105, 0.35, 'square', 0.09, 42), 110);
-      },
-      bossAttack() {
-        if (!soundOn) return;
-        this.tone(240, 0.14, 'sawtooth', 0.085, 95);
-        this.noise(0.12, 700, 220, 0.07);
-      },
-      bossUlt() {
-        if (!soundOn) return;
-        this.bossRoar();
-        setTimeout(() => this.tone(310, 0.32, 'sawtooth', 0.11, 75), 140);
-      },
-      bossWarn() {
-        if (!soundOn) return;
-        this.tone(587.33, 0.12, 'sawtooth', 0.09, 440);
-      },
-      bossDefeat() {
-        if (!soundOn) return;
-        this.noise(0.55, 600, 60, 0.2);
-        this.tone(180, 0.35, 'sawtooth', 0.13, 45);
-        setTimeout(() => this.tone(523.25, 0.14, 'triangle', 0.11), 220);
-        setTimeout(() => this.tone(659.25, 0.14, 'triangle', 0.11), 350);
-        setTimeout(() => this.tone(783.99, 0.28, 'triangle', 0.12), 480);
-      },
-
       slash() { this.tone(420, 0.09, 'sawtooth', 0.09, 120); },
       hit() { this.tone(160, 0.08, 'square', 0.09, 70); },
       coin() { this.tone(880, 0.08, 'sine', 0.08); setTimeout(() => this.tone(1180, 0.12, 'sine', 0.08), 65); },
       quest() { this.tone(523, 0.09, 'triangle', 0.1); setTimeout(() => this.tone(659, 0.09, 'triangle', 0.1), 85); setTimeout(() => this.tone(784, 0.18, 'triangle', 0.1), 170); },
       skill() { this.tone(320, 0.16, 'sawtooth', 0.1, 780); },
       boom() { this.tone(95, 0.28, 'sawtooth', 0.14, 32); },
-      phase() { this.bossRoar(); this.tone(180, 0.38, 'sawtooth', 0.13, 440); }
+      phase() { this.tone(180, 0.35, 'sawtooth', 0.12, 420); }
     };
-
-    ['pointerdown', 'keydown'].forEach(evt => {
-      window.addEventListener(evt, () => {
-        if (soundOn) AudioSys.init();
-      }, { once: true });
-    });
 
     // ======================== LOCALIZATION ========================
     const I18N = {
@@ -1302,7 +922,6 @@
         bossWyrm: '🔥 XÍCH LONG CỔ ĐẠI (ẨN)',
         bossChimera: '🌈 THẦN THÚ CẦU VỒNG (ẨN)',
         bossOuter: '🌌 BÓNG MA RÌA TUYẾT (NGOÀI RÌA)',
-        bossVichQuoc: '🦆 VỊCH QUỐC PRIME 🏆',
         lockedEnding: '🔒 Chưa mở khóa',
         mapNames: {
           world: 'Làng Metịnh & Miền Tuyết',
@@ -1318,7 +937,7 @@
           'Hãy lên đường khám phá Làng Metịnh, Rừng Thông Tuyết, Hồ Đóng Băng và những vùng đất bí ẩn để cứu lấy mùa Giáng Sinh!'
         ],
         guideHtml: `
-          <p><b>Điều khiển:</b> <b>WASD / Mũi tên</b> di chuyển • <b>E</b> nói chuyện / tương tác / lưu Điểm Spawn (trụ xanh) • <b>Space / J</b> chém thường • <b>Q</b> lướt/né đòn • <b>F</b> bật/tắt Toàn Màn Hình • <b>1</b> rút/cất kiếm • <b>Z / X / C</b> tung chiêu kiếm • <b>2 / 3 / 4</b> dùng Trà, Bánh, Kẹo • <b>I</b> mở Túi Đồ.</p>
+          <p><b>Điều khiển:</b> <b>WASD / Mũi tên</b> di chuyển • <b>E</b> nói chuyện / tương tác / lưu Điểm Spawn (trụ xanh) • <b>Space / J</b> chém thường • <b>Q</b> né đòn • <b>1</b> rút/cất kiếm • <b>Z / X / C</b> tung chiêu kiếm • <b>2 / 3 / 4</b> dùng Trà, Bánh, Kẹo • <b>I</b> mở Túi Đồ.</p>
           <p><b>Cốt truyện chính:</b> Nói chuyện với <b>Bà Vy</b> ở Làng Metịnh → vượt qua <b>Tặc Cài</b> ở cầu → tìm 3 Bảo Vật (<b>Sao Đỉnh Cây</b>, <b>Than Me Cổ</b>, <b>Chuông Bạc</b>) → gặp <b>Ông Xuân Tặc</b> để dịch chuyển đến <b>Đồi Cây Me Cổ</b> và đánh bại <b>Băng Vương Lão Hắc</b>!</p>
           <p><b>Khám phá thêm:</b> Còn có <b>3 nhiệm vụ ẩn</b> (3 Người Tuyết, Mèo Con Lạc, Bia Đá Cổ), <b>3 bản đồ mở rộng</b>, <b>10 thanh kiếm</b>, <b>8 bộ giáp</b>, <b>6 Cổ Vật Ẩn</b> ở các mật thất ngoài rìa và <b>Map Ẩn Ngoài Rìa Cây Giới Hạn</b>!</p>
         `,
@@ -1359,7 +978,6 @@
         bossWyrm: '🔥 ANCIENT CRIMSON WYRM (HIDDEN)',
         bossChimera: '🌈 RAINBOW CHIMERA (HIDDEN)',
         bossOuter: '🌌 BORDER PHANTOM (OUTER EDGE)',
-        bossVichQuoc: '🦆 VỊCH QUỐC PRIME 🏆',
         lockedEnding: '🔒 Locked',
         mapNames: {
           world: 'Metịnh Village & Snowlands',
@@ -1375,7 +993,7 @@
           'Explore Metịnh Village, Snowy Pine Forest, Frozen Lake, and hidden realms to save Christmas!'
         ],
         guideHtml: `
-          <p><b>Controls:</b> <b>WASD / Arrows</b> move • <b>E</b> interact / set Spawn Pillar • <b>Space / J</b> slash • <b>Q</b> dash/dodge • <b>F</b> toggle Fullscreen • <b>1</b> equip/sheathe sword • <b>Z / X / C</b> sword skills • <b>2 / 3 / 4</b> use Tea, Cookie, Candy • <b>I</b> Inventory.</p>
+          <p><b>Controls:</b> <b>WASD / Arrows</b> move • <b>E</b> interact / set Spawn Pillar • <b>Space / J</b> slash • <b>Q</b> dodge • <b>1</b> equip/sheathe sword • <b>Z / X / C</b> sword skills • <b>2 / 3 / 4</b> use Tea, Cookie, Candy • <b>I</b> Inventory.</p>
           <p><b>Main Story:</b> Talk to <b>Bà Vy</b> → pass <b>Tặc Cài</b> at the bridge → gather the 3 Relics → meet <b>Ông Xuân Tặc</b> to teleport to the <b>Ancient Tamarind Hill</b> and defeat <b>Ice King Lão Hắc</b>!</p>
           <p><b>Explore More:</b> Discover <b>3 hidden quests</b>, <b>3 extra realms</b>, <b>10 swords</b>, <b>8 armors</b>, <b>6 Hidden Relics</b> along map edges, and the <b>Beyond the Border Trees</b> secret map!</p>
         `,
@@ -1410,7 +1028,7 @@
       s7: { id: 's7', num: 7, dmg: 72, color: '#fb923c', skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 7: Kiếm Long', en: 'Sword 7: Dragon Blade' }, desc: { vi: 'Chiêu Z: Song Vuốt Hỏa Long • Chiêu X: Long Quyển Bão Lửa • Chiêu C: Hỏa Long Giáng Thế.', en: 'Z: Dragon Claw Slash • X: Dragon Fire Vortex • C: Dragon Meteor Descent.' } },
       s8: { id: 's8', num: 8, dmg: 92, color: '#facc15', dual: true, skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 8: Song Kiếm Long', en: 'Sword 8: Dual Dragon Blades' }, desc: { vi: 'Song kiếm nâng cấp lớn từ Kiếm Long. Chiêu Z: Song Long Xuyên Trảm • Chiêu X: Vũ Điệu Song Long • Chiêu C: Song Long Hủy Diệt.', en: 'Major dual-blade upgrade of Dragon Blade. Z: Twin Cross Slash • X: Twin Dragon Rampage • C: Twin Cataclysm.' } },
       s9: { id: 's9', num: 9, dmg: 98, color: '#fef08a', skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 9: Thánh Kiếm', en: 'Sword 9: Holy Blade' }, desc: { vi: 'Chiêu Z: Thánh Quang Xuyên Thấu • Chiêu X: Hào Quang Hồi Phục • Chiêu C: Thiên Phạt Thánh Kiếm.', en: 'Z: Holy Beam Pierce • X: Sanctuary Heal Aura • C: Heavenly Sword Judgment.' } },
-      s10: { id: 's10', num: 10, dmg: 112, color: 'rainbow', skills: ['z', 'x'], name: { vi: 'Kiếm 10: Kiếm Cầu Vồng', en: 'Sword 10: Rainbow Blade' }, desc: { vi: 'Mở khóa khi hạ gục toàn bộ 10 Boss (trừ Boss cuối). Chiêu Z: 5 Kiếm Ảo Cầu Vồng bay xa xuyên thấu • Chiêu X: 10 Kiếm Ảo Cầu Vồng bay xa truy đuổi.', en: 'Unlocked after defeating all 10 non-final bosses. Z: 5 Piercing Phantom Rainbow Blades • X: 10 Homing Phantom Rainbow Blades.' } }
+      s10: { id: 's10', num: 10, dmg: 112, color: 'rainbow', skills: ['z', 'x'], name: { vi: 'Kiếm 10: Kiếm Cầu Vồng', en: 'Sword 10: Rainbow Blade' }, desc: { vi: 'Chiêu Z: 5 Kiếm Ảo Cầu Vồng bay xa xuyên thấu • Chiêu X: 10 Kiếm Ảo Cầu Vồng bay xa truy đuổi.', en: 'Z: 5 Piercing Long-Range Phantom Rainbow Blades • X: 10 Homing Long-Range Phantom Rainbow Blades.' } }
     };
 
     const ARMORS = {
@@ -1421,7 +1039,7 @@
       a5: { id: 'a5', num: 5, hp: 190, def: 0.34, color: '#fef08a', passive: 'holy', name: { vi: 'Giáp 5: Thánh Giáp', en: 'Armor 5: Holy Armor' }, desc: { vi: '+190 HP, giảm 34% ST. Nội tại: Hồi +45% HP khi máu ≤ 10% (CD 10s).', en: '+190 HP, -34% dmg. Passive: Heal +45% HP at ≤10% HP (10s CD).' } },
       a6: { id: 'a6', num: 6, hp: 220, def: 0.36, color: '#ea580c', passive: 'burn1', name: { vi: 'Giáp 6: Giáp Hỏa Long', en: 'Armor 6: Fire Dragon Armor' }, desc: { vi: '+220 HP, giảm 36% ST. Nội tại: Thiêu đốt 1.5% máu Boss trong 5s (hết mới CD 10s).', en: '+220 HP, -36% dmg. Passive: Burn 1.5% Boss HP over 5s (10s CD after).' } },
       a7: { id: 'a7', num: 7, hp: 280, def: 0.42, color: '#facc15', passive: 'burn2', name: { vi: 'Giáp 7: Giáp Siêu Hỏa Long', en: 'Armor 7: Super Fire Dragon Armor' }, desc: { vi: '+280 HP, giảm 42% ST. Nội tại: Thiêu đốt 3% máu Boss trong 5s (hết mới CD 10s).', en: '+280 HP, -42% dmg. Passive: Burn 3% Boss HP over 5s (10s CD after).' } },
-      a8: { id: 'a8', num: 8, hp: 320, def: 0.45, color: 'rainbow', passive: 'rainbow', name: { vi: 'Giáp 8: Giáp Cầu Vồng', en: 'Armor 8: Rainbow Armor' }, desc: { vi: 'Mở khóa khi hạ gục toàn bộ 10 Boss (trừ Boss cuối). +320 HP, giảm 45% ST, +15% tốc chạy. Nội tại: Khiên Lăng Kính chặn 1 đòn mỗi 12s.', en: 'Unlocked after defeating all 10 non-final bosses. +320 HP, -45% dmg, +15% speed. Passive: Prism Shield blocks 1 hit every 12s.' } }
+      a8: { id: 'a8', num: 8, hp: 320, def: 0.45, color: 'rainbow', passive: 'rainbow', name: { vi: 'Giáp 8: Giáp Cầu Vồng', en: 'Armor 8: Rainbow Armor' }, desc: { vi: '+320 HP, giảm 45% ST, +15% tốc chạy. Nội tại: Khiên Lăng Kính chặn 1 đòn mỗi 12s.', en: '+320 HP, -45% dmg, +15% speed. Passive: Prism Shield blocks 1 hit every 12s.' } }
     };
 
     const HIDDEN_RELICS = {
@@ -1564,7 +1182,7 @@
       });
     }
 
-    // ======================== MAP BUILDER (6 MAPS WITH OUTER-EDGE SECRET ROOMS) ========================
+    // ======================== MAP BUILDER ========================
     const MAPS = {};
     function makeGrid(w, h, fill = '.') {
       return Array.from({ length: h }, () => Array(w).fill(fill));
@@ -1592,10 +1210,8 @@
       rect(gw, 16, 26, 3, 2, 'H');
 
       rect(gw, 3, 21, 90, 3, 'R');
-
       rect(gw, 28, 7, 2, 32, 'W');
       rect(gw, 28, 21, 2, 3, 'B');
-
       rect(gw, 62, 7, 2, 32, 'T');
       rect(gw, 62, 21, 2, 3, 'G');
 
@@ -1693,7 +1309,7 @@
       return false;
     }
 
-    // ======================== NPC DEFINITIONS (25 NPCs) ========================
+    // ======================== NPC DEFINITIONS ========================
     const NPCS = [
       { id: 'bavy', map: 'world', x: 10, y: 20, col: '#f472b6', name: { vi: 'Bà Vy', en: 'Grandma Vy' } },
       { id: 'coba', map: 'world', x: 15, y: 15, col: '#f59e0b', name: { vi: 'Cô Cớp (Cửa Hàng)', en: 'Cô Cớp (Shop)' } },
@@ -1703,10 +1319,10 @@
       { id: 'bachai', map: 'world', x: 5, y: 20, col: '#94a3b8', name: { vi: 'Bác Thái Dối', en: 'Uncle Thái Dối' } },
       { id: 'anhti', map: 'world', x: 22, y: 18, col: '#22c55e', name: { vi: 'Anh Cường Cươn Cứng', en: 'Brother Cường Cươn Cứng' } },
       { id: 'taccai', map: 'world', x: 26, y: 21, col: '#ef4444', name: { vi: 'Tặc Cài (Chặn Cầu)', en: 'Tặc Cài (Bridge Guard)' } },
-      { id: 'dichvuthree', map: 'world', x: 13, y: 19, col: '#38bdf8', name: { vi: 'Dịch Vụ Three', en: 'Service Three' } },
 
       { id: 'colich', map: 'world', x: 35, y: 19, col: '#c084fc', name: { vi: 'Cô Lịch', en: 'Ms. Lịch' } },
       { id: 'chunammoc', map: 'world', x: 38, y: 26, col: '#a16207', name: { vi: 'Chú Năm Mộc', en: 'Uncle Năm Wood' } },
+      { id: 'cotutra', map: 'world', x: 46, y: 19, col: '#f97316', name: { vi: 'Cô Tư Trà (Hồi Máu)', en: 'Aunt Tư Tea (Heal)' } },
       { id: 'bemo', map: 'world', x: 42, y: 14, col: '#fb7185', name: { vi: 'Bé Mỡ', en: 'Little Mỡ' } },
       { id: 'china', map: 'world', x: 52, y: 25, col: '#34d399', name: { vi: 'Chị Na', en: 'Sister Na' } },
       { id: 'hoasu', map: 'world', x: 48, y: 34, col: '#dc2626', name: { vi: 'Ông Lão Hỏa Sư', en: 'Elder Flame Master' } },
@@ -1728,7 +1344,7 @@
     // ======================== GAME STATE ========================
     function createFreshState() {
       return {
-        name: gameOptions.name || 'Tý',
+        name: gameOptions.name.trim(),
         diff: gameOptions.diff || 'normal',
         map: 'world',
         spawn: { map: 'world', x: 10 * TILE, y: 22 * TILE },
@@ -1747,43 +1363,14 @@
         skillCd: { z: 0, x: 0, c: 0 },
         inv: { tea: 1, cookie: 0, candy: 0, coat: 0, lantern: 0, star: 0, ember: 0, bell: 0 },
         q: {
-          talkedVy: false,
-          bridge: false,
-          gate: false,
-          star: false,
-          ember: false,
-          bell: false,
-          hillUnlocked: false,
-          bossBear: false,
-          bossGolem: false,
-          bossDragon: false,
-          bossPaladin: false,
-          bossPrism: false,
-          bossVampire: false,
-          bossSeraph: false,
-          bossWyrm: false,
-          bossChimera: false,
-          bossOuter: false,
-          bossVichQuoc: false,
-          bossFinal: false,
-          kienReward: false,
-          nguongGift: false,
-          namGift: false,
-          outerChest: false,
-          ringChest: false
+          talkedVy: false, bridge: false, gate: false, star: false, ember: false, bell: false,
+          hillUnlocked: false, bossBear: false, bossGolem: false, bossDragon: false,
+          bossPaladin: false, bossPrism: false, bossVampire: false, bossSeraph: false,
+          bossWyrm: false, bossChimera: false, bossOuter: false, bossFinal: false,
+          kienReward: false, nguongGift: false, namGift: false, outerChest: false, ringChest: false
         },
-        hidden: {
-          snowmen: [],
-          q1Done: false,
-          kittenFound: false,
-          q2Done: false,
-          tabletRead: false,
-          q3Done: false
-        },
-        discoveredSecrets: [],
-        threeNextRollAt: 0,
-        pillarNextUseAt: 0,
-        foodNextUseAt: 0
+        hidden: { snowmen: [], q1Done: false, kittenFound: false, q2Done: false, tabletRead: false, q3Done: false },
+        discoveredSecrets: []
       };
     }
 
@@ -1808,20 +1395,8 @@
 
     // ======================== ENTITY SPAWNING ========================
     function makeBoss(id, nameKey, x, y, hp, phases, col, ultType, r = 24, zone = null) {
-      if (id === 'vichquoc') {
-        return {
-          id, nameKey, x, y, homeX: x, homeY: y, r, col,
-          hp: 160, maxHp: 160, phase: 1, maxPhases: 1,
-          alive: true, ultType, zone,
-          atkCd: 1.8, ultCd: 7.5, volleyCount: 0,
-          screenCd: 15.0, hitFlash: 0, engaged: false
-        };
-      }
-      const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.4 : 1.2;
-      const finalMult = id === 'final' ? 1.3 * 1.5 : 0.8;
-      // Boss cuối và Boss 2 dạng tăng thêm 100% máu tối đa (x2)
-      const multiPhaseHpMult = (id === 'final' || phases >= 2) ? 2.0 : 1.0;
-      const maxHp = Math.round(hp * mult * finalMult * 2.5 * multiPhaseHpMult);
+      const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.25 : 1;
+      const maxHp = Math.round(hp * mult);
       return {
         id, nameKey, x, y, homeX: x, homeY: y, r, col,
         hp: maxHp, maxHp, phase: 1, maxPhases: phases,
@@ -1858,7 +1433,6 @@
         if (!G.q.bossBear) bosses.push(makeBoss('bear', 'bossBear', 48 * TILE, 29 * TILE, 650, 1, '#e2e8f0', 'bear_slam', 24));
         if (!G.q.bossGolem) bosses.push(makeBoss('golem', 'bossGolem', 79 * TILE, 23 * TILE, 780, 1, '#38bdf8', 'ice_ring', 24));
         if (!G.q.bossVampire) bosses.push(makeBoss('vampire', 'bossVampire', 44 * TILE, 3 * TILE, 1150, 2, '#be123c', 'vamp_nova', 22, 'sec_vamp'));
-        bosses.push(makeBoss('vichquoc', 'bossVichQuoc', 9 * TILE, 33 * TILE, 160, 1, '#facc15', 'duck_trophy', 22));
       } else if (mapKey === 'hill') {
         if (!G.q.bossFinal) bosses.push(makeBoss('final', 'bossName', 22 * TILE, 10 * TILE, 1450, 3, '#0284c7', 'ice_prison', 28));
       } else if (mapKey === 'volcano') {
@@ -1884,7 +1458,6 @@
       showToast(`📍 ${T('mapNames')[mapKey]}`, true);
       saveGame();
       updateHUD();
-      updateQuestPanel();
     }
 
     // ======================== SWORD & ARMOR HELPERS ========================
@@ -1978,14 +1551,6 @@
         showToast(LANG === 'vi' ? '❌ Hết vật phẩm này!' : '❌ Out of item!');
         return;
       }
-      const now = Date.now();
-      const nextFoodAt = G.foodNextUseAt || 0;
-      if (now < nextFoodAt) {
-        const rem = ((nextFoodAt - now) / 1000).toFixed(1);
-        showToast(LANG === 'vi' ? `⏳ Chờ ${rem}s để ăn tiếp!` : `⏳ Wait ${rem}s before eating again!`);
-        return;
-      }
-      G.foodNextUseAt = now + 1000;
       G.inv[id]--;
       if (id === 'tea') {
         G.p.warm = Math.min(100, G.p.warm + 45);
@@ -2040,35 +1605,11 @@
       }
     }
 
-    function checkAllNonFinalBossesDefeated() {
-      const nonFinalKeys = [
-        'bossBear', 'bossGolem', 'bossDragon', 'bossPaladin', 'bossPrism',
-        'bossVampire', 'bossSeraph', 'bossWyrm', 'bossChimera', 'bossOuter'
-      ];
-      return nonFinalKeys.every(k => Boolean(G.q[k]));
-    }
-
-    function grantRainbowSetIfEligible() {
-      if (!G || !checkAllNonFinalBossesDefeated()) return;
-      const gotSword = !G.p.ownedSwords.includes('s10');
-      const gotArmor = !G.p.ownedArmors.includes('a8');
-      if (gotSword) addSword('s10');
-      if (gotArmor) addArmor('a8');
-      if (gotSword || gotArmor) {
-        showToast(LANG === 'vi'
-          ? '🌈 Hạ gục toàn bộ 10 Boss! Mở khóa trọn bộ Kiếm & Giáp Cầu Vồng!'
-          : '🌈 All 10 Bosses defeated! Unlocked full Rainbow Sword & Armor!', true);
-      }
-    }
-
     function damageBoss(b, dmg) {
       if (!b || !b.alive) return;
-      if (!b.engaged) {
-        b.engaged = true;
-        AudioSys.bossRoar();
-      }
       b.hp -= dmg;
       b.hitFlash = 0.12;
+      b.engaged = true;
       onDealDamage(b, dmg, true);
       spawnHitParticles(b.x, b.y, b.col === 'rainbow' ? '#facc15' : b.col, 6);
       AudioSys.hit();
@@ -2085,8 +1626,8 @@
           return;
         }
         b.alive = false;
-        AudioSys.bossDefeat();
-        shakeT = 0.45;
+        AudioSys.quest();
+        shakeT = 0.4;
         if (b.id === 'bear') {
           G.q.bossBear = true; addItem('ember', 1); addCoins(120);
           showToast('🔥 Nhận được Bảo Vật: Than Me Cổ!', true);
@@ -2098,7 +1639,7 @@
         } else if (b.id === 'paladin') {
           G.q.bossPaladin = true; addSword('s9'); addCoins(300);
         } else if (b.id === 'prism') {
-          G.q.bossPrism = true; addCoins(350);
+          G.q.bossPrism = true; addSword('s10'); addCoins(350);
         } else if (b.id === 'vampire') {
           G.q.bossVampire = true; addArmor('a4'); addRelic('r_blood'); addCoins(200);
         } else if (b.id === 'seraph') {
@@ -2106,21 +1647,13 @@
         } else if (b.id === 'wyrm') {
           G.q.bossWyrm = true; addArmor('a6'); addRelic('r_heart'); addCoins(260);
         } else if (b.id === 'chimera') {
-          G.q.bossChimera = true; addRelic('r_crystal'); addCoins(320);
+          G.q.bossChimera = true; addArmor('a8'); addRelic('r_crystal'); addCoins(320);
         } else if (b.id === 'outer') {
           G.q.bossOuter = true; addRelic('r_void'); addCoins(400);
-        } else if (b.id === 'vichquoc') {
-          G.q.bossVichQuoc = true;
-          b.respawnT = 60.0;
-          addCoins(60);
-          showToast('🦆 Đã đánh bại Vịch Quốc Prime (+60 ❄️)! Hồi sinh sau 60s!', true);
         } else if (b.id === 'final') {
           G.q.bossFinal = true;
           unlockAch('ach_true');
           triggerEnding('true_end');
-        }
-        if (b.id !== 'final') {
-          grantRainbowSetIfEligible();
         }
         if (G.q.bossBear && G.q.bossGolem) unlockAch('ach_boss2');
         updateQuestPanel();
@@ -2187,8 +1720,8 @@
       p.dashT = 0.2;
       p.invulnT = 0.34;
       p.dashCd = 1.25 * getCdMult();
-      AudioSys.dash();
-      spawnHitParticles(p.x + 15, p.y + 15, '#bae6fd', 8);
+      AudioSys.tone(520, 0.08, 'sine', 0.07, 880);
+      spawnHitParticles(p.x + 15, p.y + 15, '#bae6fd', 7);
     }
 
     function triggerAttack() {
@@ -2233,7 +1766,6 @@
       shakeT = 0.2;
 
       const safeDash = (dist) => {
-        AudioSys.dash();
         const steps = 6;
         for (let s = 0; s < steps; s++) {
           const nx = p.x + (vx * dist) / steps;
@@ -2245,7 +1777,6 @@
         }
       };
 
-      // KIẾM 3: KIẾM ĐIỆN TUYẾT
       if (sw.id === 's3') {
         if (key === 'z') {
           G.skillCd.z = 3.2 * cdMult;
@@ -2267,7 +1798,6 @@
         return;
       }
 
-      // KIẾM 4: KIẾM CẨU BĂNG
       if (sw.id === 's4') {
         if (key === 'z') {
           G.skillCd.z = 3.5 * cdMult;
@@ -2284,7 +1814,6 @@
         return;
       }
 
-      // KIẾM 5: KIẾM NGUYỆT VŨ
       if (sw.id === 's5') {
         if (key === 'z') {
           G.skillCd.z = 3.2 * cdMult;
@@ -2305,7 +1834,6 @@
         return;
       }
 
-      // KIẾM 6: VIÊM TRỤ KIẾM
       if (sw.id === 's6') {
         if (key === 'z') {
           G.skillCd.z = 3.6 * cdMult;
@@ -2327,7 +1855,6 @@
         return;
       }
 
-      // KIẾM 7: KIẾM LONG
       if (sw.id === 's7') {
         if (key === 'z') {
           G.skillCd.z = 3.4 * cdMult;
@@ -2355,7 +1882,6 @@
         return;
       }
 
-      // KIẾM 8: SONG KIẾM LONG
       if (sw.id === 's8') {
         if (key === 'z') {
           G.skillCd.z = 3.2 * cdMult;
@@ -2385,7 +1911,6 @@
         return;
       }
 
-      // KIẾM 9: THÁNH KIẾM
       if (sw.id === 's9') {
         if (key === 'z') {
           G.skillCd.z = 3.2 * cdMult;
@@ -2414,7 +1939,6 @@
         return;
       }
 
-      // KIẾM 10: KIẾM CẦU VỒNG
       if (sw.id === 's10') {
         if (key === 'z') {
           G.skillCd.z = 3.0 * cdMult;
@@ -2433,159 +1957,72 @@
       }
     }
 
-    // ======================== BOSS AI & UNIQUE ULTIMATES ========================
-    const BOSS_DMG_MULT = 1.25;
-    function getBossDmgMult(b) {
-      // Boss cuối và Boss 2 dạng tăng thêm 30% sát thương
-      return BOSS_DMG_MULT * ((b && (b.id === 'final' || b.maxPhases >= 2)) ? 1.3 : 1.0);
-    }
-
+    // ======================== BOSS AI & ULTIMATES ========================
     function triggerBossUltimate(b, px, py) {
       const col = b.col === 'rainbow' ? 'rainbow' : b.col;
-      const dmgMult = getBossDmgMult(b);
-      AudioSys.bossUlt();
+      AudioSys.boom();
       if (b.ultType === 'bear_slam') {
         showToast('🐻 Gấu Tuyết tung: GẦM BĂNG CHẤN ĐỘNG!');
-        bossAoEs.push({ x: b.x, y: b.y, r: 95, t: 0.85, maxT: 0.85, dmg: Math.round(26 * dmgMult), col: '#bae6fd' });
-        bossAoEs.push({ x: px, y: py, r: 58, t: 0.9, maxT: 0.9, dmg: Math.round(22 * dmgMult), col: '#e2e8f0' });
+        bossAoEs.push({ x: b.x, y: b.y, r: 95, t: 0.85, maxT: 0.85, dmg: 26, col: '#bae6fd' });
+        bossAoEs.push({ x: px, y: py, r: 58, t: 0.9, maxT: 0.9, dmg: 22, col: '#e2e8f0' });
       } else if (b.ultType === 'ice_ring') {
         showToast('🧊 Vệ Thần Băng tung: TRẬN PHÁP BĂNG TINH!');
         for (let i = 0; i < 6; i++) {
           const a = (Math.PI * 2 / 6) * i;
-          bossAoEs.push({ x: px + Math.cos(a) * 65, y: py + Math.sin(a) * 65, r: 42, t: 0.95, maxT: 0.95, dmg: Math.round(24 * dmgMult), col: '#38bdf8' });
+          bossAoEs.push({ x: px + Math.cos(a) * 65, y: py + Math.sin(a) * 65, r: 42, t: 0.95, maxT: 0.95, dmg: 24, col: '#38bdf8' });
         }
       } else if (b.ultType === 'meteor_rain') {
         showToast('🔥 Hỏa Long Vương tung: MƯA THIÊN THẠCH HỎA LONG!');
         for (let i = 0; i < 5; i++) {
-          bossAoEs.push({ x: px + (Math.random() - 0.5) * 180, y: py + (Math.random() - 0.5) * 140, r: 55, t: 0.9, maxT: 0.9, dmg: Math.round(28 * dmgMult), col: '#ea580c' });
+          bossAoEs.push({ x: px + (Math.random() - 0.5) * 180, y: py + (Math.random() - 0.5) * 140, r: 55, t: 0.9, maxT: 0.9, dmg: 28, col: '#ea580c' });
         }
       } else if (b.ultType === 'holy_cross') {
         showToast('⚔️ Kỵ Sĩ Thánh Băng tung: THÁNH KIẾM PHÁN QUYẾT!');
         for (let i = -2; i <= 2; i++) {
-          bossAoEs.push({ x: px + i * 55, y: py, r: 36, t: 0.85, maxT: 0.85, dmg: Math.round(26 * dmgMult), col: '#fef08a' });
-          bossAoEs.push({ x: px, y: py + i * 55, r: 36, t: 0.85, maxT: 0.85, dmg: Math.round(26 * dmgMult), col: '#fef08a' });
+          bossAoEs.push({ x: px + i * 55, y: py, r: 36, t: 0.85, maxT: 0.85, dmg: 26, col: '#fef08a' });
+          bossAoEs.push({ x: px, y: py + i * 55, r: 36, t: 0.85, maxT: 0.85, dmg: 26, col: '#fef08a' });
         }
       } else if (b.ultType === 'prism_vortex') {
         showToast('🌈 Huyễn Ảnh Cầu Vồng tung: LĂNG KÍNH VẠN KIẾM!');
         for (let i = 0; i < 12; i++) {
           const a = (Math.PI * 2 / 12) * i;
-          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(24 * dmgMult), life: 2.2, r: 10, color: 'rainbow', blade: true });
+          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: 24, life: 2.2, r: 10, color: 'rainbow', blade: true });
         }
       } else if (b.ultType === 'ice_prison') {
         showToast('❄️ Băng Vương Lão Hắc tung: VĨNH HẰNG BĂNG NGỤC!');
         for (let i = 0; i < 5; i++) {
-          bossAoEs.push({ x: px + (Math.random() - 0.5) * 150, y: py + (Math.random() - 0.5) * 120, r: 52, t: 0.8, maxT: 0.8, dmg: Math.round(30 * dmgMult), col: '#ef4444', breakDodge: true });
-        }
-      } else if (b.ultType === 'duck_trophy') {
-        showToast('🦆 Vịch Quốc Prime tung: CÚP VÀNG QUẠC QUẠC!');
-        bossAoEs.push({ x: px, y: py, r: 46, t: 0.9, maxT: 0.9, dmg: 12, col: '#facc15' });
-        for (let i = 0; i < 6; i++) {
-          const a = (Math.PI * 2 / 6) * i;
-          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180, dmg: 10, life: 1.8, r: 8, color: '#facc15' });
+          bossAoEs.push({ x: px + (Math.random() - 0.5) * 150, y: py + (Math.random() - 0.5) * 120, r: 52, t: 0.8, maxT: 0.8, dmg: 30, col: '#ef4444', breakDodge: true });
         }
       } else {
         for (let i = 0; i < 4; i++) {
-          bossAoEs.push({ x: px + (Math.random() - 0.5) * 140, y: py + (Math.random() - 0.5) * 120, r: 50, t: 0.85, maxT: 0.85, dmg: Math.round(26 * dmgMult), col });
+          bossAoEs.push({ x: px + (Math.random() - 0.5) * 140, y: py + (Math.random() - 0.5) * 120, r: 50, t: 0.85, maxT: 0.85, dmg: 26, col });
         }
         for (let i = 0; i < 10; i++) {
           const a = (Math.PI * 2 / 10) * i;
-          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, dmg: Math.round(22 * dmgMult), life: 2.0, r: 9, color: col });
+          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, dmg: 22, life: 2.0, r: 9, color: col });
         }
       }
     }
 
     function updateBosses(dt) {
       const px = G.p.x + 15, py = G.p.y + 15;
-      const ptx = Math.floor(px / TILE), pty = Math.floor(py / TILE);
       let activeBoss = null;
 
       for (const b of bosses) {
-        if (!b.alive) {
-          if (b.id === 'vichquoc' && b.respawnT > 0) {
-            b.respawnT -= dt;
-            if (b.respawnT <= 0) {
-              b.alive = true;
-              b.engaged = false;
-              b.x = b.homeX;
-              b.y = b.homeY;
-              b.hp = b.maxHp;
-              b.phase = 1;
-              b.volleyCount = 0;
-              b.atkCd = 1.8;
-              b.ultCd = 7.5;
-              b.hitFlash = 0;
-              spawnHitParticles(b.x, b.y, '#facc15', 14);
-              showToast('🦆 Vịch Quốc Prime đã hồi sinh!', true);
-            }
-          }
-          continue;
-        }
+        if (!b.alive) continue;
         if (b.hitFlash > 0) b.hitFlash -= dt;
 
         const dist = Math.hypot(px - b.x, py - b.y);
-
-        // Kiểm tra người chơi đã rời khỏi khu vực của Boss chưa (qua cầu x<=29, qua cổng băng x>=62, hoặc rời mật thất)
-        let leftBossArea = false;
-        if (G.map === 'world') {
-          if (b.id === 'vichquoc') {
-            // Khu vực góc Tây Nam Làng Metịnh: x từ 2..20, y từ 28..38
-            leftBossArea = (ptx < 2 || ptx > 20 || pty < 28 || pty > 38);
-          } else if (b.id === 'bear') {
-            // Khu vực Rừng Thông Tuyết: x từ 30..61, y từ 7..38
-            leftBossArea = (ptx <= 29 || ptx >= 62 || pty < 7 || pty > 38);
-          } else if (b.id === 'golem') {
-            // Khu vực Hồ Đóng Băng: x >= 64, y từ 7..38
-            leftBossArea = (ptx <= 63 || pty < 7 || pty > 38);
-          } else if (b.id === 'vampire') {
-            // Mật thất Ma Cà Rồng: y <= 7
-            leftBossArea = (pty > 7);
-          }
-        } else if (b.zone) {
-          const sz = (MAPS[G.map].secretZones || []).find(z => z.id === b.zone);
-          if (sz) leftBossArea = (ptx < sz.x1 || ptx > sz.x2 || pty < sz.y1 || pty > sz.y2);
-        }
-
-        if (b.id !== 'final' && b.engaged && leftBossArea) {
-          b.engaged = false;
-          b.x = b.homeX;
-          b.y = b.homeY;
-          b.hp = b.maxHp;
-          b.phase = 1;
-          b.volleyCount = 0;
-          b.atkCd = 1.5;
-          continue;
-        }
-
         if (b.zone && !G.discoveredSecrets.includes(b.zone) && dist > 180) continue;
-        if ((dist < 310 && !leftBossArea) || b.engaged) {
-          if (!b.engaged) {
-            b.engaged = true;
-            AudioSys.bossRoar();
-          }
+        if (dist < 330 || b.engaged) {
+          b.engaged = true;
           activeBoss = b;
         } else continue;
 
-        const dmgMult = getBossDmgMult(b);
-
         if (dist > 65) {
           const sp = 52 + (b.phase - 1) * 18;
-          const nx = b.x + ((px - b.x) / dist) * sp * dt;
-          const ny = b.y + ((py - b.y) / dist) * sp * dt;
-          const ntx = Math.floor(nx / TILE), nty = Math.floor(ny / TILE);
-          let bossStaysInArea = true;
-          if (G.map === 'world') {
-            if (b.id === 'vichquoc') bossStaysInArea = (ntx >= 2 && ntx <= 20 && nty >= 28 && nty <= 38);
-            else if (b.id === 'bear') bossStaysInArea = (ntx >= 30 && ntx <= 61 && nty >= 7 && nty <= 38);
-            else if (b.id === 'golem') bossStaysInArea = (ntx >= 64 && nty >= 7 && nty <= 38);
-            else if (b.id === 'vampire') bossStaysInArea = (nty <= 6 && ntx >= 36 && ntx <= 52);
-          } else if (b.zone) {
-            const sz = (MAPS[G.map].secretZones || []).find(z => z.id === b.zone);
-            if (sz) bossStaysInArea = (ntx >= sz.x1 && ntx <= sz.x2 && nty >= sz.y1 && nty <= sz.y2);
-          }
-          if (bossStaysInArea) {
-            b.x = nx;
-            b.y = ny;
-          }
+          b.x += ((px - b.x) / dist) * sp * dt;
+          b.y += ((py - b.y) / dist) * sp * dt;
         }
 
         b.atkCd -= dt;
@@ -2593,7 +2030,6 @@
           b.volleyCount++;
           const baseCd = Math.max(0.75, (2.2 - (b.phase - 1) * 0.3) - b.volleyCount * 0.2);
           b.atkCd = baseCd;
-          AudioSys.bossAttack();
           const ang = Math.atan2(py - b.y, px - b.x);
           const count = b.phase >= 2 ? 5 : 3;
           for (let i = 0; i < count; i++) {
@@ -2602,11 +2038,11 @@
               from: 'boss', x: b.x, y: b.y,
               vx: Math.cos(ang + off) * (185 + b.phase * 25),
               vy: Math.sin(ang + off) * (185 + b.phase * 25),
-              dmg: Math.round((16 + b.phase * 5) * dmgMult), life: 2.3, r: 8, color: b.col, breakDodge: b.id === 'final' && b.phase === 3
+              dmg: 16 + b.phase * 5, life: 2.3, r: 8, color: b.col, breakDodge: b.id === 'final' && b.phase === 3
             });
           }
           if (b.volleyCount % 2 === 0) {
-            bossAoEs.push({ x: px, y: py, r: 44, t: 0.85, maxT: 0.85, dmg: Math.round((20 + b.phase * 4) * dmgMult), col: b.col });
+            bossAoEs.push({ x: px, y: py, r: 44, t: 0.85, maxT: 0.85, dmg: 20 + b.phase * 4, col: b.col });
           }
         }
 
@@ -2617,33 +2053,25 @@
         }
 
         if (b.id === 'final') {
-          const prevWarn = screenAoEWarn;
           b.screenCd -= dt;
-          if (b.screenCd <= 2.2 && b.screenCd > 0) {
-            screenAoEWarn = b.screenCd;
-            if (Math.floor(prevWarn * 3) !== Math.floor(screenAoEWarn * 3)) AudioSys.bossWarn();
-          }
+          if (b.screenCd <= 2.2 && b.screenCd > 0) screenAoEWarn = b.screenCd;
           if (b.screenCd <= 0) {
             b.screenCd = 15.0;
             screenAoEWarn = 0;
-            AudioSys.bossUlt();
+            AudioSys.boom();
             shakeT = 0.5;
             showToast('❄️ BÃO TUYẾT TOÀN MÀN HÌNH! (Phá né)', true);
-            hurtPlayer(Math.round((28 + b.phase * 6) * dmgMult), true);
+            hurtPlayer(28 + b.phase * 6, true);
           }
         }
 
-        if (dist < b.r + 13) hurtPlayer(Math.round((16 + b.phase * 4) * dmgMult));
+        if (dist < b.r + 13) hurtPlayer(16 + b.phase * 4);
       }
-
-      AudioSys.inBossCombat = Boolean(activeBoss);
 
       const barWrap = document.getElementById('boss-bar-wrap');
       if (activeBoss) {
         barWrap.style.display = 'flex';
-        const phaseTxt = activeBoss.maxPhases > 1
-          ? ` — ${LANG === 'vi' ? 'Dạng' : 'Phase'} ${activeBoss.phase}/${activeBoss.maxPhases}`
-          : '';
+        const phaseTxt = activeBoss.maxPhases > 1 ? ` — ${LANG === 'vi' ? 'Dạng' : 'Phase'} ${activeBoss.phase}/${activeBoss.maxPhases}` : '';
         document.getElementById('boss-bar-name').textContent = `${T(activeBoss.nameKey)}${phaseTxt} (${Math.max(0, Math.ceil(activeBoss.hp))}/${activeBoss.maxHp})`;
         document.getElementById('boss-bar-fill').style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
       } else {
@@ -2652,245 +2080,6 @@
     }
 
     // ======================== DIALOGUE & INTERACTION ========================
-    function rollRareTier(poolIds) {
-      // Đồ bậc 3, 4, 5 siêu hiếm chỉ có 0.1% (0.001) xuất hiện; còn lại chia đều cho bậc 1–2
-      const rareIds = poolIds.filter(id => parseInt(id.slice(1), 10) >= 3);
-      const commonIds = poolIds.filter(id => parseInt(id.slice(1), 10) < 3);
-      if (rareIds.length > 0 && Math.random() < 0.001) {
-        return rareIds[Math.floor(Math.random() * rareIds.length)];
-      }
-      if (commonIds.length > 0) {
-        return commonIds[Math.floor(Math.random() * commonIds.length)];
-      }
-      return poolIds[Math.floor(Math.random() * poolIds.length)];
-    }
-
-    function pickUniform(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function rollDichVuThreeSingleReward() {
-      // Mỗi lần quay chỉ ra đúng 1 vật phẩm/phần thưởng, tỉ lệ đều giữa các nhóm/lựa chọn (trừ bậc 3–5 tỉ lệ 0.1%)
-      const category = pickUniform(['sword', 'armor', 'coins', 'consumable']);
-
-      if (category === 'sword') {
-        const swordId = rollRareTier(['s1', 's2', 's3', 's4', 's5']);
-        if (!G.p.ownedSwords.includes(swordId)) {
-          G.p.ownedSwords.push(swordId);
-          if (G.p.ownedSwords.length >= 5) unlockAch('ach_swords5');
-        }
-        G.p.swordId = swordId;
-        G.p.swordEquipped = true;
-        return {
-          title: `⚔️ ${SWORDS[swordId].name[LANG]}`,
-          detail: LANG === 'vi' ? 'Đã nhận và trang bị 1 thanh kiếm' : 'Received and equipped 1 sword',
-          badge: '1x'
-        };
-      }
-
-      if (category === 'armor') {
-        const armorId = rollRareTier(['a1', 'a2', 'a3']);
-        if (!G.p.ownedArmors.includes(armorId)) {
-          G.p.ownedArmors.push(armorId);
-          if (G.p.ownedArmors.length >= 4) unlockAch('ach_armors4');
-        }
-        G.p.armorId = armorId;
-        recalcMaxHp();
-        return {
-          title: `🛡️ ${ARMORS[armorId].name[LANG]}`,
-          detail: LANG === 'vi' ? 'Đã nhận và mặc 1 khiên/giáp' : 'Received and equipped 1 shield/armor',
-          badge: '1x'
-        };
-      }
-
-      if (category === 'coins') {
-        const coins = pickUniform([10, 20, 30, 40, 50]);
-        G.p.coins += coins;
-        return {
-          title: `❄️ +${coins} Xu Băng`,
-          detail: LANG === 'vi' ? 'Nhận 1 phần Xu Băng từ vòng quay' : 'Received 1 Frost Coin reward',
-          badge: `+${coins} ❄️`
-        };
-      }
-
-      const itemId = pickUniform(['tea', 'cookie', 'candy']);
-      const qty = pickUniform([1, 2]);
-      G.inv[itemId] = (G.inv[itemId] || 0) + qty;
-      return {
-        title: `${ITEMS[itemId].icon} ${ITEMS[itemId].name[LANG]} (x${qty})`,
-        detail: ITEMS[itemId].desc[LANG],
-        badge: `x${qty}`
-      };
-    }
-
-    function runDichVuThreeRandom() {
-      const reward = rollDichVuThreeSingleReward();
-
-      AudioSys.quest();
-      updateHUD();
-      updateQuestPanel();
-      saveGame();
-
-      openDialogue(
-        LANG === 'vi' ? 'Dịch Vụ Three' : 'Service Three',
-        `${reward.title} — ${reward.detail}`,
-        [{ label: LANG === 'vi' ? 'Tuyệt vời! (E)' : 'Awesome! (E)', cls: 'gold', fn: closeDialogue }]
-      );
-      showToast(`🎲 ${reward.title}!`, true);
-    }
-
-    // ======================== LUCKY WHEEL FOR DỊCH VỤ THREE ========================
-    const THREE_ROLL_COST = 400;
-    const THREE_COOLDOWN_MS = 3 * 60 * 1000;
-    const WHEEL_SEGMENTS = [
-      { label: '⚔️ Kiếm 1-5', color: '#0369a1' },
-      { label: '🛡️ Khiên 1-3', color: '#15803d' },
-      { label: '❄️ Xu Băng', color: '#b45309' },
-      { label: '🍵 Trà Gừng', color: '#7e22ce' },
-      { label: '🍪 Bánh Quy', color: '#be123c' },
-      { label: '🍬 Kẹo Me', color: '#0f766e' }
-    ];
-    let wheelSpinAnimId = null;
-    let wheelSpinning = false;
-    let wheelAngle = 0;
-
-    function drawLuckyWheel(angle) {
-      const wc = document.getElementById('wheel-canvas');
-      if (!wc) return;
-      const wctx = wc.getContext('2d');
-      const cx = wc.width / 2, cy = wc.height / 2, r = wc.width / 2 - 4;
-      const n = WHEEL_SEGMENTS.length;
-      const step = (Math.PI * 2) / n;
-
-      wctx.clearRect(0, 0, wc.width, wc.height);
-      wctx.save();
-      wctx.translate(cx, cy);
-      wctx.rotate(angle);
-
-      for (let i = 0; i < n; i++) {
-        const a0 = i * step;
-        const a1 = a0 + step;
-        wctx.beginPath();
-        wctx.moveTo(0, 0);
-        wctx.arc(0, 0, r, a0, a1);
-        wctx.closePath();
-        wctx.fillStyle = WHEEL_SEGMENTS[i].color;
-        wctx.fill();
-        wctx.lineWidth = 2;
-        wctx.strokeStyle = '#fef08a';
-        wctx.stroke();
-
-        wctx.save();
-        wctx.rotate(a0 + step / 2);
-        wctx.fillStyle = '#ffffff';
-        wctx.font = 'bold 12px Inter';
-        wctx.textAlign = 'right';
-        wctx.fillText(WHEEL_SEGMENTS[i].label, r - 10, 4);
-        wctx.restore();
-      }
-
-      wctx.beginPath();
-      wctx.arc(0, 0, 16, 0, Math.PI * 2);
-      wctx.fillStyle = '#facc15';
-      wctx.fill();
-      wctx.strokeStyle = '#0f172a';
-      wctx.lineWidth = 2;
-      wctx.stroke();
-      wctx.restore();
-    }
-
-    function closeWheelModal() {
-      if (wheelSpinning) return;
-      if (wheelSpinAnimId) {
-        cancelAnimationFrame(wheelSpinAnimId);
-        wheelSpinAnimId = null;
-      }
-      document.getElementById('modal-wheel').style.display = 'none';
-    }
-
-    function startDichVuThreeSpin() {
-      if (!G || wheelSpinning) return;
-      const now = Date.now();
-      const nextAt = G.threeNextRollAt || 0;
-      if (now < nextAt) {
-        const remSec = Math.ceil((nextAt - now) / 1000);
-        const mins = Math.floor(remSec / 60);
-        const secs = remSec % 60;
-        showToast(LANG === 'vi' ? `⏳ Chờ ${mins}p${secs.toString().padStart(2, '0')}s nữa mới dùng được!` : `⏳ Cooldown: ${mins}m ${secs}s left!`);
-        return;
-      }
-      if (G.p.coins < THREE_ROLL_COST) {
-        showToast(T('toastNoCoins'));
-        return;
-      }
-
-      G.p.coins -= THREE_ROLL_COST;
-      G.threeNextRollAt = now + THREE_COOLDOWN_MS;
-      updateHUD();
-      saveGame();
-
-      // Chuẩn bị duy nhất 1 phần thưởng mỗi lần quay
-      const reward = rollDichVuThreeSingleReward();
-
-      closeModals();
-      const modal = document.getElementById('modal-wheel');
-      const statusEl = document.getElementById('wheel-status');
-      const rewardBox = document.getElementById('wheel-reward-box');
-      const okBtn = document.getElementById('btn-wheel-ok');
-      const closeBtn = document.getElementById('btn-wheel-close');
-
-      rewardBox.style.display = 'none';
-      rewardBox.innerHTML = '';
-      okBtn.style.display = 'none';
-      closeBtn.disabled = true;
-      statusEl.textContent = LANG === 'vi' ? '🎡 Đang quay vòng quay may mắn...' : '🎡 Spinning the lucky wheel...';
-      modal.style.display = 'flex';
-      drawLuckyWheel(wheelAngle);
-
-      wheelSpinning = true;
-      const startAngle = wheelAngle;
-      const extraRot = Math.PI * 2 * (6 + Math.floor(Math.random() * 4)) + Math.random() * Math.PI * 2;
-      const duration = 2200;
-      const spinStart = performance.now();
-      let lastTickIdx = -1;
-      const segStep = (Math.PI * 2) / WHEEL_SEGMENTS.length;
-
-      const stepSpin = (ts) => {
-        const t = Math.min(1, (ts - spinStart) / duration);
-        const ease = 1 - Math.pow(1 - t, 3);
-        wheelAngle = startAngle + extraRot * ease;
-        drawLuckyWheel(wheelAngle);
-
-        const tickIdx = Math.floor(wheelAngle / segStep);
-        if (tickIdx !== lastTickIdx) {
-          lastTickIdx = tickIdx;
-          AudioSys.tone(520 + (tickIdx % 6) * 70, 0.035, 'triangle', 0.045);
-        }
-
-        if (t < 1) {
-          wheelSpinAnimId = requestAnimationFrame(stepSpin);
-        } else {
-          wheelSpinning = false;
-          wheelSpinAnimId = null;
-          closeBtn.disabled = false;
-          AudioSys.quest();
-          updateHUD();
-          updateQuestPanel();
-          saveGame();
-
-          statusEl.textContent = LANG === 'vi' ? '🎉 Vòng quay dừng lại! Bạn nhận được 1 vật phẩm:' : '🎉 Wheel stopped! You received 1 item:';
-          rewardBox.innerHTML = `
-            <div class="list-row"><div><h4>${reward.title}</h4><p>${reward.detail}</p></div><span>${reward.badge}</span></div>
-          `;
-          rewardBox.style.display = 'flex';
-          okBtn.style.display = 'inline-flex';
-          showToast(`🎡 ${reward.title}!`, true);
-        }
-      };
-
-      wheelSpinAnimId = requestAnimationFrame(stepSpin);
-    }
-
     function openDialogue(name, text, choices = []) {
       const box = document.getElementById('dialogue-box');
       document.getElementById('dlg-name').textContent = name;
@@ -2919,28 +2108,6 @@
         openDialogue(n, LANG === 'vi'
           ? `Chào cháu ${G.name}! Cây Me Giáng Sinh Cổ trên đỉnh đồi đã bị Băng Vương Lão Hắc phong ấn. Hãy vượt qua Tặc Cài ở cầu, tìm đủ 3 Bảo Vật (Ngôi Sao, Than Me Cổ, Chuông Bạc) rồi nhờ Ông Xuân Tặc ở Hồ Đóng Băng dịch chuyển lên Đồi Cây Me Cổ nhé!`
           : `Welcome ${G.name}! The Ancient Christmas Tamarind Tree is sealed by Ice King Lão Hắc. Pass Tặc Cài at the bridge, collect all 3 Relics, and ask Mage Ông Xuân Tặc at Frozen Lake to teleport you!`);
-      } else if (npc.id === 'dichvuthree') {
-        const now = Date.now();
-        const nextAt = G.threeNextRollAt || 0;
-        let promptMsg = LANG === 'vi'
-          ? 'Bạn có xác nhận random đồ không? Giá mỗi lần quay: 400 Xu Băng, 3 phút 1 lần.'
-          : 'Do you confirm randomizing items? Cost: 400 Frost Coins, once every 3 minutes.';
-        if (now < nextAt) {
-          const remSec = Math.ceil((nextAt - now) / 1000);
-          const mins = Math.floor(remSec / 60);
-          const secs = remSec % 60;
-          promptMsg += LANG === 'vi'
-            ? ` (Còn ${mins}p${secs.toString().padStart(2, '0')}s mới quay tiếp được)`
-            : ` (${mins}m ${secs}s left until next spin)`;
-        }
-        openDialogue(
-          n,
-          promptMsg,
-          [
-            { label: LANG === 'vi' ? 'Có' : 'Yes', cls: 'green', fn: startDichVuThreeSpin },
-            { label: LANG === 'vi' ? 'Không' : 'No', cls: 'red', fn: closeDialogue }
-          ]
-        );
       } else if (npc.id === 'coba') {
         openDialogue(n, LANG === 'vi' ? 'Chào cháu! Ghé Tiệm Cô Cớp mua Trà Gừng, Bánh Quy, Kẹo Me và Áo Khoác giữ ấm nhé!' : 'Welcome! Buy warm Tea, Cookies, Candy and Fur Coat here!', [
           { label: LANG === 'vi' ? '🏪 Mở Cửa Hàng' : '🏪 Open Shop', cls: 'gold', fn: () => openModal('shop') },
@@ -2971,13 +2138,13 @@
         if (G.q.bridge) {
           openDialogue(n, LANG === 'vi' ? 'Cầu đã mở, cháu cứ tự nhiên sang Rừng Thông Tuyết nhé!' : 'The bridge is open, feel free to cross!');
         } else {
-          openDialogue(n, LANG === 'vi' ? 'Đứng lại! Cầu sang Rừng Thông bị ta chặn rồi! Đưa ta 1 Trà Gừng Nóng hoặc 300 Xu Băng thì ta mới mở cầu!' : 'Halt! Give me 1 Hot Ginger Tea or 300 Frost Coins to cross the bridge!', [
+          openDialogue(n, LANG === 'vi' ? 'Đứng lại! Cầu sang Rừng Thông bị ta chặn rồi! Đưa ta 1 Trà Gừng Nóng hoặc 20 Xu Băng thì ta mới mở cầu!' : 'Halt! Give me 1 Hot Ginger Tea or 20 Frost Coins to cross the bridge!', [
             { label: '🍵 Đưa 1 Trà Gừng', cls: 'green', fn: () => {
               if (G.inv.tea > 0) { G.inv.tea--; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateQuestPanel(); saveGame(); }
               else showToast('❌ Không có Trà Gừng!');
             }},
-            { label: '❄️ Trả 300 Xu Băng', cls: 'gold', fn: () => {
-              if (G.p.coins >= 300) { G.p.coins -= 300; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
+            { label: '❄️ Trả 20 Xu Băng', cls: 'gold', fn: () => {
+              if (G.p.coins >= 20) { G.p.coins -= 20; G.q.bridge = true; unlockAch('ach_bridge'); AudioSys.quest(); showToast('🌉 Cầu Tặc Cài đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
               else showToast(T('toastNoCoins'));
             }},
             { label: LANG === 'vi' ? 'Để sau' : 'Later' }
@@ -2987,13 +2154,13 @@
         if (G.q.gate) {
           openDialogue(n, LANG === 'vi' ? 'Cổng Băng đã mở, phía trước là Hồ Đóng Băng!' : 'The Ice Gate is open!');
         } else {
-          openDialogue(n, LANG === 'vi' ? 'Ta là Chú Tặc Kèo gác Cổng Băng! Phải có Than Me Cổ (từ Gấu Tuyết Khổng Lồ trong rừng) hoặc trả 600 Xu Băng ta mới mở cổng!' : 'Need Ancient Ember (from Giant Frost Bear) or 600 Frost Coins to open the Ice Gate!', [
+          openDialogue(n, LANG === 'vi' ? 'Ta là Chú Tặc Kèo gác Cổng Băng! Phải có Than Me Cổ (từ Gấu Tuyết Khổng Lồ trong rừng) hoặc trả 50 Xu Băng ta mới mở cổng!' : 'Need Ancient Ember (from Giant Frost Bear) or 50 Frost Coins to open the Ice Gate!', [
             { label: '🔥 Đưa xem Than Me Cổ', cls: 'green', fn: () => {
               if (G.q.ember) { G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateQuestPanel(); saveGame(); }
               else showToast('❌ Chưa có Than Me Cổ!');
             }},
-            { label: '❄️ Trả 600 Xu Băng', cls: 'gold', fn: () => {
-              if (G.p.coins >= 600) { G.p.coins -= 600; G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
+            { label: '❄️ Trả 50 Xu Băng', cls: 'gold', fn: () => {
+              if (G.p.coins >= 50) { G.p.coins -= 50; G.q.gate = true; AudioSys.quest(); showToast('🧊 Cổng Băng đã mở!', true); updateHUD(); updateQuestPanel(); saveGame(); }
               else showToast(T('toastNoCoins'));
             }},
             { label: LANG === 'vi' ? 'Đóng' : 'Close' }
@@ -3019,6 +2186,9 @@
           { label: '⚔️ Mua Kiếm 5: Kiếm Nguyệt Vũ (400 ❄️)', cls: 'blue', fn: () => buySword('s5', 400) },
           { label: LANG === 'vi' ? 'Đóng' : 'Close' }
         ]);
+      } else if (npc.id === 'cotutra') {
+        G.p.hp = G.p.maxHp; G.p.warm = 100; updateHUD();
+        openDialogue(n, LANG === 'vi' ? 'Uống chén trà nóng của Cô Tư cho hồi đầy máu và ấm người nhé! (Đã hồi 100% HP & Độ ấm)' : 'Drink hot tea to recover full HP & Warmth!');
       } else if (npc.id === 'comeo') {
         if (G.hidden.kittenFound && !G.hidden.q2Done) {
           G.hidden.q2Done = true; unlockAch('ach_secret'); addCoins(100);
@@ -3072,24 +2242,10 @@
           { label: LANG === 'vi' ? 'Đóng' : 'Close' }
         ]);
       } else if (npc.id === 'nghenhan') {
-        const prevSwords = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
-        const prevArmors = ['a1', 'a2', 'a3', 'a4', 'a5'];
-        const has9Swords = prevSwords.every(id => G.p.ownedSwords.includes(id));
-        const has5Armors = prevArmors.every(id => G.p.ownedArmors.includes(id));
-        if (!has9Swords || !has5Armors) {
-          const swCount = prevSwords.filter(id => G.p.ownedSwords.includes(id)).length;
-          const arCount = prevArmors.filter(id => G.p.ownedArmors.includes(id)).length;
-          openDialogue(n, LANG === 'vi'
-            ? `Đảo Cầu Vồng Tuyết cực kỳ nguy hiểm! Ngươi cần sưu tầm đủ 9 thanh kiếm đầu (Kiếm 1–9: hiện có ${swCount}/9) và 5 bộ giáp đầu (Giáp 1–5: hiện có ${arCount}/5) mới được phép tiến vào!`
-            : `Rainbow Frost Isle is deadly! You must own all 9 prior swords (${swCount}/9) and 5 prior armors (${arCount}/5) before entering!`, [
-            { label: LANG === 'vi' ? 'Đã hiểu' : 'Understood' }
-          ]);
-        } else {
-          openDialogue(n, LANG === 'vi' ? 'Ngươi đã đủ 9 thanh kiếm và 5 bộ giáp! Đảo Cầu Vồng Tuyết đang mở ra, sẵn sàng tiến vào không?' : 'You possess all 9 swords and 5 armors! Ready to enter Rainbow Frost Isle?', [
-            { label: '🌈 Vào Đảo Cầu Vồng Tuyết', cls: 'gold', fn: () => changeMap('rainbow', 6, 15) },
-            { label: LANG === 'vi' ? 'Đóng' : 'Close' }
-          ]);
-        }
+        openDialogue(n, LANG === 'vi' ? 'Đảo Cầu Vồng Tuyết rực rỡ sắc màu nhưng cực kỳ nguy hiểm. Ngươi có muốn tiến vào không?' : 'Rainbow Frost Isle is dazzling yet deadly. Ready to enter?', [
+          { label: '🌈 Vào Đảo Cầu Vồng Tuyết', cls: 'gold', fn: () => changeMap('rainbow', 6, 15) },
+          { label: LANG === 'vi' ? 'Đóng' : 'Close' }
+        ]);
       } else if (npc.id === 'nguong') {
         if (!G.q.nguongGift) { G.q.nguongGift = true; addCoins(35); }
         openDialogue(n, LANG === 'vi' ? 'Hồ đóng băng cá lạnh lắm, lão tặng cháu ít Xu Băng đi đường nhé!' : 'Take some Frost Coins for your journey!');
@@ -3106,7 +2262,7 @@
         const tips = {
           betruc: 'Em nghe nói trong bản đồ có 3 Người Tuyết bí mật, chạm hết cả 3 sẽ có quà đó!',
           bachai: 'Đứng gần Trụ Pha Lê Xanh rồi bấm E để lưu Điểm Spawn & hồi đầy máu nhé!',
-          anhti: 'Nhớ bấm phím 1 để rút kiếm, phím Q để lướt né đòn Boss!',
+          anhti: 'Nhớ bấm phím 1 để rút kiếm, phím Q để né đòn Boss!',
           bemo: 'Phía rìa Bắc Rừng Thông có một khe cây phát sáng rất lạ...',
           china: 'Ông Lão Hỏa Sư hay đứng ở góc phía Nam Rừng Thông Tuyết đó!'
         };
@@ -3142,22 +2298,10 @@
         for (let dx = -1; dx <= 1; dx++) {
           const nx = tx + dx, ny = ty + dy;
           if (m.grid[ny] && m.grid[ny][nx] === 'P') {
-            if (AudioSys.inBossCombat || bosses.some(b => b.alive && b.engaged)) {
-              showToast(LANG === 'vi' ? '⚔️ Không thể hồi máu tại Trụ khi đang đánh Boss!' : '⚔️ Cannot heal at Spawn Pillar during a Boss fight!');
-              return;
-            }
-            const now = Date.now();
-            const nextUse = G.pillarNextUseAt || 0;
-            if (now < nextUse) {
-              const rem = Math.ceil((nextUse - now) / 1000);
-              showToast(LANG === 'vi' ? `⏳ Trụ hồi sinh đang hồi năng lượng (${rem}s nữa)!` : `⏳ Spawn Pillar recharging (${rem}s left)!`);
-              return;
-            }
             G.spawn = { map: G.map, x: nx * TILE, y: ny * TILE };
-            G.pillarNextUseAt = now + 60 * 1000;
             p.hp = p.maxHp; p.warm = 100;
             AudioSys.quest();
-            showToast(LANG === 'vi' ? '✨ Đã lưu Điểm Spawn & hồi đầy HP/Ấm! (Hồi lại sau 60s)' : '✨ Spawn saved & full HP/Warmth restored! (60s CD)', true);
+            showToast('✨ Đã lưu Điểm Spawn & hồi đầy HP/Ấm!', true);
             updateHUD(); saveGame();
             return;
           }
@@ -3487,7 +2631,7 @@
       }
     }
 
-    // ======================== PIXEL NPC OUTFITS (25 UNIQUE COSTUMES) ========================
+    // ======================== PIXEL NPC OUTFITS ========================
     function drawNPC(npc, nx, ny, now) {
       const id = npc.id;
       const bob = Math.round(Math.sin(now * 0.004 + npc.x * 0.7) * 1);
@@ -3703,9 +2847,6 @@
       } else if (id === 'longren') {
         ctx.fillStyle = '#facc15'; ctx.fillRect(nx + 6, headY - 6, 3, 5); ctx.fillRect(nx + 21, headY - 6, 3, 5);
         ctx.fillStyle = '#7f1d1d'; ctx.fillRect(nx + 8, headY - 2, 14, 3);
-      } else if (id === 'dichvuthree') {
-        ctx.fillStyle = '#0284c7'; ctx.fillRect(nx + 7, headY - 3, 16, 4);
-        ctx.fillStyle = '#facc15'; ctx.fillRect(nx + 13, headY - 5, 4, 2);
       } else if (id === 'kegacria') {
         ctx.fillStyle = '#312e81'; ctx.fillRect(nx + 6, headY - 4, 18, 5);
         ctx.fillStyle = '#a855f7'; ctx.fillRect(nx + 13, headY - 6 + (Math.round(Math.sin(now * 0.008) * 2)), 4, 2);
@@ -3714,7 +2855,7 @@
       ctx.restore();
     }
 
-    // ======================== HUMANOID BOSS SKINS (12 UNIQUE BOSSES) ========================
+    // ======================== HUMANOID BOSS SKINS ========================
     function drawBoss(b, now) {
       const id = b.id;
       const flash = b.hitFlash > 0;
@@ -3723,81 +2864,6 @@
       const s = b.r / 20;
       const bob = Math.sin(now * 0.007 + b.x * 0.05) * 2.2;
       const step = b.engaged ? Math.sin(now * 0.012) * 2.5 : 0;
-
-      if (id === 'vichquoc') {
-        ctx.save();
-        ctx.translate(Math.round(b.x), Math.round(b.y));
-
-        // Bóng dưới chân vịt
-        ctx.fillStyle = 'rgba(0,0,0,0.38)';
-        ctx.beginPath();
-        ctx.ellipse(0, 21 * s, 16 * s, 5 * s, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.scale(s, s);
-        ctx.translate(0, bob);
-
-        // Hai chân vịt màu cam
-        ctx.fillStyle = flash ? '#ffffff' : '#ea580c';
-        ctx.fillRect(-7, 13 + (step > 0 ? 1.5 : 0), 5, 7);
-        ctx.fillRect(2, 13 + (step < 0 ? 1.5 : 0), 5, 7);
-        ctx.fillRect(-9, 18 + (step > 0 ? 1.5 : 0), 8, 3);
-        ctx.fillRect(1, 18 + (step < 0 ? 1.5 : 0), 8, 3);
-
-        // Thân vịt béo tròn màu vàng tươi
-        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
-        ctx.fillRect(-11, -2, 22, 16);
-        ctx.fillStyle = flash ? '#ffffff' : '#fde047';
-        ctx.fillRect(-8, 1, 16, 10);
-
-        // Đuôi vịt nhỏ phía sau
-        ctx.fillStyle = flash ? '#ffffff' : '#eab308';
-        ctx.fillRect(dir > 0 ? -15 : 11, 4, 5, 6);
-
-        // Cánh vịt
-        ctx.fillStyle = flash ? '#ffffff' : '#eab308';
-        ctx.fillRect(-13, 1, 4, 9);
-        ctx.fillRect(9, 1, 4, 9);
-
-        // Đầu vịt
-        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
-        ctx.fillRect(-8, -15, 16, 14);
-        // Chỏm lông trên đầu vịt
-        ctx.fillRect(-2, -19, 4, 4);
-
-        // Mỏ vịt màu cam
-        ctx.fillStyle = flash ? '#ffffff' : '#f97316';
-        ctx.fillRect(dir > 0 ? 5 : -13, -8, 8, 4);
-        ctx.fillStyle = flash ? '#ffffff' : '#ea580c';
-        ctx.fillRect(dir > 0 ? 5 : -12, -4, 7, 2);
-
-        // Mắt vịt
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(dir > 0 ? 2 : -5, -11, 3, 3);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(dir > 0 ? 3 : -4, -11, 1, 1);
-
-        // Chiếc Cúp Vô Địch cầm trên cánh tay
-        const tx = dir > 0 ? 14 : -22;
-        const ty = -4 + Math.sin(now * 0.01) * 1.5;
-        // Đế cúp
-        ctx.fillStyle = flash ? '#ffffff' : '#78350f';
-        ctx.fillRect(tx + 1, ty + 11, 6, 3);
-        // Thân & chân cúp vàng
-        ctx.fillStyle = flash ? '#ffffff' : '#f59e0b';
-        ctx.fillRect(tx + 3, ty + 7, 2, 4);
-        ctx.fillStyle = flash ? '#ffffff' : '#fef08a';
-        ctx.fillRect(tx, ty, 8, 7);
-        // Hai quai cúp
-        ctx.fillRect(tx - 2, ty + 1, 2, 4);
-        ctx.fillRect(tx + 8, ty + 1, 2, 4);
-        // Ngôi sao lấp lánh trên cúp
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(tx + 3, ty + 2, 2, 2);
-
-        ctx.restore();
-        return;
-      }
 
       ctx.save();
       ctx.translate(Math.round(b.x), Math.round(b.y));
@@ -4399,11 +3465,10 @@
         if (!sw.skills.includes(k)) el.textContent = '—';
         else el.textContent = G.skillCd[k] > 0 ? G.skillCd[k].toFixed(1) + 's' : k.toUpperCase();
       });
-      document.getElementById('cd-q').textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) + 's' : 'Lướt';
-      const foodRem = Math.max(0, ((G.foodNextUseAt || 0) - Date.now()) / 1000);
-      document.getElementById('cnt-tea').textContent = foodRem > 0 ? `${foodRem.toFixed(1)}s` : `x${G.inv.tea || 0}`;
-      document.getElementById('cnt-cookie').textContent = foodRem > 0 ? `${foodRem.toFixed(1)}s` : `x${G.inv.cookie || 0}`;
-      document.getElementById('cnt-candy').textContent = foodRem > 0 ? `${foodRem.toFixed(1)}s` : `x${G.inv.candy || 0}`;
+      document.getElementById('cd-q').textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) + 's' : 'Né';
+      document.getElementById('cnt-tea').textContent = `x${G.inv.tea || 0}`;
+      document.getElementById('cnt-cookie').textContent = `x${G.inv.cookie || 0}`;
+      document.getElementById('cnt-candy').textContent = `x${G.inv.candy || 0}`;
     }
 
     function updateQuestPanel() {
@@ -4423,7 +3488,6 @@
 
     function toggleQuestMin() {
       const p = document.getElementById('quest-panel');
-      p.dataset.userToggled = '1';
       p.classList.toggle('collapsed');
       document.getElementById('btn-q-min').textContent = p.classList.contains('collapsed') ? '+' : '–';
     }
@@ -4441,11 +3505,11 @@
         const owned = G.p.ownedSwords.includes(sw.id);
         const equipped = G.p.swordId === sw.id;
         if (!owned && sw.num >= 6) {
-          return `<div class="list-row"><div><h4>🔒 ${LANG === 'vi' ? `Kiếm ${sw.num}: ???` : `Sword ${sw.num}: ???`}</h4><p>${LANG === 'vi' ? 'Cách lấy bị ẩn — Hãy tự khám phá thế giới!' : 'Acquisition hidden — Explore to discover!'}</p></div><span style="color:#64748b;font-weight:800;">🔒</span></div>`;
+          return `<div class="list-row"><div><h4>🔒 ${LANG === 'vi' ? `Kiếm ${sw.num}: ???` : `Sword ${sw.num}: ???`}</h4><p>${LANG === 'vi' ? 'Cách lấy bị ẩn — Hãy tự khám phá thế giới!' : 'Acquisition hidden — Explore to discover!'}</p></div><span style="font-size:11px;color:#64748b;font-weight:800;">🔒</span></div>`;
         }
         return `<div class="list-row">
           <div><h4>${sw.name[LANG]} <span style="color:#facc15;">(+${sw.dmg} ST)</span></h4><p>${sw.desc[LANG]}</p></div>
-          ${owned ? `<button class="pbtn ${equipped ? 'green' : 'gold'}" onclick="equipSword('${sw.id}')">${equipped ? '✅ Đang Dùng' : 'Trang Bị'}</button>` : '<span style="color:#94a3b8;">Chưa có</span>'}
+          ${owned ? `<button class="pbtn ${equipped ? 'green' : 'gold'}" onclick="equipSword('${sw.id}')">${equipped ? '✅ Đang Dùng' : 'Trang Bị'}</button>` : '<span style="font-size:11px;color:#94a3b8;">Chưa có</span>'}
         </div>`;
       }).join('');
     }
@@ -4456,11 +3520,11 @@
         const owned = G.p.ownedArmors.includes(ar.id);
         const equipped = G.p.armorId === ar.id;
         if (!owned && ar.num >= 4) {
-          return `<div class="list-row"><div><h4>🔒 ${LANG === 'vi' ? `Giáp ${ar.num}: ???` : `Armor ${ar.num}: ???`}</h4><p>${LANG === 'vi' ? 'Cách lấy bị ẩn — Hãy tự khám phá các đường bí mật!' : 'Acquisition hidden — Explore secret paths!'}</p></div><span style="color:#64748b;font-weight:800;">🔒</span></div>`;
+          return `<div class="list-row"><div><h4>🔒 ${LANG === 'vi' ? `Giáp ${ar.num}: ???` : `Armor ${ar.num}: ???`}</h4><p>${LANG === 'vi' ? 'Cách lấy bị ẩn — Hãy tự khám phá các đường bí mật!' : 'Acquisition hidden — Explore secret paths!'}</p></div><span style="font-size:11px;color:#64748b;font-weight:800;">🔒</span></div>`;
         }
         return `<div class="list-row">
           <div><h4>${ar.name[LANG]}</h4><p>${ar.desc[LANG]}</p></div>
-          ${owned ? `<button class="pbtn ${equipped ? 'green' : 'blue'}" onclick="equipArmor('${ar.id}')">${equipped ? '✅ Đang Mặc' : 'Mặc Giáp'}</button>` : '<span style="color:#94a3b8;">Chưa có</span>'}
+          ${owned ? `<button class="pbtn ${equipped ? 'green' : 'blue'}" onclick="equipArmor('${ar.id}')">${equipped ? '✅ Đang Mặc' : 'Mặc Giáp'}</button>` : '<span style="font-size:11px;color:#94a3b8;">Chưa có</span>'}
         </div>`;
       }).join('');
     }
@@ -4482,7 +3546,7 @@
           const qty = G.inv[id] || 0;
           if (!qty) return '';
           return `<div class="list-row"><div><h4>${it.icon} ${it.name[LANG]} (x${qty})</h4><p>${it.desc[LANG]}</p></div>${it.usable ? `<button class="pbtn green" onclick="useQuickItem('${id}');openModal('inv')">Dùng</button>` : '<span>✅</span>'}</div>`;
-        }).join('') || `<p style="color:#94a3b8;">Túi đồ đang trống.</p>`;
+        }).join('') || `<p style="color:#94a3b8;font-size:12px;">Túi đồ đang trống.</p>`;
         document.getElementById('modal-inv').style.display = 'flex';
       } else if (type === 'shop' && G) {
         const box = document.getElementById('shop-list');
@@ -4523,8 +3587,10 @@
     // ======================== MENU, OPTIONS, INTRO & ENDINGS ========================
     function openGameOptions() {
       closeModals();
-      document.getElementById('opt-name-input').value = gameOptions.name;
+      const inp = document.getElementById('opt-name-input');
+      inp.value = gameOptions.name || '';
       document.getElementById('modal-options').style.display = 'flex';
+      setTimeout(() => inp.focus(), 50);
     }
     function setDiff(d) {
       gameOptions.diff = d;
@@ -4542,10 +3608,17 @@
       initSnow();
     }
     function startNewGameFromOptions() {
-      const val = document.getElementById('opt-name-input').value.trim();
-      gameOptions.name = val || 'Tý';
+      const inp = document.getElementById('opt-name-input');
+      const val = inp.value.trim();
+      if (!val) {
+        inp.focus();
+        showToast(LANG === 'vi' ? '⚠️ Vui lòng nhập tên nhân vật trước khi bắt đầu!' : '⚠️ Please enter your character name first!', true);
+        return;
+      }
+      gameOptions.name = val;
       closeModals();
       G = createFreshState();
+      if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
       unlockAch('ach_start');
       document.getElementById('menu-screen').style.display = 'none';
       document.getElementById('ending-screen').style.display = 'none';
@@ -4580,7 +3653,6 @@
         if (!s) return openGameOptions();
         G = s;
         recalcMaxHp();
-        grantRainbowSetIfEligible();
         document.getElementById('menu-screen').style.display = 'none';
         document.getElementById('hud').style.display = 'block';
         MODE = 'play';
@@ -4595,7 +3667,6 @@
       closeDialogue();
       if (editLayoutMode) toggleMobileEditMode(false);
       MODE = 'menu';
-      AudioSys.inBossCombat = false;
       document.getElementById('hud').style.display = 'none';
       document.getElementById('ending-screen').style.display = 'none';
       document.getElementById('menu-screen').style.display = 'flex';
@@ -4604,7 +3675,6 @@
     }
     function triggerEnding(id) {
       MODE = 'ending';
-      AudioSys.inBossCombat = false;
       if (editLayoutMode) toggleMobileEditMode(false);
       if (!META.endings.includes(id)) { META.endings.push(id); saveMeta(); }
       if (id === 'true_end' && typeof OnlineRace !== 'undefined') OnlineRace.onGameWin();
@@ -4615,20 +3685,7 @@
       document.getElementById('end-title').textContent = e.t;
       document.getElementById('end-desc').textContent = e.d;
       document.getElementById('end-respawn').style.display = id === 'bad_freeze' ? 'inline-flex' : 'none';
-      document.getElementById('end-continue-play').style.display = id === 'true_end' ? 'inline-flex' : 'none';
       document.getElementById('ending-screen').style.display = 'flex';
-    }
-    function continueAfterTrueEnding() {
-      if (!G) return;
-      G.p.hp = G.p.maxHp;
-      G.p.warm = 100;
-      document.getElementById('ending-screen').style.display = 'none';
-      document.getElementById('hud').style.display = 'block';
-      MODE = 'play';
-      applyControlModeUI();
-      updateHUD();
-      saveGame();
-      showToast(LANG === 'vi' ? '🌟 Tiếp tục hành trình tự do sau True Ending!' : '🌟 Continuing free play after True Ending!', true);
     }
     function respawnAtCheckpoint() {
       if (!G) return;
@@ -4638,7 +3695,6 @@
       MODE = 'play';
       applyControlModeUI();
       changeMap(G.spawn.map, Math.floor(G.spawn.x / TILE), Math.floor(G.spawn.y / TILE));
-      updateQuestPanel();
     }
 
     // ======================== MOBILE / PC MODE & LAYOUT CUSTOMIZER ========================
@@ -4661,7 +3717,7 @@
         if (!el) return;
         el.style.left = cfg.x + '%';
         el.style.top = cfg.y + '%';
-        el.style.transform = `translate(-50%, -50%) scale(${cfg.size})`;
+        el.style.transform = `translate(-50%, -50%) scale(calc(var(--ui-scale) * ${cfg.size}))`;
       });
     }
 
@@ -4670,13 +3726,6 @@
       document.getElementById('stage-wrap').classList.toggle('mobile-mode', isMob);
       document.getElementById('mobile-controls').style.display = (isMob && MODE === 'play') ? 'block' : 'none';
       document.getElementById('btn-edit-mobile').style.display = isMob ? 'inline-block' : 'none';
-      if (isMob && MODE === 'play') {
-        const qp = document.getElementById('quest-panel');
-        if (qp && !qp.dataset.userToggled) {
-          qp.classList.add('collapsed');
-          document.getElementById('btn-q-min').textContent = '+';
-        }
-      }
       const lbl = isMob ? '📱 Mobile' : '💻 PC';
       document.getElementById('btn-ctrl-menu').textContent = lbl;
       document.getElementById('btn-ctrl-hud').textContent = lbl;
@@ -4743,7 +3792,7 @@
         const rect = dpad.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const maxR = Math.max(20, rect.width * 0.36);
+        const maxR = Math.max(24, rect.width * 0.36);
         let dx = clientX - cx, dy = clientY - cy;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
@@ -4821,9 +3870,7 @@
       document.getElementById('ach-modal-title').textContent = T('achTitle');
       document.getElementById('endings-modal-title').textContent = T('endingsTitle');
       document.getElementById('guide-modal-title').textContent = T('guideTitle');
-      document.getElementById('btn-mute-menu').textContent = soundOn
-        ? (LANG === 'vi' ? '🔊 Âm Thanh' : '🔊 Sound On')
-        : (LANG === 'vi' ? '🔇 Tắt Tiếng' : '🔇 Muted');
+      document.getElementById('btn-mute-menu').textContent = soundOn ? '🔊 Âm Thanh' : '🔇 Tắt Tiếng';
       document.getElementById('btn-mute-hud').textContent = soundOn ? '🔊' : '🔇';
       updateFullscreenButtons();
       if (G) { updateHUD(); updateQuestPanel(); }
@@ -4836,8 +3883,6 @@
 
     function toggleAudio() {
       soundOn = !soundOn;
-      if (soundOn) AudioSys.init();
-      else AudioSys.stopBGM();
       refreshTexts();
     }
 
@@ -4893,7 +3938,6 @@
         return;
       }
 
-      if (ev.code === 'KeyF') { ev.preventDefault(); toggleFullscreen(); return; }
       if (ev.code === 'Escape') { closeModals(); closeDialogue(); return; }
       if (MODE !== 'play' || !G) return;
 
@@ -4914,29 +3958,7 @@
       keys[ev.code] = false;
     });
 
-    // ======================== PREVENT MOBILE DOUBLE-TAP & PINCH ZOOM ========================
-    let lastTouchEndTime = 0;
-    document.addEventListener('touchend', ev => {
-      const now = Date.now();
-      if (now - lastTouchEndTime <= 320) {
-        if (ev.target && ev.target.tagName !== 'INPUT' && ev.target.tagName !== 'TEXTAREA') {
-          ev.preventDefault();
-        }
-      }
-      lastTouchEndTime = now;
-    }, { passive: false });
-
-    document.addEventListener('touchstart', ev => {
-      if (ev.touches && ev.touches.length > 1) {
-        ev.preventDefault();
-      }
-    }, { passive: false });
-
-    ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt => {
-      document.addEventListener(evt, ev => ev.preventDefault(), { passive: false });
-    });
-
-    // ======================== ONLINE RACE & SPEEDRUN LEADERBOARD (FIREBASE) ========================
+    // ======================== ONLINE RACE & SPEEDRUN LEADERBOARD ========================
     const OnlineRace = (() => {
       const firebaseConfig = {
         apiKey: "AIzaSyDFQlgsMhUrnRIuOoWgt7QJsK-12RI_WpQ",
@@ -4949,7 +3971,7 @@
         measurementId: "G-Q27B66N09R"
       };
 
-      const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "DAN_API_KEY_CUA_BAN_VAO_DAY";
+      const isConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
       let db = null;
       if (isConfigured && typeof firebase !== 'undefined') {
         try {
@@ -4979,15 +4001,85 @@
 
       function getPlayerName() {
         const inp = document.getElementById('ol-name');
-        const fallback = (G && G.name) || gameOptions.name || 'Tý';
-        return (inp && inp.value.trim() ? inp.value.trim() : fallback).slice(0, 16);
+        const raw = (inp && inp.value.trim()) ? inp.value.trim() : ((G && G.name) || gameOptions.name || '');
+        return raw.trim().slice(0, 16);
+      }
+
+      function setPresenceName(name) {
+        const inp = document.getElementById('ol-name');
+        if (inp && name) inp.value = name;
+        syncPresence();
+      }
+
+      let lastPresenceSync = 0;
+      let presenceRef = null;
+
+      function syncPresence(force = false) {
+        if (!db) return;
+        const now = Date.now();
+        if (!force && now - lastPresenceSync < 4000) return;
+        lastPresenceSync = now;
+        if (!presenceRef) {
+          presenceRef = db.ref('online_players/' + myId);
+          presenceRef.onDisconnect().remove();
+        }
+        const pname = getPlayerName();
+        const qSteps = G ? [G.q.talkedVy, G.q.star, G.q.bridge, G.q.ember, G.q.gate, G.q.bell, G.q.bossFinal] : [];
+        const prog = G ? Math.round((qSteps.filter(Boolean).length / qSteps.length) * 100) : 0;
+        presenceRef.set({
+          name: pname || (LANG === 'vi' ? 'Khách (Đang chọn tên)' : 'Guest'),
+          map: (MODE === 'play' && G) ? (T('mapNames')[G.map] || G.map) : (LANG === 'vi' ? 'Ngoài Sảnh' : 'Lobby'),
+          progress: prog,
+          racing: Boolean(roomCode),
+          updatedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      }
+
+      function watchLivePlayers() {
+        const el = document.getElementById('live-players-list');
+        if (!el) return;
+        if (!db) {
+          el.innerHTML = '<div class="online-item" style="color:#94a3b8;">Chưa cấu hình Firebase.</div>';
+          return;
+        }
+        db.ref('online_players').off();
+        db.ref('online_players').on('value', snap => {
+          const val = snap.val() || {};
+          const now = Date.now();
+          const list = Object.entries(val)
+            .map(([id, p]) => ({ id, ...p }))
+            .filter(p => !p.updatedAt || (now - p.updatedAt) < 45000);
+          const tabBtn = document.getElementById('tab-live-btn');
+          if (tabBtn) tabBtn.textContent = `🟢 Đang Chơi (${list.length})`;
+          if (!list.length) {
+            el.innerHTML = '<div class="online-item" style="color:#94a3b8;">Hiện chưa có ai trực tuyến.</div>';
+            return;
+          }
+          el.innerHTML = list.map(p => {
+            const isMe = p.id === myId;
+            return `<div class="online-item">
+              <div>
+                <strong>${isMe ? '⭐ ' : '🟢 '}${p.name}</strong>
+                <div style="font-size:11px;color:#94a3b8;">📍 ${p.map || 'Ngoài Sảnh'}</div>
+              </div>
+              <span style="color:${p.racing ? '#facc15' : '#38bdf8'};font-weight:800;font-size:11.5px;">${p.racing ? '🏁 Đang đua' : `${p.progress || 0}%`}</span>
+            </div>`;
+          }).join('');
+        });
+      }
+
+      if (db) {
+        syncPresence(true);
+        watchLivePlayers();
       }
 
       function openModal() {
         closeModals();
         const inp = document.getElementById('ol-name');
-        if (inp && G && G.name) inp.value = G.name;
+        if (inp && ((G && G.name) || gameOptions.name)) inp.value = (G && G.name) || gameOptions.name;
         document.getElementById('modal-online').style.display = 'flex';
+        syncPresence(true);
+        watchLivePlayers();
         loadLeaderboard();
       }
 
@@ -4997,14 +4089,22 @@
 
       function switchTab(tab) {
         document.getElementById('tab-room').style.display = tab === 'room' ? 'block' : 'none';
+        document.getElementById('tab-live').style.display = tab === 'live' ? 'block' : 'none';
         document.getElementById('tab-lb').style.display = tab === 'lb' ? 'block' : 'none';
         document.getElementById('tab-room-btn').classList.toggle('active', tab === 'room');
+        document.getElementById('tab-live-btn').classList.toggle('active', tab === 'live');
         document.getElementById('tab-lb-btn').classList.toggle('active', tab === 'lb');
+        if (tab === 'live') watchLivePlayers();
         if (tab === 'lb') loadLeaderboard();
       }
 
       function createRoom() {
         if (!db) return showToast('⚠️ Bạn chưa dán firebaseConfig của hquanxmetinh vào code!', true);
+        if (!getPlayerName()) {
+          const inp = document.getElementById('ol-name');
+          if (inp) inp.focus();
+          return showToast('⚠️ Vui lòng nhập tên người chơi trước!', true);
+        }
         const code = Math.floor(1000 + Math.random() * 9000).toString();
         isHost = true;
         enterRoom(code);
@@ -5012,6 +4112,11 @@
 
       function joinRoom() {
         if (!db) return showToast('⚠️ Bạn chưa dán firebaseConfig của hquanxmetinh vào code!', true);
+        if (!getPlayerName()) {
+          const inp = document.getElementById('ol-name');
+          if (inp) inp.focus();
+          return showToast('⚠️ Vui lòng nhập tên người chơi trước!', true);
+        }
         const code = document.getElementById('ol-code').value.trim();
         if (!/^\d{4}$/.test(code)) return showToast('❌ Vui lòng nhập đúng mã phòng 4 chữ số!');
         isHost = false;
@@ -5026,6 +4131,7 @@
         const pRef = roomRef.child('players/' + myId);
         pRef.set({ name: getPlayerName(), map: G ? G.map : 'world', x: 0, y: 0, progress: 0 });
         pRef.onDisconnect().remove();
+        syncPresence(true);
 
         if (isHost) {
           roomRef.update({ status: 'waiting', startTime: 0, winner: null });
@@ -5057,12 +4163,17 @@
           document.getElementById('race-opponents').textContent = hudLines.length ? hudLines.join(' | ') : 'Đang đua 1 mình';
 
           if (data.status === 'racing' && !raceRunning) {
+            const pName = getPlayerName();
+            if (!pName) {
+              showToast('⚠️ Vui lòng nhập tên trước khi bắt đầu đua!', true);
+              return;
+            }
             raceRunning = true;
             raceStartTime = data.startTime || Date.now();
             document.getElementById('race-hud').style.display = 'block';
             closeModal();
             if (MODE !== 'play') {
-              gameOptions.name = getPlayerName();
+              gameOptions.name = pName;
               G = createFreshState();
               document.getElementById('menu-screen').style.display = 'none';
               document.getElementById('ending-screen').style.display = 'none';
@@ -5095,12 +4206,14 @@
         roomCode = null;
         raceRunning = false;
         opponents = {};
+        syncPresence(true);
         document.getElementById('room-lobby').style.display = 'block';
         document.getElementById('room-active').style.display = 'none';
         document.getElementById('race-hud').style.display = 'none';
       }
 
       function syncPlayer(mapId, x, y, progressPercent) {
+        syncPresence();
         if (raceRunning) {
           document.getElementById('race-timer').textContent = '⏱️ ' + formatTime(Date.now() - raceStartTime);
         }
@@ -5184,7 +4297,7 @@
         });
       }
 
-      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard };
+      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName };
     })();
 
     // ======================== MAIN GAME LOOP ========================
@@ -5196,16 +4309,17 @@
       requestAnimationFrame(loop);
     }
 
+    window.addEventListener('resize', updateUIScale);
+    window.addEventListener('orientationchange', () => setTimeout(updateUIScale, 120));
+    document.addEventListener('fullscreenchange', updateFullscreenButtons);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+
     window.onload = function () {
+      updateUIScale();
       buildSprites();
       buildMaps();
       initSnow();
       initMobileControls();
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(() => updateResponsiveUIScale());
-        ro.observe(document.getElementById('stage-wrap'));
-      }
-      updateResponsiveUIScale();
       refreshTexts();
       lastTime = performance.now();
       requestAnimationFrame(loop);
