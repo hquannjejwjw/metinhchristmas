@@ -1520,10 +1520,11 @@
       const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.25 : 1;
       const phaseHpMult = phases >= 2 ? 1.8 : 1; // Tăng thêm 80% máu cho các boss 2 dạng và boss cuối
       const maxHp = Math.round(hp * 4 * phaseHpMult * mult);
+      const dmgMult = id === 'final' ? 1.65 : (id === 'prism' || id === 'chimera') ? 1.15 : 1;
       return {
         id, nameKey, x, y, homeX: x, homeY: y, r, col,
         hp: maxHp, maxHp, basePhaseHp: maxHp, phase: 1, maxPhases: phases,
-        alive: true, ultType, zone, dmgMult: id === 'final' ? 1.3 : 1,
+        alive: true, ultType, zone, dmgMult,
         atkCd: 1.5, ultCd: 6.5, volleyCount: 0,
         screenCd: 15.0, hitFlash: 0, engaged: false
       };
@@ -2173,10 +2174,79 @@
           bossAoEs.push({ x: px, y: py + i * 55, r: 36, t: 0.85, maxT: 0.85, dmg: 26, col: '#fef08a' });
         }
       } else if (b.ultType === 'prism_vortex') {
-        showToast('🌈 Huyễn Ảnh Cầu Vồng tung: LĂNG KÍNH VẠN KIẾM!');
-        for (let i = 0; i < 12; i++) {
-          const a = (Math.PI * 2 / 12) * i;
-          projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: 24, life: 2.2, r: 10, color: 'rainbow', blade: true });
+        const m = b.dmgMult || 1.15;
+        b.ultStep = ((b.ultStep || 0) + 1) % 5;
+        const step = b.ultStep;
+        if (step === 1) {
+          showToast('🌈 Huyễn Ảnh Cầu Vồng tung: LĂNG KÍNH VẠN KIẾM!');
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 / 12) * i;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, dmg: Math.round(24 * m), life: 2.2, r: 10, color: 'rainbow', blade: true });
+          }
+        } else if (step === 2) {
+          showToast('🌈 Huyễn Ảnh Cầu Vồng tung: THẤT SẮC LƯU TINH!');
+          for (let i = 0; i < 7; i++) {
+            bossAoEs.push({ x: px + (Math.random() - 0.5) * 190, y: py + (Math.random() - 0.5) * 150, r: 46, t: 0.72 + i * 0.08, maxT: 0.72 + i * 0.08, dmg: Math.round(24 * m), col: 'rainbow' });
+          }
+        } else if (step === 3) {
+          showToast('🌈 Huyễn Ảnh Cầu Vồng tung: SONG CUNG PHẢN CHIẾU!');
+          const ang = Math.atan2(py - b.y, px - b.x);
+          for (let i = -3; i <= 3; i++) {
+            const a = ang + i * 0.16;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 290, vy: Math.sin(a) * 290, dmg: Math.round(23 * m), life: 2.1, r: 9, color: 'rainbow', blade: true });
+          }
+        } else if (step === 4) {
+          showToast('🌈 Huyễn Ảnh Cầu Vồng tung: THẬP TỰ QUANG PHỔ!');
+          for (let i = -2; i <= 2; i++) {
+            bossAoEs.push({ x: px + i * 52, y: py, r: 38, t: 0.85, maxT: 0.85, dmg: Math.round(25 * m), col: 'rainbow' });
+            if (i !== 0) bossAoEs.push({ x: px, y: py + i * 52, r: 38, t: 0.85, maxT: 0.85, dmg: Math.round(25 * m), col: 'rainbow' });
+          }
+        } else {
+          showToast('🌈 Huyễn Ảnh Cầu Vồng tung: VŨ ĐIỆU ẢO ẢNH NGŨ SẮC!', true);
+          bossAoEs.push({ x: b.x, y: b.y, r: 105, t: 0.85, maxT: 0.85, dmg: Math.round(27 * m), col: 'rainbow' });
+          for (let i = 0; i < 10; i++) {
+            const a = (Math.PI * 2 / 10) * i + 0.3;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 255, vy: Math.sin(a) * 255, dmg: Math.round(22 * m), life: 2.3, r: 10, color: 'rainbow', blade: true });
+          }
+        }
+      } else if (b.ultType === 'chimera_storm') {
+        const m = b.dmgMult || 1.15;
+        b.ultStep = ((b.ultStep || 0) + 1) % 5;
+        const step = b.ultStep;
+        if (step === 1) {
+          showToast('🌈 Thần Thú Cầu Vồng tung: CUỒNG PHONG NGŨ SẮC!');
+          for (let i = 0; i < 5; i++) {
+            bossAoEs.push({ x: px + (Math.random() - 0.5) * 145, y: py + (Math.random() - 0.5) * 125, r: 50, t: 0.85, maxT: 0.85, dmg: Math.round(26 * m), col: 'rainbow' });
+          }
+          for (let i = 0; i < 10; i++) {
+            const a = (Math.PI * 2 / 10) * i;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: Math.round(22 * m), life: 2.1, r: 9, color: 'rainbow' });
+          }
+        } else if (step === 2) {
+          showToast('🌈 Thần Thú Cầu Vồng tung: LONG TRẢO CẦU VỒNG!');
+          const ang = Math.atan2(py - b.y, px - b.x);
+          for (let i = 1; i <= 4; i++) {
+            bossAoEs.push({ x: b.x + Math.cos(ang) * (i * 62), y: b.y + Math.sin(ang) * (i * 62), r: 44, t: 0.55 + i * 0.12, maxT: 0.55 + i * 0.12, dmg: Math.round(25 * m), col: 'rainbow' });
+          }
+        } else if (step === 3) {
+          showToast('🌈 Thần Thú Cầu Vồng tung: BÃO KIẾM THẦN THÚ!');
+          for (let i = 0; i < 16; i++) {
+            const a = (Math.PI * 2 / 16) * i + b.phase * 0.25;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 255, vy: Math.sin(a) * 255, dmg: Math.round(23 * m), life: 2.3, r: 10, color: 'rainbow', blade: true });
+          }
+        } else if (step === 4) {
+          showToast('🌈 Thần Thú Cầu Vồng tung: VÒNG XOÁY CỰC QUANG!');
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI * 2 / 6) * i;
+            bossAoEs.push({ x: px + Math.cos(a) * 76, y: py + Math.sin(a) * 76, r: 42, t: 0.9, maxT: 0.9, dmg: Math.round(25 * m), col: 'rainbow' });
+          }
+        } else {
+          showToast('🌈 Thần Thú Cầu Vồng tung: HỦY DIỆT THẤT SẮC!', true);
+          bossAoEs.push({ x: px, y: py, r: 62, t: 0.88, maxT: 0.88, dmg: Math.round(29 * m), col: 'rainbow', breakDodge: true });
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 / 12) * i;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 245, vy: Math.sin(a) * 245, dmg: Math.round(22 * m), life: 2.2, r: 9, color: 'rainbow', blade: true });
+          }
         }
       } else if (b.ultType === 'duck_cup') {
         showToast('🦆🏆 Vịch Quốc Prime tung: CÚP VÀNG QUANG VINH!');
@@ -2267,17 +2337,18 @@
           b.atkCd = baseCd;
           const ang = Math.atan2(py - b.y, px - b.x);
           const count = b.phase >= 2 ? 5 : 3;
+          const bMult = b.dmgMult || 1;
           for (let i = 0; i < count; i++) {
             const off = (i - (count - 1) / 2) * 0.25;
             projectiles.push({
               from: 'boss', x: b.x, y: b.y,
               vx: Math.cos(ang + off) * (185 + b.phase * 25),
               vy: Math.sin(ang + off) * (185 + b.phase * 25),
-              dmg: 16 + b.phase * 5, life: 2.3, r: 8, color: b.col, breakDodge: b.id === 'final' && b.phase === 3
+              dmg: Math.round((16 + b.phase * 5) * bMult), life: 2.3, r: 8, color: b.col, breakDodge: b.id === 'final' && b.phase === 3
             });
           }
           if (b.volleyCount % 2 === 0) {
-            bossAoEs.push({ x: px, y: py, r: 44, t: 0.85, maxT: 0.85, dmg: 20 + b.phase * 4, col: b.col });
+            bossAoEs.push({ x: px, y: py, r: 44, t: 0.85, maxT: 0.85, dmg: Math.round((20 + b.phase * 4) * bMult), col: b.col });
           }
         }
 
@@ -2296,11 +2367,11 @@
             AudioSys.boom();
             shakeT = 0.5;
             showToast('❄️ BÃO TUYẾT TOÀN MÀN HÌNH! (Phá né)', true);
-            hurtPlayer(28 + b.phase * 6, true);
+            hurtPlayer(Math.round((28 + b.phase * 6) * (b.dmgMult || 1)), true);
           }
         }
 
-        if (dist < b.r + 13) hurtPlayer(16 + b.phase * 4);
+        if (dist < b.r + 13) hurtPlayer(Math.round((16 + b.phase * 4) * (b.dmgMult || 1)));
       }
 
       const barWrap = document.getElementById('boss-bar-wrap');
