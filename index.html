@@ -1519,7 +1519,7 @@
       return {
         id, nameKey, x, y, homeX: x, homeY: y, r, col,
         hp: maxHp, maxHp, phase: 1, maxPhases: phases,
-        alive: true, ultType, zone,
+        alive: true, ultType, zone, dmgMult: id === 'final' ? 1.3 : 1,
         atkCd: 1.5, ultCd: 6.5, volleyCount: 0,
         screenCd: 15.0, hitFlash: 0, engaged: false
       };
@@ -2108,9 +2108,47 @@
           projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, dmg: 24, life: 2.2, r: 10, color: 'rainbow', blade: true });
         }
       } else if (b.ultType === 'ice_prison') {
-        showToast('❄️ Băng Vương Lão Hắc tung: VĨNH HẰNG BĂNG NGỤC!');
-        for (let i = 0; i < 5; i++) {
-          bossAoEs.push({ x: px + (Math.random() - 0.5) * 150, y: py + (Math.random() - 0.5) * 120, r: 52, t: 0.8, maxT: 0.8, dmg: 30, col: '#ef4444', breakDodge: true });
+        const m = b.dmgMult || 1;
+        b.ultStep = ((b.ultStep || 0) + 1) % 6;
+        const step = b.ultStep;
+        if (step === 1) {
+          showToast('❄️ Băng Vương Lão Hắc tung: VĨNH HẰNG BĂNG NGỤC!');
+          for (let i = 0; i < 5; i++) {
+            bossAoEs.push({ x: px + (Math.random() - 0.5) * 150, y: py + (Math.random() - 0.5) * 120, r: 52, t: 0.8, maxT: 0.8, dmg: Math.round(30 * m), col: '#ef4444', breakDodge: true });
+          }
+        } else if (step === 2) {
+          showToast('🌪️ Băng Vương Lão Hắc tung: BÃO KIẾM BĂNG XOÁY!');
+          for (let i = 0; i < 14; i++) {
+            const a = (Math.PI * 2 / 14) * i + (b.phase * 0.2);
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265, dmg: Math.round(25 * m), life: 2.4, r: 10, color: '#38bdf8', blade: true });
+          }
+        } else if (step === 3) {
+          showToast('⚡ Băng Vương Lão Hắc tung: LÔI BĂNG TRUY KÍCH!');
+          const ang = Math.atan2(py - b.y, px - b.x);
+          for (let i = 1; i <= 4; i++) {
+            bossAoEs.push({ x: b.x + Math.cos(ang) * (i * 68), y: b.y + Math.sin(ang) * (i * 68), r: 44, t: 0.55 + i * 0.14, maxT: 0.55 + i * 0.14, dmg: Math.round(28 * m), col: '#7dd3fc' });
+          }
+        } else if (step === 4) {
+          showToast('❄️ Băng Vương Lão Hắc tung: THẬP TỰ TUYỆT BĂNG!');
+          for (let i = -2; i <= 2; i++) {
+            bossAoEs.push({ x: px + i * 54, y: py, r: 38, t: 0.85, maxT: 0.85, dmg: Math.round(28 * m), col: '#bae6fd' });
+            if (i !== 0) bossAoEs.push({ x: px, y: py + i * 54, r: 38, t: 0.85, maxT: 0.85, dmg: Math.round(28 * m), col: '#bae6fd' });
+          }
+        } else if (step === 5) {
+          showToast('🧊 Băng Vương Lão Hắc tung: HẮC BĂNG HẤP TINH!');
+          b.hp = Math.min(b.maxHp, b.hp + Math.round(b.maxHp * 0.04));
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI * 2 / 6) * i;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 235, vy: Math.sin(a) * 235, dmg: Math.round(24 * m), life: 2.3, r: 9, color: '#a855f7' });
+          }
+        } else {
+          showToast('👑 Băng Vương Lão Hắc tung: THIÊN PHẠT BĂNG VƯƠNG!', true);
+          bossAoEs.push({ x: px, y: py, r: 64, t: 0.9, maxT: 0.9, dmg: Math.round(32 * m), col: '#ef4444', breakDodge: true });
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 / 8) * i;
+            bossAoEs.push({ x: px + Math.cos(a) * 95, y: py + Math.sin(a) * 95, r: 42, t: 1.0, maxT: 1.0, dmg: Math.round(26 * m), col: '#facc15' });
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, dmg: Math.round(24 * m), life: 2.2, r: 10, color: '#ef4444', blade: true });
+          }
         }
       } else {
         for (let i = 0; i < 4; i++) {
