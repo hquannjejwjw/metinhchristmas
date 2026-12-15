@@ -580,6 +580,21 @@
       </div>
     </div>
 
+    <!-- LUCKY WHEEL MODAL (DỊCH VỤ THREE) -->
+    <div class="modal-bg" id="modal-wheel">
+      <div class="modal-card" style="max-width:420px;text-align:center;">
+        <div class="modal-head">
+          <h3 class="modal-title" style="color:#facc15;">🎡 Vòng Quay May Mắn</h3>
+          <button class="pbtn dark" id="wheel-close-btn" onclick="closeModals()">✕</button>
+        </div>
+        <div style="position:relative;width:240px;height:240px;margin:8px auto 12px;">
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:5;font-size:22px;filter:drop-shadow(0 2px 4px #000);">🔻</div>
+          <canvas id="wheel-canvas" width="240" height="240" style="width:240px;height:240px;border-radius:50%;border:3px solid #facc15;box-shadow:0 0 20px rgba(250,204,21,0.4);"></canvas>
+        </div>
+        <div id="wheel-status" style="font-size:13px;font-weight:800;color:#fef08a;min-height:22px;">Đang chuẩn bị quay...</div>
+      </div>
+    </div>
+
     <!-- GLOBAL CHAT MODAL -->
     <div id="chat-modal" onclick="if(event.target===this) OnlineRace.closeChat()">
       <div class="chat-card">
@@ -1458,6 +1473,7 @@
       { id: 'kien', map: 'world', x: 74, y: 33, col: '#eab308', name: { vi: 'Nhà Thám Hiểm Kiên', en: 'Explorer Kiên' } },
       { id: 'thanhsu', map: 'world', x: 90, y: 13, col: '#fef08a', name: { vi: 'Thánh Sư Băng Giá', en: 'Frost Saint Master' } },
       { id: 'nghenhan', map: 'world', x: 90, y: 33, col: '#ec4899', name: { vi: 'Nghệ Nhân Cầu Vồng', en: 'Rainbow Artisan' } },
+      { id: 'dichvuthree', map: 'world', x: 13, y: 20, col: '#10b981', name: { vi: 'Dịch Vụ Three', en: 'Dịch Vụ Three' } },
 
       { id: 'longren', map: 'volcano', x: 40, y: 13, col: '#facc15', name: { vi: 'Sư Phụ Long Rèn', en: 'Master Dragon Smith' } },
       { id: 'kegacria', map: 'void_edge', x: 32, y: 13, col: '#818cf8', name: { vi: '👁️ Kẻ Gác Rìa', en: '👁️ Edge Keeper' } }
@@ -1478,7 +1494,7 @@
           armorId: null, ownedArmors: [],
           relics: [],
           dashT: 0, dashCd: 0, atkT: 0, atkCd: 0, invulnT: 0,
-          buffT: 0, stickT: 0, itemUseCd: 0, pillarCd: 0,
+          buffT: 0, stickT: 0, itemUseCd: 0, pillarCd: 0, wheelCd: 0,
           holyCd: 0, burnT: 0, burnCd: 0, burnBossId: null,
           prismShield: true, prismCd: 0
         },
@@ -1788,10 +1804,11 @@
 
     function damageBoss(b, dmg) {
       if (!b || !b.alive) return;
-      b.hp -= dmg;
+      const finalDmg = b.phase >= 2 ? Math.max(1, Math.round(dmg * 0.8)) : dmg;
+      b.hp -= finalDmg;
       b.hitFlash = 0.12;
       b.engaged = true;
-      onDealDamage(b, dmg, true);
+      onDealDamage(b, finalDmg, true);
       spawnHitParticles(b.x, b.y, b.col === 'rainbow' ? '#facc15' : b.col, 6);
       AudioSys.hit();
 
@@ -2556,6 +2573,22 @@
             { label: LANG === 'vi' ? 'Đóng' : 'Close' }
           ]);
         }
+      } else if (npc.id === 'dichvuthree') {
+        const cd = Math.ceil(G.p.wheelCd || 0);
+        if (cd > 0) {
+          const m = Math.floor(cd / 60);
+          const s = (cd % 60).toString().padStart(2, '0');
+          openDialogue(n, LANG === 'vi'
+            ? `Vòng quay may mắn đang nạp năng lượng. Vui lòng quay lại sau ${m}:${s}!`
+            : `Lucky wheel is recharging. Come back in ${m}:${s}!`);
+        } else {
+          openDialogue(n, LANG === 'vi'
+            ? 'Chào bạn! Bạn có muốn thử vận may với Vòng Quay May Mắn giá 400 Xu Băng để nhận ngẫu nhiên 1 vật phẩm không?'
+            : 'Hello! Spend 400 Frost Coins to spin the Lucky Wheel for 1 random item?', [
+            { label: LANG === 'vi' ? 'Có (400 ❄️)' : 'Yes (400 ❄️)', cls: 'gold', fn: () => startLuckyWheelSpin() },
+            { label: LANG === 'vi' ? 'Không' : 'No' }
+          ]);
+        }
       } else if (npc.id === 'nguong') {
         if (!G.q.nguongGift) { G.q.nguongGift = true; addCoins(35); }
         openDialogue(n, LANG === 'vi' ? 'Hồ đóng băng cá lạnh lắm, lão tặng cháu ít Xu Băng đi đường nhé!' : 'Take some Frost Coins for your journey!');
@@ -2592,6 +2625,125 @@
       if (G.p.coins < price) return showToast(T('toastNoCoins'));
       G.p.coins -= price;
       addArmor(id);
+    }
+
+    let wheelSpinning = false;
+    const WHEEL_PRIZES = [
+      { label: '🍵 3 Trà Gừng', color: '#0284c7', grant: () => addItem('tea', 3) },
+      { label: '🍪 3 Bánh Quy', color: '#d97706', grant: () => addItem('cookie', 3) },
+      { label: '🍬 2 Kẹo Me', color: '#db2777', grant: () => addItem('candy', 2) },
+      { label: '❄️ 600 Xu Băng', color: '#15803d', grant: () => addCoins(600) },
+      { label: '⚔️ Kiếm Ngẫu Nhiên', color: '#7c3aed', grant: () => {
+        const pool = ['s2', 's3', 's4', 's5', 's6'].filter(id => !G.p.ownedSwords.includes(id));
+        if (pool.length) addSword(pool[Math.floor(Math.random() * pool.length)]);
+        else { addCoins(500); showToast('⚔️ Đã đủ kiếm cửa hàng, hoàn lại 500 ❄️!', true); }
+      }},
+      { label: '🛡️ Giáp Ngẫu Nhiên', color: '#dc2626', grant: () => {
+        const pool = ['a1', 'a2', 'a3'].filter(id => !G.p.ownedArmors.includes(id));
+        if (pool.length) addArmor(pool[Math.floor(Math.random() * pool.length)]);
+        else { addCoins(500); showToast('🛡️ Đã đủ giáp cửa hàng, hoàn lại 500 ❄️!', true); }
+      }}
+    ];
+
+    function drawLuckyWheel(angleRad) {
+      const wc = document.getElementById('wheel-canvas');
+      if (!wc) return;
+      const wctx = wc.getContext('2d');
+      const cx = 120, cy = 120, r = 114;
+      const n = WHEEL_PRIZES.length;
+      const arc = (Math.PI * 2) / n;
+      wctx.clearRect(0, 0, 240, 240);
+
+      for (let i = 0; i < n; i++) {
+        const start = angleRad + i * arc;
+        const end = start + arc;
+        wctx.beginPath();
+        wctx.moveTo(cx, cy);
+        wctx.arc(cx, cy, r, start, end);
+        wctx.closePath();
+        wctx.fillStyle = WHEEL_PRIZES[i].color;
+        wctx.fill();
+        wctx.strokeStyle = '#fef08a';
+        wctx.lineWidth = 2;
+        wctx.stroke();
+
+        wctx.save();
+        wctx.translate(cx, cy);
+        wctx.rotate(start + arc / 2);
+        wctx.textAlign = 'right';
+        wctx.fillStyle = '#ffffff';
+        wctx.font = 'bold 11px Inter';
+        wctx.fillText(WHEEL_PRIZES[i].label, r - 12, 4);
+        wctx.restore();
+      }
+
+      wctx.beginPath();
+      wctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      wctx.fillStyle = '#0f172a';
+      wctx.fill();
+      wctx.strokeStyle = '#facc15';
+      wctx.lineWidth = 3;
+      wctx.stroke();
+    }
+
+    function startLuckyWheelSpin() {
+      if (!G || wheelSpinning) return;
+      if ((G.p.wheelCd || 0) > 0) return;
+      if (G.p.coins < 400) return showToast(T('toastNoCoins'));
+
+      G.p.coins -= 400;
+      G.p.wheelCd = 180; // 3 phút = 180 giây
+      updateHUD();
+      saveGame();
+
+      closeModals();
+      wheelSpinning = true;
+      const modal = document.getElementById('modal-wheel');
+      const closeBtn = document.getElementById('wheel-close-btn');
+      const statusEl = document.getElementById('wheel-status');
+      modal.style.display = 'flex';
+      closeBtn.disabled = true;
+      closeBtn.style.opacity = '0.5';
+      statusEl.textContent = LANG === 'vi' ? '🎡 Đang quay vòng quay may mắn...' : '🎡 Spinning the Lucky Wheel...';
+
+      const n = WHEEL_PRIZES.length;
+      const arc = (Math.PI * 2) / n;
+      const winIdx = Math.floor(Math.random() * n);
+      const pointerAngle = -Math.PI / 2;
+      const targetOffset = pointerAngle - (winIdx + 0.5) * arc;
+      const totalRot = Math.PI * 2 * 6 + ((targetOffset % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const dur = 3600;
+      const t0 = performance.now();
+      let lastTick = -1;
+
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        const curAng = totalRot * ease;
+        drawLuckyWheel(curAng);
+
+        const tickIdx = Math.floor((curAng / arc) % n);
+        if (tickIdx !== lastTick) {
+          lastTick = tickIdx;
+          AudioSys.tone(680, 0.03, 'triangle', 0.05);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          wheelSpinning = false;
+          closeBtn.disabled = false;
+          closeBtn.style.opacity = '1';
+          const prize = WHEEL_PRIZES[winIdx];
+          statusEl.textContent = `🎉 ${LANG === 'vi' ? 'Chúc mừng nhận được' : 'You won'}: ${prize.label}!`;
+          AudioSys.quest();
+          prize.grant();
+          updateHUD();
+          saveGame();
+        }
+      }
+      drawLuckyWheel(0);
+      requestAnimationFrame(step);
     }
 
     function isPlayerInCombat() {
@@ -2694,6 +2846,7 @@
       if (p.buffT > 0) p.buffT = Math.max(0, p.buffT - dt);
       if ((p.itemUseCd || 0) > 0) p.itemUseCd = Math.max(0, p.itemUseCd - dt);
       if ((p.pillarCd || 0) > 0) p.pillarCd = Math.max(0, p.pillarCd - dt);
+      if ((p.wheelCd || 0) > 0) p.wheelCd = Math.max(0, p.wheelCd - dt);
       if (p.holyCd > 0) p.holyCd = Math.max(0, p.holyCd - dt);
       if (p.prismCd > 0) {
         p.prismCd = Math.max(0, p.prismCd - dt);
@@ -3188,6 +3341,9 @@
       } else if (id === 'nghenhan') {
         ctx.fillStyle = '#ec4899'; ctx.fillRect(nx + 6, headY - 4, 17, 4);
         ctx.fillStyle = '#facc15'; ctx.fillRect(nx + 14, headY - 6, 3, 2);
+      } else if (id === 'dichvuthree') {
+        ctx.fillStyle = '#059669'; ctx.fillRect(nx + 6, headY - 4, 18, 4);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(nx + 11, headY - 7, 8, 3);
       } else if (id === 'longren') {
         ctx.fillStyle = '#facc15'; ctx.fillRect(nx + 6, headY - 6, 3, 5); ctx.fillRect(nx + 21, headY - 6, 3, 5);
         ctx.fillStyle = '#7f1d1d'; ctx.fillRect(nx + 8, headY - 2, 14, 3);
