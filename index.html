@@ -1955,49 +1955,59 @@
         b.alive = false;
         AudioSys.quest();
         shakeT = 0.4;
-        if (b.id === 'bear') {
-          G.q.bossBear = true; addItem('ember', 1); addCoins(120);
-          showToast('🔥 Nhận được Bảo Vật: Than Me Cổ!', true);
-        } else if (b.id === 'golem') {
-          G.q.bossGolem = true; addItem('bell', 1); addCoins(150);
-          showToast('🔔 Nhận được Bảo Vật: Chuông Bạc Tuyết!', true);
-        } else if (b.id === 'dragon') {
-          G.q.bossDragon = true; addSword('s7'); addCoins(250); unlockAch('ach_dragon');
-        } else if (b.id === 'paladin') {
-          G.q.bossPaladin = true; addSword('s9'); addCoins(300);
-        } else if (b.id === 'prism') {
-          G.q.bossPrism = true;
-          addSword('s10');
-          addCoins(350);
-          showToast('🌈 Đã nhận Kiếm 10: Kiếm Cầu Vồng!', true);
-        } else if (b.id === 'vampire') {
-          G.q.bossVampire = true; addArmor('a4'); addRelic('r_blood'); addCoins(200);
-        } else if (b.id === 'seraph') {
-          G.q.bossSeraph = true; addArmor('a5'); addRelic('r_feather'); addCoins(260);
-        } else if (b.id === 'wyrm') {
-          G.q.bossWyrm = true; addArmor('a6'); addRelic('r_heart'); addCoins(260);
-        } else if (b.id === 'chimera') {
-          G.q.bossChimera = true;
-          addArmor('a8');
-          addRelic('r_crystal');
-          addCoins(320);
-          showToast('🌈 Đã nhận Giáp 8: Giáp Cầu Vồng & Pha Lê Ngũ Sắc!', true);
-        } else if (b.id === 'outer') {
-          G.q.bossOuter = true; addRelic('r_void'); addCoins(400);
-        } else if (b.id === 'duck') {
-          G.q.bossDuck = true; addCoins(100);
-          showToast('🦆🏆 Đã hạ Vịch Quốc Prime (+100 Xu Băng)!', true);
-        } else if (b.id === 'final') {
-          G.q.bossFinal = true;
-          unlockAch('ach_true');
-          triggerEnding('true_end');
-        } else if (b.id === 'pan') {
-          G.q.bossPan = true; addSword('s11'); G.p.panForm = 1; addCoins(500);
-          showToast('🍳 Rơi ra Kiếm 11: CHẢO (Chảo Thường 30 ST) & +500 Xu Băng!', true);
+        const dropKey = `${G.map}_${b.id}`;
+        if (typeof OnlineRace !== 'undefined' && OnlineRace.isCoopRoom && OnlineRace.isCoopRoom()) {
+          OnlineRace.claimCoopBossDrop(dropKey, b.id, () => applyBossDeathRewards(b));
+        } else {
+          applyBossDeathRewards(b);
         }
         if (G.q.bossBear && G.q.bossGolem) unlockAch('ach_boss2');
         updateQuestPanel();
         saveGame();
+      }
+    }
+
+    function applyBossDeathRewards(b) {
+      if (!b || !G) return;
+      if (b.id === 'bear') {
+        G.q.bossBear = true; addItem('ember', 1); addCoins(120);
+        showToast('🔥 Nhận được Bảo Vật: Than Me Cổ!', true);
+      } else if (b.id === 'golem') {
+        G.q.bossGolem = true; addItem('bell', 1); addCoins(150);
+        showToast('🔔 Nhận được Bảo Vật: Chuông Bạc Tuyết!', true);
+      } else if (b.id === 'dragon') {
+        G.q.bossDragon = true; addSword('s7'); addCoins(250); unlockAch('ach_dragon');
+      } else if (b.id === 'paladin') {
+        G.q.bossPaladin = true; addSword('s9'); addCoins(300);
+      } else if (b.id === 'prism') {
+        G.q.bossPrism = true;
+        addSword('s10');
+        addCoins(350);
+        showToast('🌈 Đã nhận Kiếm 10: Kiếm Cầu Vồng!', true);
+      } else if (b.id === 'vampire') {
+        G.q.bossVampire = true; addArmor('a4'); addRelic('r_blood'); addCoins(200);
+      } else if (b.id === 'seraph') {
+        G.q.bossSeraph = true; addArmor('a5'); addRelic('r_feather'); addCoins(260);
+      } else if (b.id === 'wyrm') {
+        G.q.bossWyrm = true; addArmor('a6'); addRelic('r_heart'); addCoins(260);
+      } else if (b.id === 'chimera') {
+        G.q.bossChimera = true;
+        addArmor('a8');
+        addRelic('r_crystal');
+        addCoins(320);
+        showToast('🌈 Đã nhận Giáp 8: Giáp Cầu Vồng & Pha Lê Ngũ Sắc!', true);
+      } else if (b.id === 'outer') {
+        G.q.bossOuter = true; addRelic('r_void'); addCoins(400);
+      } else if (b.id === 'duck') {
+        G.q.bossDuck = true; addCoins(100);
+        showToast('🦆🏆 Đã hạ Vịch Quốc Prime (+100 Xu Băng)!', true);
+      } else if (b.id === 'final') {
+        G.q.bossFinal = true;
+        unlockAch('ach_true');
+        triggerEnding('true_end');
+      } else if (b.id === 'pan') {
+        G.q.bossPan = true; addSword('s11'); G.p.panForm = 1; addCoins(500);
+        showToast('🍳 Rơi ra Kiếm 11: CHẢO (Chảo Thường 30 ST) & +500 Xu Băng!', true);
       }
     }
 
@@ -4527,7 +4537,9 @@
       savePlayerNamePref(val);
       if (G) { G.name = val; saveGame(); updateHUD(); }
       document.getElementById('name-gate').style.display = 'none';
-      if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
+      if (typeof OnlineRace !== 'undefined' && OnlineRace && typeof OnlineRace.setPresenceName === 'function') {
+        OnlineRace.setPresenceName(val);
+      }
     }
     function setDiff(d) {
       gameOptions.diff = d;
@@ -5121,6 +5133,23 @@
         document.getElementById('chat-modal').style.display = 'none';
       }
 
+      const CHAT_RESET_MS = 12 * 60 * 60 * 1000;
+
+      function checkAndResetChat12h() {
+        if (!db) return Promise.resolve();
+        const now = Date.now();
+        return db.ref('chat_meta/lastReset').transaction(last => {
+          if (!last || (now - last) >= CHAT_RESET_MS) {
+            return now;
+          }
+          return;
+        }).then(res => {
+          if (res && res.committed) {
+            return db.ref('global_chat').remove();
+          }
+        }).catch(() => {});
+      }
+
       function sendChat() {
         if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
         const inp = document.getElementById('chat-input');
@@ -5139,19 +5168,30 @@
         });
       }
 
-      const CHAT_RESET_MS = 12 * 60 * 60 * 1000; // 12 tiếng xóa chat 1 lần
+      function isCoopRoom() {
+        return Boolean(roomCode && roomMode === 'coop');
+      }
 
-      function checkAndResetChat12h() {
-        if (!db) return Promise.resolve();
-        const now = Date.now();
-        return db.ref('chat_meta/lastReset').transaction(last => {
-          if (!last || (now - last) >= CHAT_RESET_MS) {
-            return now;
-          }
-          return;
+      function syncCoopWorldState() {
+        if (!db || !roomRef || roomMode !== 'coop' || !G) return;
+        roomRef.child('worldState').update({
+          bridge: Boolean(G.q.bridge),
+          gate: Boolean(G.q.gate),
+          hillUnlocked: Boolean(G.q.hillUnlocked),
+          updatedBy: myId
+        });
+      }
+
+      function claimCoopBossDrop(dropKey, bossId, rewardFn) {
+        if (typeof rewardFn === 'function') rewardFn();
+        if (!db || !roomRef || roomMode !== 'coop') return;
+        const dropRef = roomRef.child('drops/' + dropKey);
+        dropRef.transaction(curr => {
+          if (curr && curr.claimed) return curr;
+          return { bossId, claimed: true, by: myId, ts: Date.now() };
         }).then(res => {
           if (res && res.committed) {
-            return db.ref('global_chat').remove();
+            roomRef.child('bosses/' + dropKey).set({ alive: false, hp: 0, phase: 1 });
           }
         }).catch(() => {});
       }
@@ -5413,11 +5453,36 @@
             }
           });
           const multTxt = roomMode === 'coop'
-            ? `🤝 Đội (${roomPlayerCount} người • Boss x${getCoopBossHpMult()} HP)`
+            ? `🤝 Đội (${roomPlayerCount} người • Boss x${getCoopBossHpMult()} HP • Chia đồ)`
             : '⚔️ Đối đầu (Đua phá đảo)';
           const modeHeader = `<div class="online-item" style="justify-content:center;color:#fde047;font-weight:800;font-size:11.5px;">${multTxt}</div>`;
           document.getElementById('room-players').innerHTML = modeHeader + (html || '<div class="online-item">Chưa có ai</div>');
           document.getElementById('race-opponents').textContent = hudLines.length ? `${multTxt} | ${hudLines.join(' | ')}` : multTxt;
+
+          if (roomMode === 'coop' && G && data.worldState) {
+            if (data.worldState.bridge) G.q.bridge = true;
+            if (data.worldState.gate) G.q.gate = true;
+            if (data.worldState.hillUnlocked) G.q.hillUnlocked = true;
+            updateQuestPanel();
+          }
+
+          if (roomMode === 'coop' && G && data.bosses) {
+            Object.entries(data.bosses).forEach(([key, st]) => {
+              if (!key.startsWith(G.map + '_') || !st) return;
+              const bossId = key.slice(G.map.length + 1);
+              const b = bosses.find(x => x.id === bossId);
+              if (!b) return;
+              if (st.alive === false && b.alive) {
+                b.alive = false;
+                applyBossDeathRewards(b);
+                updateQuestPanel();
+              } else if (b.alive && typeof st.hp === 'number' && st.hp < b.hp) {
+                b.hp = Math.max(0, st.hp);
+                if (typeof st.phase === 'number') b.phase = Math.max(b.phase, st.phase);
+                b.engaged = true;
+              }
+            });
+          }
 
           if (data.status === 'racing' && !raceRunning) {
             const pname = getPlayerName();
@@ -5564,7 +5629,7 @@
         });
       }
 
-      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite, getCoopBossHpMult };
+      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite, getCoopBossHpMult, isCoopRoom, claimCoopBossDrop };
     })();
 
     // ======================== MAIN GAME LOOP ========================
