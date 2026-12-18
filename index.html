@@ -626,8 +626,8 @@
         </div>
         <div id="chat-messages">Đang tải tin nhắn...</div>
         <div style="display:flex;gap:6px;">
-          <button class="hud-btn" id="btn-mute-hud" onclick="toggleAudio()">🔊</button>
-          <button class="hud-btn" id="btn-menu-hud" onclick="requestHomeExit()">🏠</button>
+          <input id="chat-input" class="opt-input" style="flex:1;" maxlength="30" placeholder="Nhập tin nhắn (tối đa 30 chữ)..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" />
+          <button class="pbtn green" onclick="OnlineRace.sendChat()">Gửi</button>
         </div>
       </div>
     </div>
@@ -643,19 +643,6 @@
       <div id="dlg-name">NPC</div>
       <div id="dlg-text"></div>
       <div id="dlg-choices"></div>
-    </div>
-
-      <!-- HOTBAR -->
-      <div id="hotbar">
-        <div class="slot active" id="slot-1" onpointerdown="event.stopPropagation();event.preventDefault();toggleSwordEquip()"><span class="k">1</span><div>⚔️</div><div class="cd" id="cd-sword">Kiếm 1</div></div>
-        <div class="slot" id="slot-z" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('z')"><span class="k">Z</span><div>⚡</div><div class="cd" id="cd-z">Z</div></div>
-        <div class="slot" id="slot-x" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('x')"><span class="k">X</span><div>🔥</div><div class="cd" id="cd-x">X</div></div>
-        <div class="slot" id="slot-c" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('c')"><span class="k">C</span><div>🌟</div><div class="cd" id="cd-c">C</div></div>
-        <div class="slot" id="slot-q" onpointerdown="event.stopPropagation();event.preventDefault();triggerDash()"><span class="k">Q</span><div>💨</div><div class="cd" id="cd-q">Né</div></div>
-        <div class="slot" id="slot-2" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
-        <div class="slot" id="slot-3" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
-        <div class="slot" id="slot-4" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
-      </div>
     </div>
 
     <!-- GAME OPTIONS MODAL -->
@@ -4052,6 +4039,9 @@
     function updateHUD() {
       if (!G) return;
       const p = G.p;
+      const sw = SWORDS[p.swordId] || SWORDS.s1;
+      const itemDelay = (p.itemUseCd || 0) > 0 ? `${p.itemUseCd.toFixed(1)}s` : '';
+
       document.getElementById('hp-fill').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
       document.getElementById('hp-txt').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
       document.getElementById('warm-fill').style.width = `${Math.max(0, p.warm)}%`;
@@ -4060,7 +4050,6 @@
       document.getElementById('hud-coins').textContent = `❄️ ${p.coins}`;
       document.getElementById('hud-map').textContent = `📍 ${T('mapNames')[G.map]}`;
 
-      const sw = SWORDS[p.swordId] || SWORDS.s1;
       document.getElementById('slot-1').classList.toggle('active', p.swordEquipped);
       document.getElementById('cd-sword').textContent = `K${sw.num}`;
       ['z', 'x', 'c'].forEach(k => {
@@ -4069,10 +4058,10 @@
         else el.textContent = G.skillCd[k] > 0 ? G.skillCd[k].toFixed(1) + 's' : k.toUpperCase();
       });
       document.getElementById('cd-q').textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) + 's' : 'Né';
-      const itemDelay = (p.itemUseCd || 0) > 0 ? `${p.itemUseCd.toFixed(1)}s` : null;
-      document.getElementById('cnt-tea').textContent = itemDelay || `x${G.inv.tea || 0}`;
-      document.getElementById('cnt-cookie').textContent = itemDelay || `x${G.inv.cookie || 0}`;
-      document.getElementById('cnt-candy').textContent = itemDelay || `x${G.inv.candy || 0}`;
+      const itemDelayTxt = itemDelay || null;
+      document.getElementById('cnt-tea').textContent = itemDelayTxt || `x${G.inv.tea || 0}`;
+      document.getElementById('cnt-cookie').textContent = itemDelayTxt || `x${G.inv.cookie || 0}`;
+      document.getElementById('cnt-candy').textContent = itemDelayTxt || `x${G.inv.candy || 0}`;
     }
 
     function updateQuestPanel() {
@@ -4265,8 +4254,10 @@
       closeModals();
       G = createFreshState();
       unlockAch('ach_start');
-      document.getElementById('menu-screen').style.display = 'none';
-      document.getElementById('ending-screen').style.display = 'none';
+      const menuEl = document.getElementById('menu-screen');
+      if (menuEl) menuEl.style.display = 'none';
+      const endEl = document.getElementById('ending-screen');
+      if (endEl) endEl.style.display = 'none';
       MODE = 'intro';
       introIndex = 0;
       if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
@@ -4318,9 +4309,12 @@
       const bar = document.getElementById('exit-hold-bar');
       if (bar) bar.style.display = 'none';
       MODE = 'menu';
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('ending-screen').style.display = 'none';
-      document.getElementById('menu-screen').style.display = 'flex';
+      const hudEl = document.getElementById('hud');
+      if (hudEl) hudEl.style.display = 'none';
+      const endEl = document.getElementById('ending-screen');
+      if (endEl) endEl.style.display = 'none';
+      const menuEl = document.getElementById('menu-screen');
+      if (menuEl) menuEl.style.display = 'flex';
       applyControlModeUI();
       refreshTexts();
     }
@@ -4774,6 +4768,14 @@
         if (roomPlayerCount === 2) return 1.5;
         if (roomPlayerCount === 3) return 3.0;
         return 4.5;
+      }
+
+      function formatTime(ms) {
+        const totalSec = Math.max(0, ms / 1000);
+        const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+        const s = Math.floor(totalSec % 60).toString().padStart(2, '0');
+        const d = Math.floor((totalSec % 1) * 10);
+        return `${m}:${s}.${d}`;
       }
 
       function getPlayerName() {
