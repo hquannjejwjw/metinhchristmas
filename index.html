@@ -626,8 +626,8 @@
         </div>
         <div id="chat-messages">Đang tải tin nhắn...</div>
         <div style="display:flex;gap:6px;">
-          <button class="hud-btn" id="btn-mute-hud" onclick="toggleAudio()">🔊</button>
-          <button class="hud-btn" id="btn-menu-hud" onclick="requestHomeExit()">🏠</button>
+          <input id="chat-input" class="opt-input" style="flex:1;" maxlength="30" placeholder="Nhập tin nhắn (tối đa 30 chữ)..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" />
+          <button class="pbtn green" onclick="OnlineRace.sendChat()">Gửi</button>
         </div>
       </div>
     </div>
@@ -645,16 +645,16 @@
       <div id="dlg-choices"></div>
     </div>
 
-      <!-- HOTBAR -->
-      <div id="hotbar">
-        <div class="slot active" id="slot-1" onpointerdown="event.stopPropagation();event.preventDefault();toggleSwordEquip()"><span class="k">1</span><div>⚔️</div><div class="cd" id="cd-sword">Kiếm 1</div></div>
-        <div class="slot" id="slot-z" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('z')"><span class="k">Z</span><div>⚡</div><div class="cd" id="cd-z">Z</div></div>
-        <div class="slot" id="slot-x" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('x')"><span class="k">X</span><div>🔥</div><div class="cd" id="cd-x">X</div></div>
-        <div class="slot" id="slot-c" onpointerdown="event.stopPropagation();event.preventDefault();castSwordSkill('c')"><span class="k">C</span><div>🌟</div><div class="cd" id="cd-c">C</div></div>
-        <div class="slot" id="slot-q" onpointerdown="event.stopPropagation();event.preventDefault();triggerDash()"><span class="k">Q</span><div>💨</div><div class="cd" id="cd-q">Né</div></div>
-        <div class="slot" id="slot-2" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
-        <div class="slot" id="slot-3" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
-        <div class="slot" id="slot-4" onpointerdown="event.stopPropagation();event.preventDefault();useQuickItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
+    <!-- ENDING SCREEN -->
+    <div id="ending-screen">
+      <div id="end-badge"></div>
+      <h2 id="end-title"></h2>
+      <p id="end-desc"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="pbtn blue" id="end-explore" style="display:none;" onclick="continueExploringAfterWin()">▶ Tiếp Tục Khám Phá</button>
+        <button class="pbtn gold" id="end-respawn" style="display:none;" onclick="respawnAtCheckpoint()">✨ Hồi Sinh Tại Điểm Spawn</button>
+        <button class="pbtn green" id="end-replay" onclick="openGameOptions()">↻ Chơi Lại</button>
+        <button class="pbtn dark" id="end-menu" onclick="returnToMenu()">🏠 Menu Chính</button>
       </div>
     </div>
 
@@ -1087,7 +1087,7 @@
         guideBtn: '❓ Hướng Dẫn',
         invTitle: '🎒 Túi Đồ & Bảo Vật',
         achTitle: '🏅 Hệ Thống Thành Tựu',
-        swordsTitle: '⚔️ Kho Kiếm (10 Thanh Kiếm)',
+        swordsTitle: '⚔️ Kho Kiếm (11 Thanh Kiếm)',
         armorsTitle: '🛡️ Kho Giáp (8 Bộ Giáp)',
         relicsTitle: '💎 Vật Phẩm Ẩn (6 Cổ Vật)',
         shopTitle: '🏪 Tiệm Tạp Hóa Cô Cớp',
@@ -1109,6 +1109,7 @@
         bossChimera: '🌈 THẦN THÚ CẦU VỒNG (ẨN)',
         bossOuter: '🌌 BÓNG MA RÌA TUYẾT (NGOÀI RÌA)',
         bossDuck: '🦆 VỊCH QUỐC PRIME (CÚP VÀNG)',
+        bossPan: '🐂 THẦN CHẢO BỊCH',
         lockedEnding: '🔒 Chưa mở khóa',
         mapNames: {
           world: 'Làng Metịnh & Miền Tuyết',
@@ -1116,7 +1117,8 @@
           volcano: 'Đảo Hỏa Long (Ẩn)',
           sanctuary: 'Thánh Điện Băng Tuyết',
           rainbow: 'Đảo Cầu Vồng Tuyết',
-          void_edge: '🌌 Ngoài Rìa Cây Giới Hạn'
+          void_edge: '🌌 Ngoài Rìa Cây Giới Hạn',
+          pan_arena: '🍳 Đấu Trường Thần Chảo Bịch'
         },
         intro: [
           'Đêm Giáng Sinh đang đến gần Làng Metịnh, nhưng bão tuyết bất ngờ phủ kín khắp nơi. Ngọn lửa ấm áp từ Cây Me Giáng Sinh Cổ trên đỉnh đồi xa đã bị phong ấn!',
@@ -1166,6 +1168,7 @@
         bossChimera: '🌈 RAINBOW CHIMERA (HIDDEN)',
         bossOuter: '🌌 BORDER PHANTOM (OUTER EDGE)',
         bossDuck: '🦆 VỊCH QUỐC PRIME (GOLDEN CUP)',
+        bossPan: '🐂 GOD PAN BỊCH',
         lockedEnding: '🔒 Locked',
         mapNames: {
           world: 'Metịnh Village & Snowlands',
@@ -1173,7 +1176,8 @@
           volcano: 'Fire Dragon Isle (Hidden)',
           sanctuary: 'Frost Sanctuary',
           rainbow: 'Rainbow Frost Isle',
-          void_edge: '🌌 Beyond the Border Trees'
+          void_edge: '🌌 Beyond the Border Trees',
+          pan_arena: '🍳 God Pan Arena'
         },
         intro: [
           'Christmas Eve approaches Metịnh Village, yet a fierce blizzard freezes the land. The Ancient Christmas Tamarind Tree on the distant hill has been sealed!',
@@ -1216,7 +1220,12 @@
       s7: { id: 's7', num: 7, dmg: 72, color: '#fb923c', skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 7: Kiếm Long', en: 'Sword 7: Dragon Blade' }, desc: { vi: 'Chiêu Z: Song Vuốt Hỏa Long • Chiêu X: Long Quyển Bão Lửa • Chiêu C: Hỏa Long Giáng Thế.', en: 'Z: Dragon Claw Slash • X: Dragon Fire Vortex • C: Dragon Meteor Descent.' } },
       s8: { id: 's8', num: 8, dmg: 92, color: '#facc15', dual: true, skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 8: Song Kiếm Long', en: 'Sword 8: Dual Dragon Blades' }, desc: { vi: 'Song kiếm nâng cấp lớn từ Kiếm Long. Chiêu Z: Song Long Xuyên Trảm • Chiêu X: Vũ Điệu Song Long • Chiêu C: Song Long Hủy Diệt.', en: 'Major dual-blade upgrade of Dragon Blade. Z: Twin Cross Slash • X: Twin Dragon Rampage • C: Twin Cataclysm.' } },
       s9: { id: 's9', num: 9, dmg: 98, color: '#fef08a', skills: ['z', 'x', 'c'], name: { vi: 'Kiếm 9: Thánh Kiếm', en: 'Sword 9: Holy Blade' }, desc: { vi: 'Chiêu Z: Thánh Quang Xuyên Thấu • Chiêu X: Hào Quang Hồi Phục • Chiêu C: Thiên Phạt Thánh Kiếm.', en: 'Z: Holy Beam Pierce • X: Sanctuary Heal Aura • C: Heavenly Sword Judgment.' } },
-      s10: { id: 's10', num: 10, dmg: 112, color: 'rainbow', skills: ['z', 'x'], name: { vi: 'Kiếm 10: Kiếm Cầu Vồng', en: 'Sword 10: Rainbow Blade' }, desc: { vi: 'Chiêu Z: 5 Kiếm Ảo Cầu Vồng bay xa xuyên thấu • Chiêu X: 10 Kiếm Ảo Cầu Vồng bay xa truy đuổi.', en: 'Z: 5 Piercing Long-Range Phantom Rainbow Blades • X: 10 Homing Long-Range Phantom Rainbow Blades.' } }
+      s10: { id: 's10', num: 10, dmg: 112, color: 'rainbow', skills: ['z', 'x'], name: { vi: 'Kiếm 10: Kiếm Cầu Vồng', en: 'Sword 10: Rainbow Blade' }, desc: { vi: 'Chiêu Z: 5 Kiếm Ảo Cầu Vồng bay xa xuyên thấu • Chiêu X: 10 Kiếm Ảo Cầu Vồng bay xa truy đuổi.', en: 'Z: 5 Piercing Long-Range Phantom Rainbow Blades • X: 10 Homing Long-Range Phantom Rainbow Blades.' } },
+      s11: {
+        id: 's11', num: 11, dmg: 30, color: '#475569', isPan: true, skills: [],
+        name: { vi: 'Kiếm 11: Chảo', en: 'Sword 11: Pan' },
+        desc: { vi: '3 dạng: Chảo Thường (30 ST, không chiêu) • Chảo Trứng (55 ST, 3 chiêu trứng) • Chảo Bịch (70 ST, Z choáng 0.75s, X phóng to +10% ST 3s / CD 6s, C xoay 200 ST / CD 5s).', en: '3 forms: Normal Pan (30 DMG) • Egg Pan (55 DMG, 3 egg skills) • Pan Bịch (70 DMG, Z 0.75s stun, X enlarge +10% DMG 3s / CD 6s, C spin 200 DMG / CD 5s).' }
+      }
     };
 
     const ARMORS = {
@@ -1424,6 +1433,8 @@
 
       gw[22][0] = 'F';
       gw[22][1] = 'F';
+      gw[38][2] = 'O';
+      gw[38][3] = 'O';
 
       MAPS.world = {
         w: 96, h: 46, grid: gw,
@@ -1485,6 +1496,13 @@
       ge[13][39] = 'F'; ge[13][40] = 'F'; ge[13][41] = 'F';
       ge[13][35] = 'P';
       MAPS.void_edge = { w: 42, h: 26, grid: ge, secretZones: [] };
+
+      const gp = makeGrid(36, 24, 'V');
+      rect(gp, 0, 0, 36, 2, 'M'); rect(gp, 0, 22, 36, 2, 'M');
+      rect(gp, 0, 0, 2, 24, 'M'); rect(gp, 34, 0, 2, 24, 'M');
+      gp[12][30] = 'O';
+      gp[12][27] = 'P';
+      MAPS.pan_arena = { w: 36, h: 24, grid: gp, secretZones: [] };
     }
 
     function isSolid(mapKey, tx, ty) {
@@ -1527,7 +1545,8 @@
       { id: 'dichvuthree', map: 'world', x: 13, y: 20, col: '#10b981', name: { vi: 'Dịch Vụ Three', en: 'Dịch Vụ Three' } },
 
       { id: 'longren', map: 'volcano', x: 40, y: 13, col: '#facc15', name: { vi: 'Sư Phụ Long Rèn', en: 'Master Dragon Smith' } },
-      { id: 'kegacria', map: 'void_edge', x: 32, y: 13, col: '#818cf8', name: { vi: '👁️ Kẻ Gác Rìa', en: '👁️ Edge Keeper' } }
+      { id: 'kegacria', map: 'void_edge', x: 32, y: 13, col: '#818cf8', name: { vi: '👁️ Kẻ Gác Rìa', en: '👁️ Edge Keeper' } },
+      { id: 'daubepchao', map: 'pan_arena', x: 25, y: 12, col: '#f97316', name: { vi: '🍳 Đầu Bếp Chảo Bịch', en: '🍳 Chef Pan Master' } }
     ];
 
     // ======================== GAME STATE ========================
@@ -1542,6 +1561,8 @@
           hp: 160, maxHp: 160, warm: 100, atk: 10,
           coins: 35,
           swordEquipped: true, swordId: 's1', ownedSwords: ['s1'],
+          panForm: 1, panGrowT: 0, panGrowCd: 0,
+          panForm2Unlocked: false, panForm3Unlocked: false,
           armorId: null, ownedArmors: [],
           relics: [],
           dashT: 0, dashCd: 0, atkT: 0, atkCd: 0, invulnT: 0,
@@ -1555,8 +1576,9 @@
           talkedVy: false, bridge: false, gate: false, star: false, ember: false, bell: false,
           hillUnlocked: false, bossBear: false, bossGolem: false, bossDragon: false,
           bossPaladin: false, bossPrism: false, bossVampire: false, bossSeraph: false,
-          bossWyrm: false, bossChimera: false, bossOuter: false, bossFinal: false,
-          kienReward: false, nguongGift: false, namGift: false, outerChest: false, ringChest: false
+          bossWyrm: false, bossChimera: false, bossOuter: false, bossFinal: false, bossPan: false,
+          kienReward: false, nguongGift: false, namGift: false, outerChest: false, ringChest: false,
+          panQuest2Done: false, panQuest3Done: false
         },
         hidden: { snowmen: [], q1Done: false, kittenFound: false, q2Done: false, tabletRead: false, q3Done: false },
         discoveredSecrets: []
@@ -1587,7 +1609,8 @@
       const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.25 : 1;
       const phaseHpMult = phases >= 2 ? 1.8 : 1; // Tăng thêm 80% máu cho các boss 2 dạng và boss cuối
       const coopMult = (typeof OnlineRace !== 'undefined' && OnlineRace.getCoopBossHpMult) ? OnlineRace.getCoopBossHpMult() : 1;
-      const rawBaseHp = Math.round(hp * 4 * phaseHpMult * mult);
+      const baseCalc = id === 'pan' ? 5000 : hp * 4;
+      const rawBaseHp = Math.round(baseCalc * phaseHpMult * mult);
       const maxHp = Math.round(rawBaseHp * coopMult);
       const dmgMult = id === 'final' ? 1.65 : (id === 'prism' || id === 'chimera') ? 1.15 : 1;
       return {
@@ -1595,7 +1618,7 @@
         hp: maxHp, maxHp, basePhaseHp: maxHp, rawBaseHp, phase: 1, maxPhases: phases,
         alive: true, ultType, zone, dmgMult,
         atkCd: 1.5, ultCd: 6.5, volleyCount: 0,
-        screenCd: 15.0, hitFlash: 0, engaged: false
+        screenCd: 15.0, hitFlash: 0, engaged: false, stunT: 0
       };
     }
 
@@ -1612,6 +1635,36 @@
           b.basePhaseHp = Math.round(base * coopMult);
           b.maxHp = newMax;
           b.hp = Math.max(1, Math.round(newMax * ratio));
+        }
+      }
+    }
+
+    function resetBossesToHome(silent = false) {
+      let anyReset = false;
+      for (const b of bosses) {
+        if (!b.alive) continue;
+        const moved = Math.hypot(b.x - b.homeX, b.y - b.homeY) > 6;
+        if (b.engaged || b.hp < b.maxHp || b.phase > 1 || moved) {
+          b.x = b.homeX;
+          b.y = b.homeY;
+          b.phase = 1;
+          b.maxHp = b.basePhaseHp || b.maxHp;
+          b.hp = b.maxHp;
+          b.engaged = false;
+          b.volleyCount = 0;
+          b.atkCd = 1.5;
+          b.ultCd = 6.5;
+          b.screenCd = 15.0;
+          b.hitFlash = 0;
+          anyReset = true;
+        }
+      }
+      if (anyReset) {
+        bossAoEs = [];
+        projectiles = projectiles.filter(pr => pr.from !== 'boss');
+        screenAoEWarn = 0;
+        if (!silent) {
+          showToast(LANG === 'vi' ? '🔄 Boss đã hồi đầy máu và trở về vị trí cũ!' : '🔄 Bosses fully healed and returned to their posts!');
         }
       }
     }
@@ -1657,6 +1710,8 @@
         if (!G.q.bossChimera) bosses.push(makeBoss('chimera', 'bossChimera', 47 * TILE, 15 * TILE, 1300, 2, 'rainbow', 'chimera_storm', 22, 'sec_chimera'));
       } else if (mapKey === 'void_edge') {
         if (!G.q.bossOuter) bosses.push(makeBoss('outer', 'bossOuter', 15 * TILE, 13 * TILE, 1450, 2, '#818cf8', 'void_rift', 26));
+      } else if (mapKey === 'pan_arena') {
+        if (!G.q.bossPan) bosses.push(makeBoss('pan', 'bossPan', 14 * TILE, 12 * TILE, 5000, 1, '#991b1b', 'pan_god', 28));
       }
     }
 
@@ -1709,24 +1764,63 @@
       if (!G.p.ownedSwords.includes(id)) return;
       G.p.swordId = id;
       G.p.swordEquipped = true;
+      syncPanSwordState();
       updateHUD();
       renderSwordsModal();
     }
+    window.equipSword = equipSword;
 
-    function addArmor(id) {
-      if (!G.p.ownedArmors) G.p.ownedArmors = [];
-      if (!G.p.ownedArmors.includes(id)) {
-        G.p.ownedArmors.push(id);
+    function getPanFormConfig(form) {
+      if (form === 2) {
+        return {
+          form: 2,
+          dmg: 55,
+          color: '#facc15',
+          skills: ['z', 'x', 'c'],
+          label: { vi: 'Chảo Trứng', en: 'Egg Pan' }
+        };
       }
-      G.p.armorId = id;
-      recalcMaxHp();
-      AudioSys.quest();
-      showToast(`🛡️ ${ARMORS[id].name[LANG]}!`, true);
-      if (G.p.ownedArmors.length >= 4) unlockAch('ach_armors4');
-      updateHUD();
-      saveGame();
+      if (form === 3) {
+        return {
+          form: 3,
+          dmg: 70,
+          color: '#ef4444',
+          skills: ['z', 'x', 'c'],
+          label: { vi: 'Chảo Bịch', en: 'Pan Bịch' }
+        };
+      }
+      return {
+        form: 1,
+        dmg: 30,
+        color: '#475569',
+        skills: [],
+        label: { vi: 'Chảo Thường', en: 'Normal Pan' }
+      };
     }
 
+    function syncPanSwordState() {
+      if (!G || !SWORDS.s11) return;
+      const cfg = getPanFormConfig(G.p.panForm || 1);
+      SWORDS.s11.dmg = cfg.dmg;
+      SWORDS.s11.color = cfg.color;
+      SWORDS.s11.skills = cfg.skills;
+    }
+
+    function setPanForm(form) {
+      if (!G || !G.p.ownedSwords.includes('s11')) return;
+      if (form === 2 && !G.p.panForm2Unlocked) return showToast('❌ Chưa nộp nhiệm vụ mở khóa Chảo Trứng cho Đầu Bếp Chảo Bịch!');
+      if (form === 3 && !G.p.panForm3Unlocked) return showToast('❌ Chưa nộp nhiệm vụ mở khóa Chảo Bịch cho Đầu Bếp Chảo Bịch!');
+      G.p.panForm = form;
+      G.p.swordId = 's11';
+      G.p.swordEquipped = true;
+      syncPanSwordState();
+      const cfg = getPanFormConfig(form);
+      showToast(`🍳 Đã chuyển sang: ${cfg.label[LANG]} (${cfg.dmg} ST)!`, true);
+      updateHUD();
+      renderSwordsModal();
+      saveGame();
+    }
+    window.setPanForm = setPanForm;
     function equipSword(id) {
       if (!G.p.ownedSwords.includes(id)) return;
       G.p.swordId = id;
@@ -1809,6 +1903,7 @@
       let m = 1;
       if (G.p.buffT > 0) m *= 1.5;
       if (G.p.stickT > 0) m *= 1.4;
+      if ((G.p.panGrowT || 0) > 0) m *= 1.1;
       if (G.p.relics.includes('r_blood')) m *= 1.15;
       if (G.p.relics.includes('r_crystal')) m *= 1.10;
       if (G.p.relics.includes('r_void')) m *= 1.15;
@@ -1902,6 +1997,9 @@
           G.q.bossFinal = true;
           unlockAch('ach_true');
           triggerEnding('true_end');
+        } else if (b.id === 'pan') {
+          G.q.bossPan = true; addSword('s11'); G.p.panForm = 1; addCoins(500);
+          showToast('🍳 Rơi ra Kiếm 11: CHẢO (Chảo Thường 30 ST) & +500 Xu Băng!', true);
         }
         if (G.q.bossBear && G.q.bossGolem) unlockAch('ach_boss2');
         updateQuestPanel();
@@ -2203,6 +2301,82 @@
         }
         return;
       }
+
+      if (sw.id === 's11') {
+        const form = p.panForm || 1;
+        if (form === 1) {
+          showToast(LANG === 'vi' ? '🍳 Chảo Thường không có chiêu thức!' : '🍳 Normal Pan has no skills!');
+          return;
+        }
+        if (form === 2) {
+          if (key === 'z') {
+            G.skillCd.z = 3.0 * cdMult;
+            projectiles.push({ from: 'player', x: cx, y: cy, vx: vx * 440, vy: vy * 440, dmg: Math.round(55 * getDamageMult()), life: 1.15, r: 16, color: '#fef08a' });
+            swordEffects.push({ type: 'ring', x: cx + vx * 36, y: cy + vy * 36, r: 44, life: 0.25, maxLife: 0.25, color: '#fef08a' });
+            showToast('🍳 Z: Ném Trứng Ốp La!');
+          } else if (key === 'x') {
+            G.skillCd.x = 5.2 * cdMult;
+            for (let i = 0; i < 8; i++) {
+              const a = (Math.PI * 2 / 8) * i;
+              projectiles.push({ from: 'player', x: cx, y: cy, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, dmg: Math.round(48 * getDamageMult()), life: 1.05, r: 11, color: '#facc15' });
+            }
+            showToast('🥚 X: Bão Trứng Cút!');
+          } else if (key === 'c') {
+            G.skillCd.c = 7.5 * cdMult;
+            AudioSys.boom();
+            swordEffects.push({ type: 'ring', x: cx, y: cy, r: 128, life: 0.48, maxLife: 0.48, color: '#facc15' });
+            damageInRadius(cx, cy, 132, Math.round(125 * getDamageMult()));
+            spawnHitParticles(cx, cy, '#fef08a', 18);
+            showToast('💥 C: Siêu Trứng Bùng Nổ!');
+          }
+          return;
+        }
+        if (key === 'z') {
+          G.skillCd.z = 7.0 * cdMult;
+          const target = bosses.find(b => b.alive && Math.hypot(b.x - cx, b.y - cy) < 360) || enemies.find(e => e.hp > 0 && Math.hypot(e.x + 15 - cx, e.y + 15 - cy) < 300);
+          if (target) {
+            const txp = target.r ? target.x : target.x + 15;
+            const typ = target.r ? target.y : target.y + 15;
+            const dirX = target.dir || p.dx || 1;
+            const dirY = target.r ? 0 : (p.dy || 0);
+            const backX = txp - dirX * 36 - 15;
+            const backY = typ - dirY * 36 - 15;
+            if (!isSolid(G.map, Math.floor((backX + 15) / TILE), Math.floor((backY + 15) / TILE))) {
+              p.x = backX;
+              p.y = backY;
+            }
+            const stunDmg = Math.round(70 * getDamageMult());
+            if (target.r) {
+              target.stunT = 0.75;
+              damageBoss(target, stunDmg);
+            } else {
+              target.hp -= stunDmg;
+              target.hitFlash = 0.75;
+              target.stunT = 0.75;
+              if (target.hp <= 0) { target.hp = 0; target.respawnT = 16; addCoins(target.coins || 18); }
+            }
+            swordEffects.push({ type: 'slash', x: txp, y: typ, r: 56, life: 0.25, maxLife: 0.25, color: '#facc15' });
+            showToast('⚡ Z: Áp sát sau lưng & choáng 0,75s!', true);
+          } else {
+            safeDash(120);
+          }
+        } else if (key === 'x') {
+          if ((p.panGrowT || 0) > 0) return showToast('🍳 Đang trong hiệu ứng phóng to chảo!');
+          if ((p.panGrowCd || 0) > 0) return showToast(`⏳ Hồi chiêu phóng to: ${p.panGrowCd.toFixed(1)}s`);
+          p.panGrowT = 3.0;
+          G.skillCd.x = 3.0 * cdMult;
+          swordEffects.push({ type: 'ring', x: cx, y: cy, r: 84, life: 0.4, maxLife: 0.4, color: '#f97316' });
+          showToast('🍳 X: Chảo phóng to +10% ST (3s, sau đó hồi 6s)!', true);
+        } else if (key === 'c') {
+          G.skillCd.c = 5.0 * cdMult;
+          AudioSys.boom();
+          swordEffects.push({ type: 'ring', x: cx, y: cy, r: 112, life: 0.42, maxLife: 0.42, color: '#ef4444' });
+          damageInRadius(cx, cy, 118, 200);
+          spawnHitParticles(cx, cy, '#f97316', 16);
+          showToast('🌀 C: Xoay Chảo Bịch 200 ST!', true);
+        }
+        return;
+      }
     }
 
     // ======================== BOSS AI & ULTIMATES ========================
@@ -2312,6 +2486,30 @@
           const a = (Math.PI * 2 / 8) * i;
           projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 210, vy: Math.sin(a) * 210, dmg: 14, life: 2.0, r: 8, color: '#facc15' });
         }
+      } else if (b.ultType === 'pan_god') {
+        b.ultStep = ((b.ultStep || 0) + 1) % 4;
+        if (b.ultStep === 0) {
+          showToast('🐂🍳 Thần Chảo Bịch tung: CHẢO BỊCH ĐẬP ĐẤT!');
+          bossAoEs.push({ x: px, y: py, r: 72, t: 0.8, maxT: 0.8, dmg: 32, col: '#f97316', breakDodge: true });
+        } else if (b.ultStep === 1) {
+          showToast('🔥 Thần Chảo Bịch tung: MƯA DẦU NÓNG!');
+          for (let i = 0; i < 6; i++) {
+            bossAoEs.push({ x: px + (Math.random() - 0.5) * 180, y: py + (Math.random() - 0.5) * 140, r: 44, t: 0.75 + i * 0.08, maxT: 0.75 + i * 0.08, dmg: 24, col: '#facc15' });
+          }
+        } else if (b.ultStep === 2) {
+          showToast('🍳 Thần Chảo Bịch tung: TRẬN PHÁP VUNG CHẢO!');
+          for (let i = 0; i < 12; i++) {
+            const a = (Math.PI * 2 / 12) * i;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, dmg: 24, life: 2.2, r: 10, color: '#ef4444' });
+          }
+        } else {
+          showToast('🐂⚡ Thần Chảo Bịch tung: SÓNG XUNG KÍCH NGƯU MA!', true);
+          bossAoEs.push({ x: b.x, y: b.y, r: 120, t: 0.85, maxT: 0.85, dmg: 34, col: '#dc2626', breakDodge: true });
+          for (let i = -2; i <= 2; i++) {
+            const a = Math.atan2(py - b.y, px - b.x) + i * 0.22;
+            projectiles.push({ from: 'boss', x: b.x, y: b.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, dmg: 26, life: 2.0, r: 11, color: '#f97316' });
+          }
+        }
       } else if (b.ultType === 'ice_prison') {
         const m = b.dmgMult || 1;
         b.ultStep = ((b.ultStep || 0) + 1) % 6;
@@ -2373,6 +2571,7 @@
       for (const b of bosses) {
         if (!b.alive) continue;
         if (b.hitFlash > 0) b.hitFlash -= dt;
+        if (b.stunT > 0) { b.stunT = Math.max(0, b.stunT - dt); continue; }
 
         const dist = Math.hypot(px - b.x, py - b.y);
         if (b.zone && !G.discoveredSecrets.includes(b.zone) && dist > 180) continue;
@@ -2641,6 +2840,50 @@
         }
       } else if (npc.id === 'kegacria') {
         openDialogue(n, LANG === 'vi' ? 'Chào mừng kẻ bước ra Ngoài Rìa Cây Giới Hạn! Phía Tây là Bóng Ma Rìa Tuyết canh giữ Mảnh Vỡ Rìa Giới Hạn và Rương Kho Báu cổ!' : 'Welcome beyond the border trees! To the west lurks the Border Phantom guarding the Outer Border Shard!');
+      } else if (npc.id === 'daubepchao') {
+        if (!G.p.ownedSwords.includes('s11')) {
+          openDialogue(n, LANG === 'vi'
+            ? 'Ta là Đầu Bếp Chảo Bịch! Ngươi chưa có Kiếm 11: Chảo. Hãy vào cổng bí mật góc Tây Nam Làng Metịnh hạ Boss Thần Chảo Bịch để lấy Chảo Thường trước rồi quay lại nhận 2 nhiệm vụ mở Chảo 2 & Chảo 3.'
+            : 'I am Chef Pan Master! Defeat God Pan Bịch at the southwest secret portal of Metịnh Village first to receive the two pan unlock quests.');
+        } else {
+          const q2Ready = Boolean(G.q.bossBear && G.hidden.snowmen.length >= 3);
+          const q3Ready = Boolean(G.q.bossGolem && G.q.bossDragon && G.hidden.q3Done);
+          const choices = [];
+          if (!G.p.panForm2Unlocked) {
+            choices.push({
+              label: `🥚 Nộp NV Chảo Trứng (${q2Ready ? '✅ Đủ' : '⏳'}) Hạ Gấu Tuyết + 3 Người Tuyết`,
+              cls: q2Ready ? 'gold' : 'dark',
+              fn: () => {
+                if (!q2Ready) return showToast('❌ Nhiệm vụ Chảo 2: Hạ Gấu Tuyết Khổng Lồ và chạm đủ 3 Người Tuyết bí mật!');
+                G.q.panQuest2Done = true;
+                G.p.panForm2Unlocked = true;
+                G.p.panForm = 2;
+                AudioSys.quest();
+                showToast('🍳 Đã nộp NV & mở khóa Chảo 2: Chảo Trứng!', true);
+                updateHUD(); renderSwordsModal(); saveGame();
+              }
+            });
+          }
+          if (!G.p.panForm3Unlocked) {
+            choices.push({
+              label: `🔥 Nộp NV Chảo Bịch (${q3Ready ? '✅ Đủ' : '⏳'}) Hạ Vệ Thần + Hỏa Long + Bia Đá Cổ`,
+              cls: q3Ready ? 'red' : 'dark',
+              fn: () => {
+                if (!q3Ready) return showToast('❌ Nhiệm vụ Chảo 3: Hạ Vệ Thần Băng Giá, Hỏa Long Vương và giải mã Bia Đá Cổ (Ông Đồ Đông)!');
+                G.q.panQuest3Done = true;
+                G.p.panForm3Unlocked = true;
+                G.p.panForm = 3;
+                AudioSys.quest();
+                showToast('🔥 Đã nộp NV & mở khóa Chảo 3: Chảo Bịch!', true);
+                updateHUD(); renderSwordsModal(); saveGame();
+              }
+            });
+          }
+          choices.push({ label: LANG === 'vi' ? 'Đóng' : 'Close' });
+          openDialogue(n, LANG === 'vi'
+            ? `Nhiệm vụ 1 (Chảo Trứng): Hạ Gấu Tuyết Khổng Lồ + chạm đủ 3 Người Tuyết (${G.hidden.snowmen.length}/3).\nNhiệm vụ 2 (Chảo Bịch): Hạ Vệ Thần Băng Giá + Hỏa Long Vương + giải mã Bia Đá Cổ (${G.hidden.q3Done ? 'Xong' : 'Chưa'}).\nHoàn thành xong hãy đưa lại cho ta để mở khóa!`
+            : `Quest 1 (Egg Pan): Defeat Frost Bear + touch 3 Snowmen (${G.hidden.snowmen.length}/3).\nQuest 2 (Pan Bịch): Defeat Ice Golem + Fire Dragon + Ancient Tablet (${G.hidden.q3Done ? 'Done' : 'Pending'}).`, choices);
+        }
       } else {
         const tips = {
           betruc: 'Em nghe nói trong bản đồ có 3 Người Tuyết bí mật, chạm hết cả 3 sẽ có quà đó!',
@@ -2887,6 +3130,12 @@
       if ((p.itemUseCd || 0) > 0) p.itemUseCd = Math.max(0, p.itemUseCd - dt);
       if ((p.pillarCd || 0) > 0) p.pillarCd = Math.max(0, p.pillarCd - dt);
       if ((p.wheelCd || 0) > 0) p.wheelCd = Math.max(0, p.wheelCd - dt);
+      if ((p.panGrowT || 0) > 0) {
+        p.panGrowT = Math.max(0, p.panGrowT - dt);
+        if (p.panGrowT === 0) p.panGrowCd = 6.0;
+      } else if ((p.panGrowCd || 0) > 0) {
+        p.panGrowCd = Math.max(0, p.panGrowCd - dt);
+      }
       if (p.holyCd > 0) p.holyCd = Math.max(0, p.holyCd - dt);
       if (p.prismCd > 0) {
         p.prismCd = Math.max(0, p.prismCd - dt);
@@ -2973,6 +3222,9 @@
         return;
       } else if (G.map === 'void_edge' && tx >= 40 && ty === 13) {
         changeMap('world', 2, 22);
+        return;
+      } else if (G.map === 'world' && (tx === 2 || tx === 3) && ty === 38) {
+        changeMap('pan_arena', 28, 12);
         return;
       }
 
@@ -3427,6 +3679,25 @@
       ctx.scale(s, s);
       ctx.translate(0, bob);
 
+      if (id === 'pan') {
+        ctx.fillStyle = flash ? '#ffffff' : '#7f1d1d'; ctx.fillRect(-14, -7, 28, 22);
+        ctx.fillStyle = flash ? '#ffffff' : '#0f172a'; ctx.fillRect(-10, 14, 7, 9); ctx.fillRect(3, 14, 7, 9);
+        ctx.fillStyle = flash ? '#ffffff' : '#450a0a'; ctx.fillRect(-10, -21, 20, 14);
+        ctx.fillStyle = flash ? '#ffffff' : '#facc15';
+        ctx.fillRect(-16, -25, 6, 4); ctx.fillRect(-18, -29, 4, 5);
+        ctx.fillRect(10, -25, 6, 4); ctx.fillRect(14, -29, 4, 5);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(-5, -16, 3, 3); ctx.fillRect(2, -16, 3, 3);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(-2, -10, 4, 3);
+        const pxw = dir > 0 ? 15 : -15;
+        ctx.save(); ctx.translate(pxw, 2); ctx.rotate(dir * (0.2 + Math.sin(now * 0.008) * 0.14));
+        ctx.fillStyle = '#334155'; ctx.fillRect(-2, 0, 4, 14);
+        ctx.fillStyle = flash ? '#ffffff' : '#0f172a'; ctx.beginPath(); ctx.arc(0, -10, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
       // Tạo hình riêng cho Boss Vịch Quốc Prime (chú vịt pixel cầm cúp vàng)
       if (id === 'duck') {
         // Chân vịt màu cam
@@ -3849,13 +4120,22 @@
 
         if (p.swordEquipped) {
           const ang = Math.atan2(p.dy, p.dx) + (p.atkT > 0 ? Math.sin(p.atkT * 30) * 1.1 : 0);
+          const panScale = (sw.isPan && (p.panGrowT || 0) > 0) ? 1.65 : 1;
           const drawBlade = (ox, oy, a) => {
             ctx.save();
             ctx.translate(p.x + 15 + ox, p.y + 16 + oy);
             ctx.rotate(a);
-            ctx.fillStyle = '#facc15'; ctx.fillRect(4, -4, 3, 8);
-            ctx.fillStyle = swCol; ctx.fillRect(7, -2, 18, 4);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(9, -1, 14, 1.5);
+            ctx.scale(panScale, panScale);
+            if (sw.isPan) {
+              ctx.fillStyle = '#334155'; ctx.fillRect(4, -2, 10, 4);
+              ctx.fillStyle = p.panForm === 2 ? '#facc15' : p.panForm === 3 ? '#7f1d1d' : '#0f172a';
+              ctx.beginPath(); ctx.arc(20, 0, 8, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = p.panForm === 3 ? '#facc15' : '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+            } else {
+              ctx.fillStyle = '#facc15'; ctx.fillRect(4, -4, 3, 8);
+              ctx.fillStyle = swCol; ctx.fillRect(7, -2, 18, 4);
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(9, -1, 14, 1.5);
+            }
             ctx.restore();
           };
           drawBlade(0, 0, ang);
@@ -3987,9 +4267,12 @@
     // ======================== MINIMAP ========================
     function renderMinimap() {
       const m = MAPS[G.map];
+      const yMin = G.map === 'world' ? 7 : 0;
+      const yMax = G.map === 'world' ? 38 : m.h - 1;
+      const visH = yMax - yMin + 1;
       const mw = 156, mh = 88;
       const mx = W - mw - 10, my = H - mh - 10;
-      const sx = mw / m.w, sy = mh / m.h;
+      const sx = mw / m.w, sy = mh / visH;
 
       ctx.save();
       ctx.fillStyle = 'rgba(2,6,23,0.84)';
@@ -3998,7 +4281,7 @@
       ctx.lineWidth = 1.5;
       ctx.strokeRect(mx - 3, my - 3, mw + 6, mh + 6);
 
-      for (let y = 0; y < m.h; y++) {
+      for (let y = yMin; y <= yMax; y++) {
         for (let x = 0; x < m.w; x++) {
           const ch = m.grid[y][x];
           if (ch === 'X') {
@@ -4015,27 +4298,27 @@
           else if (ch === 'Z') ctx.fillStyle = '#312e81';
           else if (ch === 'P') ctx.fillStyle = '#38bdf8';
           else ctx.fillStyle = '#94a3b8';
-          ctx.fillRect(mx + x * sx, my + y * sy, Math.ceil(sx), Math.ceil(sy));
+          ctx.fillRect(mx + x * sx, my + (y - yMin) * sy, Math.ceil(sx), Math.ceil(sy));
         }
       }
 
       ctx.fillStyle = '#4ade80';
       for (const npc of NPCS) {
         if (npc.map !== G.map) continue;
-        ctx.fillRect(mx + npc.x * sx - 1, my + npc.y * sy - 1, 3, 3);
+        ctx.fillRect(mx + npc.x * sx - 1, my + (npc.y - yMin) * sy - 1, 3, 3);
       }
       ctx.fillStyle = '#ef4444';
       for (const b of bosses) {
         if (!b.alive) continue;
         if (b.zone && !G.discoveredSecrets.includes(b.zone)) continue;
-        ctx.fillRect(mx + (b.x / TILE) * sx - 2, my + (b.y / TILE) * sy - 2, 4, 4);
+        ctx.fillRect(mx + (b.x / TILE) * sx - 2, my + (b.y / TILE - yMin) * sy - 2, 4, 4);
       }
       ctx.fillStyle = '#facc15';
-      ctx.fillRect(mx + (G.p.x / TILE) * sx - 2, my + (G.p.y / TILE) * sy - 2, 4, 4);
+      ctx.fillRect(mx + (G.p.x / TILE) * sx - 2, my + (G.p.y / TILE - yMin) * sy - 2, 4, 4);
 
       ctx.strokeStyle = 'rgba(255,255,255,0.55)';
       ctx.lineWidth = 1;
-      ctx.strokeRect(mx + (cam.x / TILE) * sx, my + (cam.y / TILE) * sy, (W / TILE) * sx, (H / TILE) * sy);
+      ctx.strokeRect(mx + (cam.x / TILE) * sx, my + (cam.y / TILE - yMin) * sy, (W / TILE) * sx, (H / TILE) * sy);
       ctx.restore();
     }
 
@@ -4052,6 +4335,10 @@
     function updateHUD() {
       if (!G) return;
       const p = G.p;
+      const sw = SWORDS[p.swordId] || SWORDS.s1;
+      syncPanSwordState();
+      const itemDelay = (p.itemUseCd || 0) > 0 ? `${p.itemUseCd.toFixed(1)}s` : '';
+
       document.getElementById('hp-fill').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
       document.getElementById('hp-txt').textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
       document.getElementById('warm-fill').style.width = `${Math.max(0, p.warm)}%`;
@@ -4060,19 +4347,20 @@
       document.getElementById('hud-coins').textContent = `❄️ ${p.coins}`;
       document.getElementById('hud-map').textContent = `📍 ${T('mapNames')[G.map]}`;
 
-      const sw = SWORDS[p.swordId] || SWORDS.s1;
       document.getElementById('slot-1').classList.toggle('active', p.swordEquipped);
       document.getElementById('cd-sword').textContent = `K${sw.num}`;
       ['z', 'x', 'c'].forEach(k => {
         const el = document.getElementById('cd-' + k);
         if (!sw.skills.includes(k)) el.textContent = '—';
+        else if (sw.id === 's11' && p.panForm === 3 && k === 'x' && (p.panGrowT || 0) > 0) el.textContent = p.panGrowT.toFixed(1) + 's';
+        else if (sw.id === 's11' && p.panForm === 3 && k === 'x' && (p.panGrowCd || 0) > 0) el.textContent = p.panGrowCd.toFixed(1) + 's';
         else el.textContent = G.skillCd[k] > 0 ? G.skillCd[k].toFixed(1) + 's' : k.toUpperCase();
       });
       document.getElementById('cd-q').textContent = p.dashCd > 0 ? p.dashCd.toFixed(1) + 's' : 'Né';
-      const itemDelay = (p.itemUseCd || 0) > 0 ? `${p.itemUseCd.toFixed(1)}s` : null;
-      document.getElementById('cnt-tea').textContent = itemDelay || `x${G.inv.tea || 0}`;
-      document.getElementById('cnt-cookie').textContent = itemDelay || `x${G.inv.cookie || 0}`;
-      document.getElementById('cnt-candy').textContent = itemDelay || `x${G.inv.candy || 0}`;
+      const itemDelayTxt = itemDelay || null;
+      document.getElementById('cnt-tea').textContent = itemDelayTxt || `x${G.inv.tea || 0}`;
+      document.getElementById('cnt-cookie').textContent = itemDelayTxt || `x${G.inv.cookie || 0}`;
+      document.getElementById('cnt-candy').textContent = itemDelayTxt || `x${G.inv.candy || 0}`;
     }
 
     function updateQuestPanel() {
@@ -4111,8 +4399,16 @@
         if (!owned && sw.num >= 6) {
           return `<div class="list-row"><div><h4>🔒 ${LANG === 'vi' ? `Kiếm ${sw.num}: ???` : `Sword ${sw.num}: ???`}</h4><p>${LANG === 'vi' ? 'Cách lấy bị ẩn — Hãy tự khám phá thế giới!' : 'Acquisition hidden — Explore to discover!'}</p></div><span style="font-size:11px;color:#64748b;font-weight:800;">🔒</span></div>`;
         }
+        const panControls = (sw.id === 's11' && owned)
+          ? `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">
+              <button class="pbtn ${G.p.panForm === 1 ? 'green' : 'dark'}" style="padding:3px 7px;font-size:10.5px;" onclick="setPanForm(1)">Chảo Thường (30)</button>
+              <button class="pbtn ${G.p.panForm === 2 ? 'green' : 'gold'}" style="padding:3px 7px;font-size:10.5px;" onclick="setPanForm(2)">${G.p.panForm2Unlocked ? 'Chảo Trứng (55)' : '🔒 Chảo Trứng'}</button>
+              <button class="pbtn ${G.p.panForm === 3 ? 'green' : 'red'}" style="padding:3px 7px;font-size:10.5px;" onclick="setPanForm(3)">${G.p.panForm3Unlocked ? 'Chảo Bịch (70)' : '🔒 Chảo Bịch'}</button>
+            </div>`
+          : '';
+        const shownDmg = sw.id === 's11' ? getPanFormConfig(G.p.panForm || 1).dmg : sw.dmg;
         return `<div class="list-row">
-          <div><h4>${sw.name[LANG]} <span style="color:#facc15;">(+${sw.dmg} ST)</span></h4><p>${sw.desc[LANG]}</p></div>
+          <div><h4>${sw.name[LANG]} <span style="color:#facc15;">(+${shownDmg} ST)</span></h4><p>${sw.desc[LANG]}</p>${panControls}</div>
           ${owned ? `<button class="pbtn ${equipped ? 'green' : 'gold'}" onclick="equipSword('${sw.id}')">${equipped ? '✅ Đang Dùng' : 'Trang Bị'}</button>` : '<span style="font-size:11px;color:#94a3b8;">Chưa có</span>'}
         </div>`;
       }).join('');
@@ -4265,8 +4561,10 @@
       closeModals();
       G = createFreshState();
       unlockAch('ach_start');
-      document.getElementById('menu-screen').style.display = 'none';
-      document.getElementById('ending-screen').style.display = 'none';
+      const menuEl = document.getElementById('menu-screen');
+      if (menuEl) menuEl.style.display = 'none';
+      const endEl = document.getElementById('ending-screen');
+      if (endEl) endEl.style.display = 'none';
       MODE = 'intro';
       introIndex = 0;
       if (typeof OnlineRace !== 'undefined') OnlineRace.setPresenceName(val);
@@ -4318,9 +4616,12 @@
       const bar = document.getElementById('exit-hold-bar');
       if (bar) bar.style.display = 'none';
       MODE = 'menu';
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('ending-screen').style.display = 'none';
-      document.getElementById('menu-screen').style.display = 'flex';
+      const hudEl = document.getElementById('hud');
+      if (hudEl) hudEl.style.display = 'none';
+      const endEl = document.getElementById('ending-screen');
+      if (endEl) endEl.style.display = 'none';
+      const menuEl = document.getElementById('menu-screen');
+      if (menuEl) menuEl.style.display = 'flex';
       applyControlModeUI();
       refreshTexts();
     }
@@ -4643,6 +4944,9 @@
             <button class="pbtn gold" onclick="addCoins(1000)">❄️ +1000 Xu Băng</button>
             <button class="pbtn red" onclick="godMode=!godMode;showToast(godMode?'🛡️ Bật Bất Tử!':'🛡️ Tắt Bất Tử!',true)">🛡️ Bật/Tắt Bất Tử</button>
             <button class="pbtn green" onclick="Object.keys(SWORDS).forEach(addSword)">⚔️ Mở Khóa 10 Kiếm</button>
+            <button class="pbtn gold" onclick="addSword('s11');G.p.panForm2Unlocked=true;G.p.panForm3Unlocked=true;setPanForm(1);showToast('🍳 Đã mở Chảo Thường (1)!',true)">🍳 Chảo 1 (Thường)</button>
+            <button class="pbtn gold" onclick="addSword('s11');G.p.panForm2Unlocked=true;G.p.panForm3Unlocked=true;setPanForm(2);showToast('🥚 Đã mở Chảo Trứng (2)!',true)">🥚 Chảo 2 (Trứng)</button>
+            <button class="pbtn red" onclick="addSword('s11');G.p.panForm2Unlocked=true;G.p.panForm3Unlocked=true;setPanForm(3);showToast('🔥 Đã mở Chảo Bịch (3)!',true)">🔥 Chảo 3 (Bịch)</button>
             <button class="pbtn blue" onclick="Object.keys(ARMORS).forEach(addArmor)">🛡️ Mở Khóa 8 Giáp</button>
             <button class="pbtn gold" onclick="Object.keys(HIDDEN_RELICS).forEach(addRelic)">💎 Mở Khóa 6 Cổ Vật Ẩn</button>
             <button class="pbtn dark" onclick="['tea','cookie','candy'].forEach(i=>addItem(i,5));addItem('coat',1);addItem('lantern',1)">🎒 Đầy Túi Đồ</button>
@@ -4774,6 +5078,14 @@
         if (roomPlayerCount === 2) return 1.5;
         if (roomPlayerCount === 3) return 3.0;
         return 4.5;
+      }
+
+      function formatTime(ms) {
+        const totalSec = Math.max(0, ms / 1000);
+        const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+        const s = Math.floor(totalSec % 60).toString().padStart(2, '0');
+        const d = Math.floor((totalSec % 1) * 10);
+        return `${m}:${s}.${d}`;
       }
 
       function getPlayerName() {
