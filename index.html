@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Metịnh Christmas - Cây Me Giáng Sinh</title>
   <!-- Firebase SDK (Compat) cho Đua Online & Bảng Xếp Hạng -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -14,6 +14,7 @@
     input, textarea { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
+      height: 100dvh;
       background: #020617; color: #f8fafc;
       font-family: 'Inter', sans-serif;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -22,8 +23,8 @@
     #stage-wrap {
       --ui-scale: 1;
       position: relative;
-      width: min(100vw, calc(100vh * 16 / 9));
-      height: min(100vh, calc(100vw * 9 / 16));
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: min(100dvh, calc(100vw * 9 / 16));
       aspect-ratio: 16 / 9;
       background: #0b1120;
       border: 2px solid #1e293b;
@@ -37,9 +38,22 @@
       inset: 0 !important;
       z-index: 9999 !important;
       width: 100vw !important;
-      height: 100vh !important;
+      height: 100dvh !important;
+      height: -webkit-fill-available !important;
       max-width: none !important;
       max-height: none !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+    }
+    #stage-wrap:fullscreen,
+    #stage-wrap:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
       border: none !important;
       border-radius: 0 !important;
     }
@@ -637,6 +651,23 @@
     </div>
 
     <!-- GAME OPTIONS MODAL -->
+    <div class="modal-bg" id="modal-save-confirm">
+      <div class="modal-card" style="max-width:440px;text-align:center;">
+        <div class="modal-head">
+          <h3 class="modal-title" style="color:#facc15;">⚠️ Cảnh Báo Tiến Trình</h3>
+          <button class="pbtn dark" onclick="closeModals()">✕</button>
+        </div>
+        <p style="font-size:13px;line-height:1.55;color:#fef08a;margin:8px 0 16px;">
+          Phát hiện bạn đã có tiến trình chơi trước đó! Bạn có muốn chơi mới và ghi đè tiến trình cũ không?<br>
+          <span style="color:#cbd5e1;font-size:12px;">(Nếu muốn chơi tiếp tiến trình cũ, hãy chọn <b>Không</b> rồi bấm <b>⏯ Tiếp Tục</b> ở màn hình chính.)</span>
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button class="pbtn green" style="flex:1;" onclick="confirmOverwriteToOptions()">✅ Có</button>
+          <button class="pbtn red" style="flex:1;" onclick="cancelOverwriteToMenu()">✕ Không</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal-bg" id="modal-options">
       <div class="modal-card">
         <div class="modal-head">
@@ -666,8 +697,12 @@
             <button class="pbtn dark cbtn" data-ctrl="mobile" onclick="setControlMode('mobile')">📱 Mobile (Cảm Ứng)</button>
           </div>
         </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <div id="opt-save-warn" style="display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(120,53,15,0.45);border:1.5px solid #facc15;color:#fef08a;font-size:12px;line-height:1.45;">
+          ⚠️ <b>Phát hiện tiến trình chơi cũ!</b> Nếu bắt đầu mới, tiến trình trước đó sẽ bị ghi đè. Nếu bạn muốn chơi tiếp tiến trình cũ, hãy bấm nút <b>⏯ Tiếp Tục</b> bên dưới!
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap;">
           <button class="pbtn dark" onclick="closeModals()">Hủy</button>
+          <button class="pbtn blue" id="opt-cont-btn" style="display:none;" onclick="closeModals();continueSavedGame()">⏯ Tiếp Tục Tiến Trình Cũ</button>
           <button class="pbtn green" id="opt-go-btn" onclick="startNewGameFromOptions()">🎄 Bắt Đầu Phiêu Lưu</button>
         </div>
       </div>
@@ -899,11 +934,12 @@
     async function toggleFullscreen() {
       const stage = document.getElementById('stage-wrap');
       if (!stage) return;
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.webkitCurrentFullScreenElement;
       if (fsEl) {
         try {
           if (document.exitFullscreen) await document.exitFullscreen();
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          else if (document.webkitCancelFullScreen) document.webkitCancelFullScreen();
         } catch (e) {}
         stage.classList.remove('pseudo-fs');
         updateFullscreenButtons();
@@ -911,6 +947,13 @@
       }
       if (stage.classList.contains('pseudo-fs')) {
         stage.classList.remove('pseudo-fs');
+        updateFullscreenButtons();
+        return;
+      }
+      const isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        // Safari trên iOS không hỗ trợ Fullscreen API cho thẻ div, chuyển thẳng sang chế độ tràn viền 100dvh
+        stage.classList.add('pseudo-fs');
         updateFullscreenButtons();
         return;
       }
@@ -1535,43 +1578,32 @@
     function makeBoss(id, nameKey, x, y, hp, phases, col, ultType, r = 24, zone = null) {
       const mult = G.diff === 'easy' ? 0.78 : G.diff === 'hard' ? 1.25 : 1;
       const phaseHpMult = phases >= 2 ? 1.8 : 1; // Tăng thêm 80% máu cho các boss 2 dạng và boss cuối
-      const maxHp = Math.round(hp * 4 * phaseHpMult * mult);
+      const coopMult = (typeof OnlineRace !== 'undefined' && OnlineRace.getCoopBossHpMult) ? OnlineRace.getCoopBossHpMult() : 1;
+      const rawBaseHp = Math.round(hp * 4 * phaseHpMult * mult);
+      const maxHp = Math.round(rawBaseHp * coopMult);
       const dmgMult = id === 'final' ? 1.65 : (id === 'prism' || id === 'chimera') ? 1.15 : 1;
       return {
         id, nameKey, x, y, homeX: x, homeY: y, r, col,
-        hp: maxHp, maxHp, basePhaseHp: maxHp, phase: 1, maxPhases: phases,
+        hp: maxHp, maxHp, basePhaseHp: maxHp, rawBaseHp, phase: 1, maxPhases: phases,
         alive: true, ultType, zone, dmgMult,
         atkCd: 1.5, ultCd: 6.5, volleyCount: 0,
         screenCd: 15.0, hitFlash: 0, engaged: false
       };
     }
 
-    function resetBossesToHome(silent = false) {
-      let anyReset = false;
+    function applyCoopBossScaling() {
+      if (!bosses || !bosses.length) return;
+      const coopMult = (typeof OnlineRace !== 'undefined' && OnlineRace.getCoopBossHpMult) ? OnlineRace.getCoopBossHpMult() : 1;
       for (const b of bosses) {
         if (!b.alive) continue;
-        const moved = Math.hypot(b.x - b.homeX, b.y - b.homeY) > 6;
-        if (b.engaged || b.hp < b.maxHp || b.phase > 1 || moved) {
-          b.x = b.homeX;
-          b.y = b.homeY;
-          b.phase = 1;
-          b.maxHp = b.basePhaseHp || b.maxHp;
-          b.hp = b.maxHp;
-          b.engaged = false;
-          b.volleyCount = 0;
-          b.atkCd = 1.5;
-          b.ultCd = 6.5;
-          b.screenCd = 15.0;
-          b.hitFlash = 0;
-          anyReset = true;
-        }
-      }
-      if (anyReset) {
-        bossAoEs = [];
-        projectiles = projectiles.filter(pr => pr.from !== 'boss');
-        screenAoEWarn = 0;
-        if (!silent) {
-          showToast(LANG === 'vi' ? '🔄 Boss đã hồi đầy máu và trở về vị trí cũ!' : '🔄 Bosses fully healed and returned to their posts!');
+        const base = b.rawBaseHp || b.basePhaseHp || b.maxHp;
+        const phaseMult = 1 + (b.phase - 1) * 0.15;
+        const newMax = Math.round(base * phaseMult * coopMult);
+        if (b.maxHp !== newMax) {
+          const ratio = b.maxHp > 0 ? Math.min(1, b.hp / b.maxHp) : 1;
+          b.basePhaseHp = Math.round(base * coopMult);
+          b.maxHp = newMax;
+          b.hp = Math.max(1, Math.round(newMax * ratio));
         }
       }
     }
@@ -4155,7 +4187,28 @@
         openNameGate();
         return;
       }
+      const hasSave = Boolean(localStorage.getItem(SAVE_KEY));
+      if (hasSave) {
+        document.getElementById('modal-save-confirm').style.display = 'flex';
+        return;
+      }
+      const warnEl = document.getElementById('opt-save-warn');
+      const contBtn = document.getElementById('opt-cont-btn');
+      if (warnEl) warnEl.style.display = 'none';
+      if (contBtn) contBtn.style.display = 'none';
       document.getElementById('modal-options').style.display = 'flex';
+    }
+    function confirmOverwriteToOptions() {
+      closeModals();
+      const warnEl = document.getElementById('opt-save-warn');
+      const contBtn = document.getElementById('opt-cont-btn');
+      if (warnEl) warnEl.style.display = 'block';
+      if (contBtn) contBtn.style.display = 'inline-flex';
+      document.getElementById('modal-options').style.display = 'flex';
+    }
+    function cancelOverwriteToMenu() {
+      closeModals();
+      returnToMenu();
     }
     function openNameGate() {
       closeModals();
@@ -4606,6 +4659,8 @@
       const myId = 'p_' + Math.random().toString(36).slice(2, 9);
       let roomCode = null;
       let isHost = false;
+      let roomMode = 'versus'; // 'coop' | 'versus'
+      let roomPlayerCount = 1;
       let raceRunning = false;
       let raceStartTime = 0;
       let lastSync = 0;
@@ -4617,12 +4672,12 @@
       let chatOpen = false;
       let pendingInvite = null;
 
-      function formatTime(ms) {
-        const totalSec = Math.max(0, ms / 1000);
-        const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
-        const s = Math.floor(totalSec % 60).toString().padStart(2, '0');
-        const d = Math.floor((totalSec % 1) * 10);
-        return `${m}:${s}.${d}`;
+      function getCoopBossHpMult() {
+        if (!roomCode || roomMode !== 'coop') return 1;
+        if (roomPlayerCount <= 1) return 1;
+        if (roomPlayerCount === 2) return 1.5;
+        if (roomPlayerCount === 3) return 3.0;
+        return 4.5;
       }
 
       function getPlayerName() {
@@ -4742,10 +4797,50 @@
             return;
           }
           pendingInvite = inv;
+          const modeLabel = inv.mode === 'coop' ? '🤝 Chơi Đội' : '⚔️ Đối Đầu';
           const txt = document.getElementById('invite-text');
-          if (txt) txt.innerHTML = `<strong>${inv.fromName}</strong> mời bạn vào phòng đua <strong>#${inv.roomCode}</strong>!`;
+          if (txt) txt.innerHTML = `<strong>${inv.fromName}</strong> mời bạn <strong>${modeLabel}</strong> tại phòng <strong>#${inv.roomCode}</strong>!`;
           if (pop) pop.style.display = 'block';
         });
+      }
+
+      function invitePlayer(targetId, targetName, mode = 'versus') {
+        if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
+        const myName = getPlayerName();
+        if (!myName) return showToast('⚠️ Vui lòng nhập tên trước khi mời!', true);
+        const cleanMode = mode === 'coop' ? 'coop' : 'versus';
+        if (!roomCode) {
+          const code = Math.floor(1000 + Math.random() * 9000).toString();
+          isHost = true;
+          roomMode = cleanMode;
+          enterRoom(code, cleanMode);
+        } else if (isHost && roomRef && roomMode !== cleanMode) {
+          roomMode = cleanMode;
+          roomRef.update({ mode: cleanMode });
+        }
+        db.ref('invites/' + targetId).set({
+          fromId: myId,
+          fromName: myName,
+          roomCode,
+          mode: roomMode,
+          ts: firebase.database.ServerValue.TIMESTAMP
+        });
+        showToast(`📨 Đã gửi lời mời (${roomMode === 'coop' ? '🤝 Đội' : '⚔️ Đối đầu'}) tới ${targetName}!`, true);
+      }
+
+      function acceptInvite() {
+        if (!pendingInvite || !pendingInvite.roomCode) return;
+        const code = pendingInvite.roomCode;
+        const invMode = pendingInvite.mode === 'coop' ? 'coop' : 'versus';
+        if (db) db.ref('invites/' + myId).remove();
+        document.getElementById('invite-popup').style.display = 'none';
+        isHost = false;
+        roomMode = invMode;
+        closeChat();
+        openModal();
+        switchTab('room');
+        enterRoom(code, invMode);
+        showToast(`🚪 Đã vào phòng ${invMode === 'coop' ? '🤝 Đội' : '⚔️ Đối đầu'} #${code}!`, true);
       }
 
       function invitePlayer(targetId, targetName) {
@@ -4828,14 +4923,18 @@
           }
           el.innerHTML = list.map(p => {
             const isMe = p.id === myId;
+            const safeName = String(p.name).replace(/'/g, '');
             return `<div class="online-item">
               <div>
                 <strong>${isMe ? '⭐ ' : '🟢 '}${p.name}</strong>
-                <div style="font-size:11px;color:#94a3b8;">📍 ${p.map || 'Ngoài Sảnh'} • ${p.racing ? '🏁 Đang đua' : `${p.progress || 0}%`}</div>
+                <div style="font-size:11px;color:#94a3b8;">📍 ${p.map || 'Ngoài Sảnh'} • ${p.racing ? '🏁 Đang trong phòng' : `${p.progress || 0}%`}</div>
               </div>
               ${isMe
                 ? '<span style="color:#fde047;font-weight:800;font-size:11px;">Bạn</span>'
-                : `<button class="pbtn green" style="padding:4px 9px;font-size:11px;" onclick="OnlineRace.invitePlayer('${p.id}','${String(p.name).replace(/'/g, '')}')">📨 Mời</button>`}
+                : `<div style="display:flex;gap:4px;">
+                    <button class="pbtn green" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','coop')">🤝 Đội</button>
+                    <button class="pbtn blue" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','versus')">⚔️ Đối đầu</button>
+                  </div>`}
             </div>`;
           }).join('');
         });
@@ -4899,9 +4998,10 @@
         enterRoom(code);
       }
 
-      function enterRoom(code) {
+      function enterRoom(code, initialMode = 'versus') {
         leaveRoom();
         roomCode = code;
+        roomMode = initialMode === 'coop' ? 'coop' : 'versus';
         roomRef = db.ref('rooms/' + code);
 
         const pRef = roomRef.child('players/' + myId);
@@ -4910,7 +5010,7 @@
         syncPresence(true);
 
         if (isHost) {
-          roomRef.update({ status: 'waiting', startTime: 0, winner: null });
+          roomRef.update({ status: 'waiting', startTime: 0, winner: null, mode: roomMode });
         }
 
         document.getElementById('room-lobby').style.display = 'none';
@@ -4922,7 +5022,13 @@
           const data = snap.val();
           if (!data) return;
 
+          if (data.mode === 'coop' || data.mode === 'versus') {
+            roomMode = data.mode;
+          }
           const players = data.players || {};
+          roomPlayerCount = Math.max(1, Object.keys(players).length);
+          if (typeof applyCoopBossScaling === 'function') applyCoopBossScaling();
+
           opponents = {};
           let html = '';
           const hudLines = [];
@@ -4935,8 +5041,12 @@
               hudLines.push(`${pl.name}: ${pl.progress || 0}%`);
             }
           });
-          document.getElementById('room-players').innerHTML = html || '<div class="online-item">Chưa có ai</div>';
-          document.getElementById('race-opponents').textContent = hudLines.length ? hudLines.join(' | ') : 'Đang đua 1 mình';
+          const multTxt = roomMode === 'coop'
+            ? `🤝 Đội (${roomPlayerCount} người • Boss x${getCoopBossHpMult()} HP)`
+            : '⚔️ Đối đầu (Đua phá đảo)';
+          const modeHeader = `<div class="online-item" style="justify-content:center;color:#fde047;font-weight:800;font-size:11.5px;">${multTxt}</div>`;
+          document.getElementById('room-players').innerHTML = modeHeader + (html || '<div class="online-item">Chưa có ai</div>');
+          document.getElementById('race-opponents').textContent = hudLines.length ? `${multTxt} | ${hudLines.join(' | ')}` : multTxt;
 
           if (data.status === 'racing' && !raceRunning) {
             const pname = getPlayerName();
@@ -4951,8 +5061,12 @@
               document.getElementById('menu-screen').style.display = 'none';
               document.getElementById('ending-screen').style.display = 'none';
               finishIntro();
+            } else if (typeof applyCoopBossScaling === 'function') {
+              applyCoopBossScaling();
             }
-            showToast('🏁 CUỘC ĐUA BẮT ĐẦU! Ai phá đảo trước sẽ thắng!', true);
+            showToast(roomMode === 'coop'
+              ? `🤝 ĐỒNG ĐỘI BẮT ĐẦU! (${roomPlayerCount} người • Boss x${getCoopBossHpMult()} HP)`
+              : '🏁 CUỘC ĐUA ĐỐI ĐẦU BẮT ĐẦU! Ai phá đảo trước sẽ thắng!', true);
           }
 
           if (data.winner && raceRunning) {
@@ -4983,8 +5097,11 @@
           roomRef = null;
         }
         roomCode = null;
+        roomMode = 'versus';
+        roomPlayerCount = 1;
         raceRunning = false;
         opponents = {};
+        if (typeof applyCoopBossScaling === 'function') applyCoopBossScaling();
         syncPresence(true);
         document.getElementById('room-lobby').style.display = 'block';
         document.getElementById('room-active').style.display = 'none';
@@ -5076,7 +5193,7 @@
         });
       }
 
-      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite };
+      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite, getCoopBossHpMult };
     })();
 
     // ======================== MAIN GAME LOOP ========================
