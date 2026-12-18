@@ -1821,15 +1821,9 @@
       saveGame();
     }
     window.setPanForm = setPanForm;
-    function equipSword(id) {
-      if (!G.p.ownedSwords.includes(id)) return;
-      G.p.swordId = id;
-      G.p.swordEquipped = true;
-      updateHUD();
-      renderSwordsModal();
-    }
 
     function addArmor(id) {
+      if (!G.p.ownedArmors) G.p.ownedArmors = [];
       if (!G.p.ownedArmors.includes(id)) {
         G.p.ownedArmors.push(id);
         G.p.armorId = id;
@@ -5233,7 +5227,7 @@
           mode: roomMode,
           ts: firebase.database.ServerValue.TIMESTAMP
         });
-        showToast(`📨 Đã gửi lời mời (${roomMode === 'coop' ? '🤝 Đội' : '⚔️ Đối đầu'}) tới ${targetName}!`, true);
+        showToast(`📨 Đã gửi lời mời (${roomMode === 'coop' ? '🤝 Chơi đội' : '⚔️ Chơi đối đầu'}) tới ${targetName}!`, true);
       }
 
       function acceptInvite() {
@@ -5248,38 +5242,7 @@
         openModal();
         switchTab('room');
         enterRoom(code, invMode);
-        showToast(`🚪 Đã vào phòng ${invMode === 'coop' ? '🤝 Đội' : '⚔️ Đối đầu'} #${code}!`, true);
-      }
-
-      function invitePlayer(targetId, targetName) {
-        if (!db) return showToast('⚠️ Chưa kết nối Firebase!', true);
-        const myName = getPlayerName();
-        if (!myName) return showToast('⚠️ Vui lòng nhập tên trước khi mời!', true);
-        if (!roomCode) {
-          const code = Math.floor(1000 + Math.random() * 9000).toString();
-          isHost = true;
-          enterRoom(code);
-        }
-        db.ref('invites/' + targetId).set({
-          fromId: myId,
-          fromName: myName,
-          roomCode,
-          ts: firebase.database.ServerValue.TIMESTAMP
-        });
-        showToast(`📨 Đã gửi lời mời tới ${targetName}!`, true);
-      }
-
-      function acceptInvite() {
-        if (!pendingInvite || !pendingInvite.roomCode) return;
-        const code = pendingInvite.roomCode;
-        if (db) db.ref('invites/' + myId).remove();
-        document.getElementById('invite-popup').style.display = 'none';
-        isHost = false;
-        closeChat();
-        openModal();
-        switchTab('room');
-        enterRoom(code);
-        showToast(`🚪 Đã vào phòng đua #${code}!`, true);
+        showToast(`🚪 Đã vào phòng ${invMode === 'coop' ? '🤝 Chơi đội' : '⚔️ Chơi đối đầu'} #${code}!`, true);
       }
 
       function declineInvite() {
@@ -5340,8 +5303,8 @@
               ${isMe
                 ? '<span style="color:#fde047;font-weight:800;font-size:11px;">Bạn</span>'
                 : `<div style="display:flex;gap:4px;">
-                    <button class="pbtn green" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','coop')">🤝 Đội</button>
-                    <button class="pbtn blue" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','versus')">⚔️ Đối đầu</button>
+                    <button class="pbtn green" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','coop')">🤝 Mời Đội</button>
+                    <button class="pbtn blue" style="padding:4px 7px;font-size:10.5px;" onclick="OnlineRace.invitePlayer('${p.id}','${safeName}','versus')">⚔️ Mời Đối Đầu</button>
                   </div>`}
             </div>`;
           }).join('');
