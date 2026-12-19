@@ -1909,10 +1909,12 @@
     }
 
     function spawnHitParticles(x, y, col, n = 8) {
+      const safeCol = (!col || col === 'rainbow') ? '#facc15' : col;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
         const sp = 40 + Math.random() * 110;
-        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35 + Math.random() * 0.2, col, sz: 3 + Math.random() * 3 });
+        const maxLife = 0.32 + Math.random() * 0.18;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: maxLife, maxLife, col: safeCol, sz: 2 + Math.random() * 2.5 });
       }
     }
 
@@ -1937,6 +1939,9 @@
       b.hp -= finalDmg;
       b.hitFlash = 0.12;
       b.engaged = true;
+      if (typeof OnlineRace !== 'undefined' && OnlineRace.isCoopRoom && OnlineRace.isCoopRoom()) {
+        OnlineRace.syncCoopBossHp(G.map, b);
+      }
       onDealDamage(b, finalDmg, true);
       spawnHitParticles(b.x, b.y, b.col === 'rainbow' ? '#facc15' : b.col, 6);
       AudioSys.hit();
@@ -4238,8 +4243,11 @@
       }
 
       for (const pt of particles) {
-        ctx.fillStyle = pt.col;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / (pt.maxLife || 0.4)));
+        ctx.fillStyle = (!pt.col || pt.col === 'rainbow') ? '#facc15' : pt.col;
         ctx.fillRect(pt.x, pt.y, pt.sz, pt.sz);
+        ctx.restore();
       }
 
       ctx.restore();
@@ -5168,38 +5176,10 @@
         });
       }
 
-      function isCoopRoom() {
-        return Boolean(roomCode && roomMode === 'coop');
-      }
-
-      function syncCoopWorldState() {
-        if (!db || !roomRef || roomMode !== 'coop' || !G) return;
-        roomRef.child('worldState').update({
-          bridge: Boolean(G.q.bridge),
-          gate: Boolean(G.q.gate),
-          hillUnlocked: Boolean(G.q.hillUnlocked),
-          updatedBy: myId
-        });
-      }
-
-      function claimCoopBossDrop(dropKey, bossId, rewardFn) {
-        if (typeof rewardFn === 'function') rewardFn();
-        if (!db || !roomRef || roomMode !== 'coop') return;
-        const dropRef = roomRef.child('drops/' + dropKey);
-        dropRef.transaction(curr => {
-          if (curr && curr.claimed) return curr;
-          return { bossId, claimed: true, by: myId, ts: Date.now() };
-        }).then(res => {
-          if (res && res.committed) {
-            roomRef.child('bosses/' + dropKey).set({ alive: false, hp: 0, phase: 1 });
-          }
-        }).catch(() => {});
-      }
-
       function watchChatAndInvites() {
         if (!db) return;
         checkAndResetChat12h();
-        setInterval(checkAndResetChat12h, 5 * 60 * 1000); // Kiểm tra định kỳ mỗi 5 phút
+        setInterval(checkAndResetChat12h, 5 * 60 * 1000);
 
         let firstLoad = true;
         db.ref('global_chat').limitToLast(30).on('value', snap => {
@@ -5243,6 +5223,48 @@
           const txt = document.getElementById('invite-text');
           if (txt) txt.innerHTML = `<strong>${inv.fromName}</strong> mời bạn <strong>${modeLabel}</strong> tại phòng <strong>#${inv.roomCode}</strong>!`;
           if (pop) pop.style.display = 'block';
+        });
+      }
+
+      function isCoopRoom() {
+        return Boolean(roomCode && roomMode === 'coop');
+      }
+
+      function syncCoopWorldState() {
+        if (!db || !roomRef || roomMode !== 'coop' || !G) return;
+        roomRef.child('worldState').update({
+          bridge: Boolean(G.q.bridge),
+          gate: Boolean(G.q.gate),
+          hillUnlocked: Boolean(G.q.hillUnlocked),
+          updatedBy: myId
+        });
+      }
+
+      function claimCoopBossDrop(dropKey, bossId, rewardFn) {
+        if (!db || !roomRef || roomMode !== 'coop') {
+          if (typeof rewardFn === 'function') rewardFn();
+          return;
+        }
+        const dropRef = roomRef.child('drops/' + dropKey);
+        dropRef.transaction(curr => {
+          if (curr && curr.claimed) return curr;
+          return { bossId, claimed: true, by: myId, ts: Date.now() };
+        }).then(res => {
+          if (res && res.committed) {
+            roomRef.child('bosses/' + dropKey).set({ alive: false, hp: 0, phase: 1 });
+          }
+        }).catch(() => {});
+      }
+
+      function syncCoopBossHp(mapId, b) {
+        if (!db || !roomRef || roomMode !== 'coop' || !b) return;
+        const key = `${mapId}_${b.id}`;
+        roomRef.child('bosses/' + key).update({
+          hp: Math.max(0, Math.round(b.hp)),
+          maxHp: Math.max(1, Math.round(b.maxHp)),
+          phase: b.phase || 1,
+          alive: Boolean(b.alive),
+          by: myId
         });
       }
 
@@ -5474,13 +5496,24 @@
               if (!b) return;
               if (st.alive === false && b.alive) {
                 b.alive = false;
-                applyBossDeathRewards(b);
-                updateQuestPanel();
-              } else if (b.alive && typeof st.hp === 'number' && st.hp < b.hp) {
-                b.hp = Math.max(0, st.hp);
+              } else if (b.alive && typeof st.hp === 'number') {
+                if (st.hp < b.hp) b.hp = Math.max(0, st.hp);
                 if (typeof st.phase === 'number') b.phase = Math.max(b.phase, st.phase);
                 b.engaged = true;
               }
+            });
+          }
+
+          if (roomMode === 'coop' && G && data.drops) {
+            if (!G._coopClaimedDrops) G._coopClaimedDrops = [];
+            Object.entries(data.drops).forEach(([dropKey, drop]) => {
+              if (!drop || !drop.claimed || G._coopClaimedDrops.includes(dropKey)) return;
+              G._coopClaimedDrops.push(dropKey);
+              const parts = dropKey.split('_');
+              const bossId = parts.slice(1).join('_');
+              applyBossDeathRewards({ id: bossId });
+              updateQuestPanel();
+              saveGame();
             });
           }
 
@@ -5558,30 +5591,47 @@
           map: mapId,
           x: Math.round(x),
           y: Math.round(y),
+          hp: G ? Math.max(0, Math.round(G.p.hp)) : 100,
+          maxHp: G ? Math.max(1, Math.round(G.p.maxHp)) : 100,
+          mode: roomMode,
           progress: Math.round(progressPercent || 0)
         });
       }
 
       function renderGhosts(c, camX, camY, currentMapId) {
         if (!roomCode) return;
+        const isCoop = roomMode === 'coop';
         Object.values(opponents).forEach(op => {
           if (op.map !== currentMapId) return;
           const sx = Math.round(op.x - camX);
           const sy = Math.round(op.y - camY);
           if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) return;
           c.save();
-          c.globalAlpha = 0.62;
-          c.fillStyle = '#38bdf8';
+          c.globalAlpha = isCoop ? 0.9 : 0.62;
+          // Viền nhận diện đồng đội / đối thủ
+          c.strokeStyle = isCoop ? '#4ade80' : '#38bdf8';
+          c.lineWidth = isCoop ? 2 : 1;
+          c.strokeRect(sx - 11, sy - 20, 22, 33);
+          // Thân & đầu pixel
+          c.fillStyle = isCoop ? '#16a34a' : '#0284c7';
           c.fillRect(sx - 9, sy - 4, 18, 15);
-          c.fillStyle = '#fef08a';
+          c.fillStyle = '#fde68a';
           c.fillRect(sx - 7, sy - 13, 14, 10);
-          c.fillStyle = '#0ea5e9';
+          c.fillStyle = isCoop ? '#ef4444' : '#0ea5e9';
           c.fillRect(sx - 8, sy - 18, 16, 5);
-          c.globalAlpha = 0.95;
+          // Thanh HP nhỏ cho đồng đội
+          if (isCoop && op.maxHp) {
+            const pct = Math.max(0, Math.min(1, (op.hp || 0) / op.maxHp));
+            c.fillStyle = '#0f172a';
+            c.fillRect(sx - 14, sy - 26, 28, 4);
+            c.fillStyle = '#22c55e';
+            c.fillRect(sx - 14, sy - 26, Math.round(28 * pct), 4);
+          }
           c.font = 'bold 11px Inter';
           c.textAlign = 'center';
-          c.fillStyle = '#38bdf8';
-          c.fillText(`${op.name} (${op.progress || 0}%)`, sx, sy - 22);
+          c.fillStyle = isCoop ? '#86efac' : '#38bdf8';
+          const tag = isCoop ? `🤝 ${op.name}` : `${op.name} (${op.progress || 0}%)`;
+          c.fillText(tag, sx, sy - (isCoop ? 30 : 22));
           c.restore();
         });
       }
@@ -5629,7 +5679,7 @@
         });
       }
 
-      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite, getCoopBossHpMult, isCoopRoom, claimCoopBossDrop };
+      return { openModal, closeModal, switchTab, createRoom, joinRoom, startRace, leaveRoom, syncPlayer, renderGhosts, onGameWin, loadLeaderboard, setPresenceName, openChat, closeChat, sendChat, invitePlayer, acceptInvite, declineInvite, getCoopBossHpMult, isCoopRoom, claimCoopBossDrop, syncCoopBossHp };
     })();
 
     // ======================== MAIN GAME LOOP ========================
@@ -5664,6 +5714,153 @@
       lastTime = performance.now();
       requestAnimationFrame(loop);
     };
+(function () {
+  'use strict';
+
+  // Đợi game khởi tạo xong
+  function whenReady(fn) {
+    if (typeof G !== 'undefined' && typeof enemies !== 'undefined' && typeof bosses !== 'undefined') {
+      fn();
+    } else {
+      setTimeout(() => whenReady(fn), 200);
+    }
+  }
+
+  whenReady(function () {
+    const COOP_PATH = 'coop_hp';
+    let hpRef = null;
+    let hpCache = {};
+    let uidCounter = 0;
+
+    // Kiểm tra đang trong phòng online không
+    function inCoop() {
+      try {
+        if (typeof OnlineRace === 'undefined') return false;
+        return !!(OnlineRace.roomCode && (OnlineRace.racing || OnlineRace.started || OnlineRace.inGame));
+      } catch (e) { return false; }
+    }
+
+    // Gán uid duy nhất cho mỗi quái/boss
+    function ensureUid(e) {
+      if (!e.uid) e.uid = 'e_' + (++uidCounter) + '_' + Math.floor(Math.random() * 1e6);
+      return e.uid;
+    }
+
+    // Đẩy HP lên Firebase
+    function pushHp(e) {
+      if (!inCoop() || !hpRef || !e || !e.uid) return;
+      try {
+        const patch = {};
+        patch[e.uid] = Math.max(0, Math.round(e.hp * 100) / 100);
+        hpRef.update(patch);
+      } catch (_) {}
+    }
+
+    // Áp HP từ cache xuống entity
+    function applyHp(e) {
+      if (!e || !e.uid) return;
+      const v = hpCache[e.uid];
+      if (typeof v === 'number' && Math.abs(v - e.hp) > 0.01) {
+        e.hp = Math.max(0, Math.min(e.maxHp || e.hp, v));
+        if (e.hp <= 0 && !e.dead) e.dead = true;
+      }
+    }
+
+    // Lắng nghe Firebase
+    function startSync() {
+      if (typeof firebase === 'undefined' || !firebase.database) return;
+      if (hpRef) return;
+      try {
+        hpRef = firebase.database().ref(COOP_PATH);
+        hpRef.on('value', snap => {
+          hpCache = snap.val() || {};
+          // Áp cho toàn bộ quái/boss hiện có
+          [...(enemies || []), ...(bosses || [])].forEach(applyHp);
+        });
+        console.log('[CoopHP] Sync started');
+      } catch (err) { console.warn('[CoopHP] startSync error', err); }
+    }
+
+    function stopSync() {
+      if (hpRef) { try { hpRef.off(); } catch (_) {} hpRef = null; }
+      hpCache = {};
+    }
+
+    // ===== HOOK 1: Mỗi frame, áp HP mới từ cache xuống quái =====
+    // Hook bằng requestAnimationFrame song song (không đụng vòng lặp game)
+    function loop() {
+      if (inCoop()) {
+        if (!hpRef) startSync();
+        [...(enemies || []), ...(bosses || [])].forEach(applyHp);
+      } else {
+        if (hpRef) stopSync();
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // ===== HOOK 2: Theo dõi HP quái thay đổi để push lên Firebase =====
+    // Lưu lại HP cũ mỗi frame
+    const lastHp = new WeakMap();
+    function watchChanges() {
+      if (inCoop() && hpRef) {
+        const all = [...(enemies || []), ...(bosses || [])];
+        for (const e of all) {
+          if (!e || typeof e.hp !== 'number') continue;
+          ensureUid(e);
+          const prev = lastHp.get(e);
+          if (prev === undefined) {
+            lastHp.set(e, e.hp);
+            // Nếu cache đã có HP thì áp, không thì push HP ban đầu
+            if (typeof hpCache[e.uid] === 'number') {
+              applyHp(e);
+            } else {
+              pushHp(e);
+            }
+          } else if (Math.abs(prev - e.hp) > 0.05) {
+            // HP vừa bị trừ → push
+            lastHp.set(e, e.hp);
+            pushHp(e);
+          }
+        }
+      }
+      requestAnimationFrame(watchChanges);
+    }
+    requestAnimationFrame(watchChanges);
+
+    // ===== HOOK 3: Bắt đầu/kết thúc phiên online =====
+    if (typeof OnlineRace !== 'undefined') {
+      ['startRace', 'createRoom', 'joinRoom'].forEach(fn => {
+        if (typeof OnlineRace[fn] === 'function' && !OnlineRace['_hp_wrapped_' + fn]) {
+          const orig = OnlineRace[fn].bind(OnlineRace);
+          OnlineRace[fn] = function () {
+            const r = orig.apply(this, arguments);
+            setTimeout(startSync, 500);
+            return r;
+          };
+          OnlineRace['_hp_wrapped_' + fn] = true;
+        }
+      });
+      ['leaveRoom', 'closeModal'].forEach(fn => {
+        if (typeof OnlineRace[fn] === 'function' && !OnlineRace['_hp_wrapped_' + fn]) {
+          const orig = OnlineRace[fn].bind(OnlineRace);
+          OnlineRace[fn] = function () {
+            stopSync();
+            return orig.apply(this, arguments);
+          };
+          OnlineRace['_hp_wrapped_' + fn] = true;
+        }
+      });
+
+      // Thêm cờ inRace để tương thích
+      if (typeof OnlineRace.inRace !== 'function') {
+        OnlineRace.inRace = function () { return inCoop(); };
+      }
+    }
+
+    console.log('[CoopHP] Patch loaded ✅');
+  });
+})();
   </script>
 </body>
 </html>
