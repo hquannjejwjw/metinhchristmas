@@ -205,11 +205,14 @@
       position: absolute; left: calc(8px * var(--ui-scale)); bottom: calc(8px * var(--ui-scale)); pointer-events: auto;
       display: flex; gap: 5px; align-items: flex-end; flex-wrap: nowrap;
       transform: scale(var(--ui-scale)); transform-origin: bottom left;
+      z-index: 32;
+      touch-action: none;
     }
     .slot {
       background: rgba(15,23,42,0.86); border: 1px solid #475569; border-radius: 8px;
       padding: 5px 7px; min-width: 54px; text-align: center; cursor: pointer;
       font-size: 10px; font-weight: 800; color: #f8fafc; position: relative;
+      touch-action: none;
     }
     .slot.active { border-color: #facc15; box-shadow: 0 0 8px rgba(250,204,21,0.45); }
     .slot .k { position: absolute; top: 2px; left: 4px; font-size: 9px; color: #94a3b8; }
@@ -4870,17 +4873,42 @@
         knob.style.transform = 'translate(-50%, -50%)';
       }
 
+      // Gắn pointerdown cho các nút Hotbar (1, 2, 3, 4...) để bấm được khi đang giữ Joystick
+      const hotbarActions = {
+        'slot-1': () => toggleSwordEquip(),
+        'slot-z': () => castSwordSkill('z'),
+        'slot-x': () => castSwordSkill('x'),
+        'slot-c': () => castSwordSkill('c'),
+        'slot-q': () => triggerDash(),
+        'slot-2': () => useQuickItem('tea'),
+        'slot-3': () => useQuickItem('cookie'),
+        'slot-4': () => useQuickItem('candy')
+      };
+      Object.entries(hotbarActions).forEach(([id, fn]) => {
+        const slotEl = document.getElementById(id);
+        if (!slotEl) return;
+        slotEl.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          fn();
+        });
+        slotEl.onclick = ev => {
+          if (ev.pointerType === 'touch') return;
+          fn();
+        };
+      });
+
       document.querySelectorAll('.m-ctrl').forEach(el => {
         const cid = el.dataset.cid;
         el.addEventListener('pointerdown', ev => {
           ev.preventDefault();
-          el.setPointerCapture(ev.pointerId);
           if (editLayoutMode) {
             selectMobileCtrl(cid);
             dragCtrl = { cid, pid: ev.pointerId };
             return;
           }
           if (cid === 'dpad') {
+            if (joyPointerId !== null) return;
             joyPointerId = ev.pointerId;
             updateJoy(ev.clientX, ev.clientY);
           } else if (cid === 'atk') triggerAttack();
@@ -4888,30 +4916,30 @@
           else if (cid === 'q') triggerDash();
           else if (cid === 'z' || cid === 'x' || cid === 'c') castSwordSkill(cid);
         });
-
-        el.addEventListener('pointermove', ev => {
-          if (editLayoutMode && dragCtrl && dragCtrl.cid === cid && dragCtrl.pid === ev.pointerId) {
-            const sr = stage.getBoundingClientRect();
-            const px = Math.max(5, Math.min(95, ((ev.clientX - sr.left) / sr.width) * 100));
-            const py = Math.max(12, Math.min(92, ((ev.clientY - sr.top) / sr.height) * 100));
-            mobileLayout[cid].x = Math.round(px * 10) / 10;
-            mobileLayout[cid].y = Math.round(py * 10) / 10;
-            applyMobileLayoutDOM();
-          } else if (!editLayoutMode && cid === 'dpad' && joyPointerId === ev.pointerId) {
-            updateJoy(ev.clientX, ev.clientY);
-          }
-        });
-
-        const endFn = ev => {
-          if (dragCtrl && dragCtrl.pid === ev.pointerId) {
-            dragCtrl = null;
-            saveControlPrefs();
-          }
-          if (cid === 'dpad' && joyPointerId === ev.pointerId) resetJoy();
-        };
-        el.addEventListener('pointerup', endFn);
-        el.addEventListener('pointercancel', endFn);
       });
+
+      window.addEventListener('pointermove', ev => {
+        if (editLayoutMode && dragCtrl && dragCtrl.pid === ev.pointerId) {
+          const sr = stage.getBoundingClientRect();
+          const px = Math.max(5, Math.min(95, ((ev.clientX - sr.left) / sr.width) * 100));
+          const py = Math.max(12, Math.min(92, ((ev.clientY - sr.top) / sr.height) * 100));
+          mobileLayout[dragCtrl.cid].x = Math.round(px * 10) / 10;
+          mobileLayout[dragCtrl.cid].y = Math.round(py * 10) / 10;
+          applyMobileLayoutDOM();
+        } else if (!editLayoutMode && joyPointerId === ev.pointerId) {
+          updateJoy(ev.clientX, ev.clientY);
+        }
+      });
+
+      const endGlobal = ev => {
+        if (dragCtrl && dragCtrl.pid === ev.pointerId) {
+          dragCtrl = null;
+          saveControlPrefs();
+        }
+        if (joyPointerId === ev.pointerId) resetJoy();
+      };
+      window.addEventListener('pointerup', endGlobal);
+      window.addEventListener('pointercancel', endGlobal);
     }
 
     // ======================== LANGUAGE, AUDIO & HIDDEN ADMIN MENU ========================
