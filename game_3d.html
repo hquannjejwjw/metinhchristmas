@@ -81,7 +81,7 @@
     #intro-text { font-size: 14.5px; line-height: 1.6; color: #f8fafc; margin: 0 0 14px; min-height: 48px; }
 
     /* HUD */
-    #hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; display: none; }
+    #hud { position: absolute; inset: 0; z-index: 28; pointer-events: none; display: none; }
     .hud-stats {
       position: absolute; top: 12px; left: 12px; pointer-events: auto;
       display: flex; flex-direction: column; gap: 5px;
@@ -159,6 +159,7 @@
       display: flex; gap: 6px; transform: translateX(-50%) scale(var(--ui-scale)); transform-origin: bottom center;
     }
     .slot {
+      touch-action: none;
       background: rgba(10,16,30,0.88); border: 1.5px solid #475569; border-radius: 10px;
       padding: 6px 8px; min-width: 58px; text-align: center; cursor: pointer;
       font-size: 11px; font-weight: 800; color: #f8fafc; position: relative;
@@ -354,6 +355,7 @@
         <button class="pbtn dark" id="btn-ctrl-menu" onclick="GameUI.toggleControlMode()">💻 PC</button>
         <button class="pbtn dark" id="btn-rename-menu" onclick="GameUI.openNameGate()">✏️ Đổi Tên</button>
         <button class="pbtn dark" id="btn-mute-menu" onclick="GameUI.toggleAudio()">🔊 Âm Thanh</button>
+        <button class="pbtn dark" id="btn-fs-menu" onclick="GameUI.toggleFullscreen()">⛶ Toàn Màn Hình</button>
       </div>
       <div class="menu-footer">WASD: Di chuyển • Space: Nhảy • Shift: Chạy • Q: Lướt • Alt: Khóa/Mở Chuột • Chuột Trái: Đánh Thường • Chuột Phải: Đánh Mạnh • Chuột Giữa: Khóa Mục Tiêu • Z/X/C: Kỹ Năng • F: Tương Tác • Tab: Túi Đồ</div>
     </div>
@@ -391,6 +393,7 @@
         <button class="hud-btn" style="border-color:#38bdf8;color:#bae6fd;" onclick="OnlineRace.openModal()">🏁 Online</button>
         <button class="hud-btn" id="btn-chat-hud" style="border-color:#22c55e;color:#86efac;" onclick="OnlineRace.openChat()">💬 Chat</button>
         <button class="hud-btn" id="btn-mute-hud" onclick="GameUI.toggleAudio()">🔊</button>
+        <button class="hud-btn" id="btn-fs-hud" onclick="GameUI.toggleFullscreen()" title="Toàn màn hình">⛶</button>
         <button class="hud-btn" onclick="GameUI.returnToMenu()">🏠</button>
       </div>
 
@@ -420,9 +423,9 @@
         <div class="slot" id="slot-x" onclick="GameUI.castSkill('x')"><span class="k">E/X</span><div>🔥</div><div class="cd" id="cd-x">X</div></div>
         <div class="slot" id="slot-c" onclick="GameUI.castSkill('c')"><span class="k">R/C</span><div>🌟</div><div class="cd" id="cd-c">C</div></div>
         <div class="slot" id="slot-q" onclick="GameUI.dodge()"><span class="k">Ctrl</span><div>💨</div><div class="cd" id="cd-q">Né</div></div>
-        <div class="slot" onclick="GameUI.useItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
-        <div class="slot" onclick="GameUI.useItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
-        <div class="slot" onclick="GameUI.useItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
+        <div class="slot" id="slot-2" onclick="GameUI.useItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
+        <div class="slot" id="slot-3" onclick="GameUI.useItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
+        <div class="slot" id="slot-4" onclick="GameUI.useItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
       </div>
     </div>
 
@@ -6105,6 +6108,65 @@ three/build/three.module.js:
       else if (e.code === 'KeyX') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) h.combat.castSwordSkill('x'); }
       else if (e.code === 'KeyC') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) h.combat.castSwordSkill('c'); }
     }, true);
+
+
+    // =========================================================================
+    // 6. MOBILE FIX: FULLSCREEN + MULTI-TOUCH NÚT 1, 2, 3, 4 & NÚT CHỨC NĂNG
+    // =========================================================================
+    window.GameUI.toggleFullscreen = function () {
+      const el = document.documentElement;
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      try {
+        if (!isFs) {
+          if (el.requestFullscreen) el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (err) {
+        h.ui?.showToast('⚠️ Trình duyệt không hỗ trợ toàn màn hình');
+      }
+    };
+
+    function syncFullscreenBtns() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      const bHud = document.getElementById('btn-fs-hud');
+      const bMenu = document.getElementById('btn-fs-menu');
+      if (bHud) bHud.textContent = isFs ? '🗗' : '⛶';
+      if (bMenu) bMenu.textContent = isFs ? '🗗 Thoát Full' : '⛶ Toàn Màn Hình';
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenBtns);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenBtns);
+
+    // Multi-touch cho nút 1, 2, 3, 4: bấm được ngay cả khi đang giữ joystick
+    [
+      ['slot-1', () => window.GameUI.toggleSword()],
+      ['slot-2', () => window.GameUI.useItem('tea')],
+      ['slot-3', () => window.GameUI.useItem('cookie')],
+      ['slot-4', () => window.GameUI.useItem('candy')]
+    ].forEach(([id, action]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        action();
+      }, { passive: false });
+    });
+
+    // Khi bật chế độ chỉnh nút Mobile, đưa #mobile-controls lên trên HUD để kéo thả thoải mái
+    if (typeof window.GameUI.toggleMobileEdit === 'function') {
+      const origToggleEdit = window.GameUI.toggleMobileEdit.bind(window.GameUI);
+      window.GameUI.toggleMobileEdit = function (force) {
+        origToggleEdit(force);
+        const mc = document.getElementById('mobile-controls');
+        if (mc) {
+          const isEditing = !!document.querySelector('.m-ctrl.editing');
+          mc.style.zIndex = isEditing ? '34' : '26';
+        }
+      };
+    }
 
     console.log('[Metinh3D] Cinematic Audio & Boss Intro/Outro/Ending System loaded ✅');
   }
