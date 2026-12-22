@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>METỊNH CHRISTMAS – Chọn Phiên Bản</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@600;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 25%, #1e293b, #020617 75%);
+      color: #f8fafc; font-family: 'Inter', sans-serif; padding: 20px;
+    }
+    .launcher {
+      width: min(94vw, 680px); text-align: center;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(250, 204, 21, 0.55);
+      border-radius: 18px; padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .badge {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: rgba(234, 179, 8, 0.2); border: 1px solid #facc15;
+      color: #fef08a; font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Cinzel', serif; margin: 0 0 8px;
+      font-size: clamp(24px, 4.5vw, 38px); color: #fef08a;
+      text-shadow: 0 4px 18px rgba(250, 204, 21, 0.45);
+    }
+    .sub { margin: 0 0 24px; font-size: 13.5px; color: #bae6fd; }
+    .btn-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    }
+    @media (max-width: 560px) { .btn-grid { grid-template-columns: 1fr; } }
+    .ver-btn {
+      cursor: pointer; text-align: left; padding: 18px 16px;
+      border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.2);
+      color: #fff; transition: transform 0.14s, filter 0.15s, border-color 0.15s;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .ver-btn:hover { transform: translateY(-3px); filter: brightness(1.12); border-color: #fde047; }
+    .ver-btn:active { transform: translateY(1px); }
+    .ver-2d { background: linear-gradient(160deg, #0369a1, #0f172a); }
+    .ver-3d { background: linear-gradient(160deg, #b45309, #451a03); border-color: #facc15; }
+    .ver-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .ver-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="launcher">
+    <div class="badge">🎄 METỊNH CHRISTMAS – CÂY ME GIÁNG SINH</div>
+    <h1>CHỌN PHIÊN BẢN CHƠI</h1>
+    <p class="sub">Tiến trình lưu game và tên nhân vật được đồng bộ giữa cả 2 phiên bản</p>
+
+    <div class="btn-grid">
+      <button class="ver-btn ver-2d" onclick="goVersion('2d')">
+        <div class="ver-title">👾 Phiên Bản 2D Pixel</div>
+        <div class="ver-desc">Nhẹ, mượt trên mọi máy, góc nhìn từ trên xuống cổ điển.</div>
+      </button>
+
+      <button class="ver-btn ver-3d" onclick="goVersion('3d')">
+        <div class="ver-title">⚔️ Phiên Bản 3D Action</div>
+        <div class="ver-desc">Đồ họa 3D góc nhìn thứ ba, âm thanh điện ảnh & Cinematic Boss.</div>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Đổi tên 2 file dưới đây cho khớp đúng với tên file trên máy của bạn
+    const FILES = {
+      '2d': 'game_2d.html',
+      '3d': 'game_3d.html'
+    };
+
+    function goVersion(ver) {
+      localStorage.setItem('metinh_last_version', ver);
+      window.location.href = FILES[ver];
+    }
+  </script>
+</body>
+</html>
