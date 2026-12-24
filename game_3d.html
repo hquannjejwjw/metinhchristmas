@@ -344,9 +344,11 @@
         <p class="menu-sub" id="menu-sub">Hành trình đi tìm Cây Me Giáng Sinh Cổ huyền thoại</p>
       </div>
       <div class="menu-actions">
-        <button class="pbtn gold" id="btn-start" onclick="GameUI.openGameOptions()">▶ Bắt Đầu Chơi</button>
-        <button class="pbtn green" id="btn-continue" style="display:none;" onclick="GameUI.continueGame()">⏯ Tiếp Tục</button>
-        <button class="pbtn blue" onclick="OnlineRace.openModal()">🏁 Đua Online & BXH</button>
+        <button class="pbtn gold" id="btn-start" onclick="GameUI.openGameOptions()">🎮 Chơi Đơn (Mới)</button>
+        <button class="pbtn green" id="btn-continue" style="display:none;" onclick="GameUI.continueGame()">⏯ Tiếp Tục (Chơi Đơn)</button>
+        <button class="pbtn gold" id="btn-coop-menu" style="background:linear-gradient(135deg,#059669,#047857);border-color:#34d399;" onclick="MPClient.openCoopModal()">🤝 Đồng Đội (Co-op)</button>
+        <button class="pbtn blue" id="btn-race-mp-menu" style="background:linear-gradient(135deg,#d97706,#92400e);border-color:#fbbf24;" onclick="MPClient.openRaceModal()">🏁 Đua Online (Map Riêng)</button>
+        <button class="pbtn blue" onclick="OnlineRace.openModal()">🌐 BXH & Phòng Cũ</button>
         <button class="pbtn green" id="btn-chat-menu" onclick="OnlineRace.openChat()">💬 Chat</button>
         <button class="pbtn blue" id="btn-endings" onclick="GameUI.openModal('endings')">🏆 Kết Thúc (0/3)</button>
         <button class="pbtn dark" id="btn-ach-menu" onclick="GameUI.openModal('ach')">🏅 Thành Tựu</button>
@@ -595,6 +597,103 @@
       <div id="tab-lb" style="display:none;"><div id="lb-list" class="online-list">Đang tải...</div><div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="pbtn blue" onclick="OnlineRace.loadLeaderboard()">🔄 Tải Lại</button></div></div>
     </div></div>
   </div>
+
+    <!-- MULTIPLAYER: CO-OP ROOM MODAL -->
+    <div class="modal-bg" id="modal-coop-room"><div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 class="modal-title" style="color:#34d399;">🤝 CHẾ ĐỘ ĐỒNG ĐỘI (CO-OP MULTIPLAYER)</h3>
+        <button class="pbtn dark" onclick="MPClient.closeModals()">✕</button>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155;">
+        🛡️ <b>Bảo vệ tiến trình:</b> Chế độ Đồng Đội dùng <b>Map Instance &amp; phiên chơi riêng</b>, tuyệt đối không ghi đè dữ liệu Chơi Đơn của bạn.
+      </div>
+      <div class="opt-group" style="margin-bottom:8px;">
+        <label style="font-size:12px;color:#cbd5e1;">Máy chủ Multiplayer (WebSocket):</label>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="mp-server-url" class="opt-input" style="flex:1;" placeholder="ws://localhost:8080" />
+          <span id="mp-conn-badge" style="font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px;background:#334155;color:#cbd5e1;">⚪ Chưa kết nối</span>
+        </div>
+      </div>
+      <div id="coop-lobby-controls">
+        <div class="opt-group" style="margin-bottom:8px;">
+          <label style="font-size:12px;color:#cbd5e1;">Chọn Bản Đồ Co-op:</label>
+          <select id="coop-map-select" class="opt-input">
+            <option value="world">❄️ Làng Metịnh &amp; Miền Tuyết (Boss: Băng Vương Lão Hắc)</option>
+            <option value="hill">🏔️ Đồi Cây Me Cổ (Boss: Vệ Thần Băng Giá)</option>
+          </select>
+        </div>
+        <button class="pbtn green" style="width:100%;margin-bottom:8px;" onclick="MPClient.createRoom('coop')">🤝 Tạo Phòng Đồng Đội</button>
+        <div style="display:flex;gap:8px;">
+          <input id="coop-join-code" class="opt-input" style="flex:1;text-transform:uppercase;" maxlength="6" placeholder="🔑 Nhập mã phòng (6 ký tự)..." />
+          <button class="pbtn blue" onclick="MPClient.joinRoom('coop')">🚪 Vào Phòng</button>
+        </div>
+      </div>
+      <div id="coop-room-active" style="display:none;margin-top:8px;">
+        <div style="background:#1e293b;border:1.5px solid #34d399;padding:10px;border-radius:10px;text-align:center;">
+          <div style="font-size:11px;color:#94a3b8;font-weight:800;">MÃ PHÒNG ĐỒNG ĐỘI</div>
+          <div id="coop-active-code" style="font-size:26px;font-weight:900;letter-spacing:6px;color:#34d399;">------</div>
+          <div id="coop-instance-info" style="font-size:11px;color:#cbd5e1;margin-top:2px;"></div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#e2e8f0;margin:10px 0 4px;">👥 Danh Sách Thành Viên</div>
+        <div id="coop-members-list" class="online-list" style="max-height:170px;overflow-y:auto;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btn-coop-start" class="pbtn gold" style="flex:1;display:none;" onclick="MPClient.startGame()">⚔️ Bắt Đầu Cuộc Phiêu Lưu</button>
+          <button class="pbtn red" style="flex:1;" onclick="MPClient.leaveRoom()">🚪 Rời Phòng</button>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- MULTIPLAYER: ONLINE RACE ROOM MODAL -->
+    <div class="modal-bg" id="modal-race-room"><div class="modal-card" style="max-width:500px;">
+      <div class="modal-head">
+        <h3 class="modal-title" style="color:#fbbf24;">🏁 ĐUA ONLINE – BẢN ĐỒ ĐUA RIÊNG</h3>
+        <button class="pbtn dark" onclick="MPClient.closeModals()">✕</button>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155;">
+        🏁 Mỗi phòng đua tạo một <b>Map Đua Riêng</b> có điểm xuất phát, 6 Checkpoint hợp lệ và Vạch Đích. Tiến trình Chơi Đơn được bảo vệ tuyệt đối.
+      </div>
+      <div id="race-lobby-controls">
+        <button class="pbtn gold" style="width:100%;margin-bottom:8px;" onclick="MPClient.createRoom('race')">🏁 Tạo Phòng Đua Mới</button>
+        <div style="display:flex;gap:8px;">
+          <input id="race-join-code" class="opt-input" style="flex:1;text-transform:uppercase;" maxlength="6" placeholder="🔑 Nhập mã phòng đua..." />
+          <button class="pbtn blue" onclick="MPClient.joinRoom('race')">🚪 Vào Phòng Đua</button>
+        </div>
+      </div>
+      <div id="race-room-active" style="display:none;margin-top:8px;">
+        <div style="background:#1e293b;border:1.5px solid #fbbf24;padding:10px;border-radius:10px;text-align:center;">
+          <div style="font-size:11px;color:#94a3b8;font-weight:800;">MÃ PHÒNG ĐUA ONLINE</div>
+          <div id="race-active-code" style="font-size:26px;font-weight:900;letter-spacing:6px;color:#fde047;">------</div>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#e2e8f0;margin:10px 0 4px;">👥 Tay Đua Trong Phòng</div>
+        <div id="race-members-list" class="online-list" style="max-height:170px;overflow-y:auto;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="btn-race-start-mp" class="pbtn gold" style="flex:1;display:none;" onclick="MPClient.startGame()">🚀 Bắt Đầu Đua</button>
+          <button class="pbtn red" style="flex:1;" onclick="MPClient.leaveRoom()">🚪 Rời Phòng</button>
+        </div>
+      </div>
+    </div></div>
+
+    <!-- IN-GAME MULTIPLAYER HUD -->
+    <div id="mp-hud-bar" style="display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:45;background:rgba(15,23,42,0.92);border:1.5px solid #34d399;border-radius:12px;padding:6px 14px;color:#f8fafc;font-size:12px;font-weight:700;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+      <span id="mp-hud-badge" style="color:#34d399;">🤝 CO-OP</span>
+      <span id="mp-hud-room">Phòng: ------</span>
+      <span id="mp-hud-count">👥 1</span>
+      <button class="pbtn red" style="padding:3px 10px;font-size:11px;" onclick="MPClient.leaveAndReturnSolo()">🚪 Rời Phòng (Về Chơi Đơn)</button>
+    </div>
+
+    <div id="mp-race-board" style="display:none;position:fixed;top:64px;right:14px;z-index:45;width:240px;background:rgba(15,23,42,0.92);border:1.5px solid #fbbf24;border-radius:12px;padding:10px;color:#f8fafc;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.55);">
+      <div style="font-weight:900;color:#fde047;margin-bottom:6px;display:flex;justify-content:space-between;">
+        <span>🏁 BẢNG XẾP HẠNG ĐUA</span>
+        <span id="mp-race-clock">00:00.0</span>
+      </div>
+      <div id="mp-race-cp-status" style="font-size:11px;color:#38bdf8;margin-bottom:6px;font-weight:700;">Checkpoint: 0 / 6</div>
+      <div id="mp-race-rows" style="display:flex;flex-direction:column;gap:4px;"></div>
+    </div>
+
+    <div id="mp-reward-banner" style="display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:55;min-width:320px;max-width:92vw;background:rgba(15,23,42,0.96);border:2px solid #facc15;border-radius:14px;padding:14px 18px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.75);">
+      <div id="mp-reward-title" style="font-size:16px;font-weight:900;color:#fde047;margin-bottom:6px;">🏆 CHIẾN THẮNG BOSS ĐỒNG ĐỘI!</div>
+      <div id="mp-reward-body" style="font-size:12.5px;line-height:1.5;color:#e2e8f0;"></div>
+    </div>
 
     <!-- CINEMATIC OVERLAYS & AUDIO UNLOCK -->
     <div id="cine-bar-top" class="cine-bar"></div>
@@ -10341,6 +10440,1093 @@ three/build/three.module.js:
   }
 
   bootSpringDlc();
+})();
+</script>
+<script id="multiplayer-system">
+(() => {
+  'use strict';
+
+  function bootMultiplayer() {
+    const h = window.__METINH3D__;
+    if (!h || !h._dlcBridge || !h.scene) {
+      setTimeout(bootMultiplayer, 150);
+      return;
+    }
+
+    const T = window.__THREE__ || h._dlcBridge.THREE;
+
+    // =========================================================================
+    // 1. ISOLATED SESSION & SOLO SAVE PROTECTION
+    // =========================================================================
+    const MPStore = {
+      mode: 'solo', // 'solo' | 'coop' | 'race'
+      soloSave: null,
+      coopRoomData: null,
+      raceRoomData: null,
+      playerSession: null,
+      roomId: null,
+      mapInstanceId: null,
+      yourId: null,
+      claimedRewardKeys: new Set(),
+    };
+    window.__MP_STORE__ = MPStore;
+
+    // Protect soloSave: never overwrite LocalStorage solo keys while in Co-op or Race!
+    const origSaveGame = h.save.saveGame.bind(h.save);
+    h.save.saveGame = function protectedSaveGame() {
+      if (MPStore.mode !== 'solo') {
+        // Save only to isolated in-memory / session storage for current MP mode
+        if (h.G) {
+          MPStore.playerSession = {
+            mode: MPStore.mode,
+            roomId: MPStore.roomId,
+            mapInstanceId: MPStore.mapInstanceId,
+            hp: h.G.p?.hp,
+            maxHp: h.G.p?.maxHp,
+            coins: h.G.p?.coins,
+            exp: h.G.p?.exp || 0,
+            swordId: h.G.p?.swordId,
+            armorId: h.G.p?.armorId,
+          };
+          if (MPStore.mode === 'coop') MPStore.coopRoomData = { ...(MPStore.coopRoomData || {}), session: MPStore.playerSession };
+          if (MPStore.mode === 'race') MPStore.raceRoomData = { ...(MPStore.raceRoomData || {}), session: MPStore.playerSession };
+        }
+        return;
+      }
+      return origSaveGame();
+    };
+
+    function snapshotSoloBeforeMP() {
+      // Snapshot current solo save from LocalStorage without modifying it
+      try {
+        MPStore.soloSave = h.save.loadGame();
+      } catch {
+        MPStore.soloSave = null;
+      }
+    }
+
+    function createIsolatedSessionState(mode, mapKey) {
+      const fresh = h.save.createFreshState();
+      fresh.name = h.save.savedPlayerName || (MPStore.soloSave && MPStore.soloSave.name) || 'Hiệp Sĩ';
+      fresh.map = mapKey || 'world';
+      fresh.p.coins = 50;
+      fresh.p.exp = 0;
+      fresh.p.hp = fresh.p.maxHp || 160;
+      fresh.p.warm = 100;
+      fresh._isMultiplayerSession = true;
+      fresh._mpMode = mode;
+      return fresh;
+    }
+
+    function restoreSoloAfterMP() {
+      cleanupMPSceneObjects();
+      MPStore.mode = 'solo';
+      MPStore.roomId = null;
+      MPStore.mapInstanceId = null;
+      MPStore.playerSession = null;
+      MPStore.claimedRewardKeys.clear();
+
+      const hudBar = document.getElementById('mp-hud-bar');
+      const raceBoard = document.getElementById('mp-race-board');
+      const bossBar = document.getElementById('boss-bar-wrap');
+      if (hudBar) hudBar.style.display = 'none';
+      if (raceBoard) raceBoard.style.display = 'none';
+      if (bossBar) bossBar.style.display = 'none';
+
+      // Restore untouched solo save in memory (LocalStorage was never touched)
+      const latestSolo = h.save.loadGame();
+      if (latestSolo) {
+        h.G = latestSolo;
+        MPStore.soloSave = latestSolo;
+      }
+      // Show continue button if solo save exists
+      const btnCont = document.getElementById('btn-continue');
+      if (btnCont && latestSolo) btnCont.style.display = '';
+    }
+
+    // =========================================================================
+    // 2. THREE.JS 3D HELPERS (Nameplate + HP Bar, Remote Players, Mobs, Boss, Race Track)
+    // =========================================================================
+    const mpGroup = new T.Group();
+    mpGroup.name = 'MP_WORLD_GROUP';
+    h.scene.add(mpGroup);
+
+    const remotePlayers = new Map(); // id -> { group, targetPos, targetYaw, hp, maxHp, name, anim, labelTex, labelCtx, labelCanvas, leftLeg, rightLeg, swordPivot }
+    const coopMobMeshes = new Map(); // id -> { group, targetPos, targetYaw, data, labelCanvas, labelCtx, labelTex }
+    let coopBossMesh = null; // { group, targetPos, targetYaw, data, labelCanvas, labelCtx, labelTex, aura }
+    let raceTrackGroup = null;
+    let raceCheckpointRings = [];
+
+    function makeOverheadSprite(name, hp, maxHp, barColor = '#22c55e') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const tex = new T.CanvasTexture(canvas);
+      const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, side: T.DoubleSide });
+      const plane = new T.Mesh(new T.PlaneGeometry(2.4, 0.6), mat);
+      updateOverheadCanvas(ctx, tex, name, hp, maxHp, barColor);
+      return { mesh: plane, canvas, ctx, tex };
+    }
+
+    function updateOverheadCanvas(ctx, tex, name, hp, maxHp, barColor = '#22c55e') {
+      ctx.clearRect(0, 0, 256, 64);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(8, 4, 240, 56);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(8, 4, 240, 56);
+
+      ctx.font = 'bold 20px Inter, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(name || 'Player').slice(0, 18), 128, 28);
+
+      const pct = Math.max(0, Math.min(1, (hp || 0) / Math.max(1, maxHp || 1)));
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(22, 38, 212, 14);
+      ctx.fillStyle = barColor;
+      ctx.fillRect(22, 38, Math.round(212 * pct), 14);
+      tex.needsUpdate = true;
+    }
+
+    function createRemotePlayerMesh(p) {
+      const g = new T.Group();
+      const bodyMat = new T.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 });
+      const headMat = new T.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 });
+      const cloakMat = new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 });
+      const legMat = new T.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+
+      const body = new T.Mesh(new T.BoxGeometry(0.7, 0.95, 0.45), bodyMat);
+      body.position.y = 1.15;
+      g.add(body);
+
+      const cloak = new T.Mesh(new T.BoxGeometry(0.76, 0.85, 0.12), cloakMat);
+      cloak.position.set(0, 1.12, -0.26);
+      g.add(cloak);
+
+      const head = new T.Mesh(new T.BoxGeometry(0.52, 0.52, 0.52), headMat);
+      head.position.y = 1.92;
+      g.add(head);
+
+      const leftLeg = new T.Mesh(new T.BoxGeometry(0.24, 0.65, 0.26), legMat);
+      leftLeg.position.set(-0.18, 0.35, 0);
+      g.add(leftLeg);
+
+      const rightLeg = new T.Mesh(new T.BoxGeometry(0.24, 0.65, 0.26), legMat);
+      rightLeg.position.set(0.18, 0.35, 0);
+      g.add(rightLeg);
+
+      const swordPivot = new T.Group();
+      swordPivot.position.set(0.45, 1.2, 0.15);
+      const blade = new T.Mesh(new T.BoxGeometry(0.1, 1.1, 0.12), new T.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.2 }));
+      blade.position.y = 0.55;
+      swordPivot.add(blade);
+      g.add(swordPivot);
+
+      const label = makeOverheadSprite(p.name, p.hp, p.maxHp, '#22c55e');
+      label.mesh.position.y = 2.75;
+      g.add(label.mesh);
+
+      g.position.set(p.x || 0, p.y || 0, p.z || 0);
+      mpGroup.add(g);
+
+      return {
+        id: p.id,
+        group: g,
+        targetPos: new T.Vector3(p.x || 0, p.y || 0, p.z || 0),
+        targetYaw: p.yaw || 0,
+        hp: p.hp || 160,
+        maxHp: p.maxHp || 160,
+        name: p.name || 'Đồng Đội',
+        anim: p.anim || 'idle',
+        leftLeg,
+        rightLeg,
+        swordPivot,
+        label,
+        walkPhase: 0,
+      };
+    }
+
+    function createCoopMobMesh(m) {
+      const g = new T.Group();
+      const color = m.type === 'wolf' ? 0x94a3b8 : m.type === 'yeti' ? 0xe0f2fe : 0x38bdf8;
+      const scale = m.type === 'yeti' ? 1.35 : m.type === 'wolf' ? 1.05 : 0.85;
+      const body = new T.Mesh(
+        new T.BoxGeometry(0.95 * scale, 0.95 * scale, 0.95 * scale),
+        new T.MeshStandardMaterial({ color, roughness: 0.4 })
+      );
+      body.position.y = 0.55 * scale;
+      g.add(body);
+
+      const eyeMat = new T.MeshBasicMaterial({ color: 0xef4444 });
+      const e1 = new T.Mesh(new T.BoxGeometry(0.14, 0.14, 0.1), eyeMat);
+      e1.position.set(-0.2 * scale, 0.7 * scale, 0.48 * scale);
+      const e2 = new T.Mesh(new T.BoxGeometry(0.14, 0.14, 0.1), eyeMat);
+      e2.position.set(0.2 * scale, 0.7 * scale, 0.48 * scale);
+      g.add(e1, e2);
+
+      const label = makeOverheadSprite(m.name, m.hp, m.maxHp, '#f97316');
+      label.mesh.position.y = 1.65 * scale;
+      g.add(label.mesh);
+
+      g.position.set(m.x, 0, m.z);
+      mpGroup.add(g);
+
+      // Compatible entry for h.enemies.list so existing combat/skills hit it!
+      const entityObj = {
+        id: m.id,
+        _mpServerMob: true,
+        isBoss: false,
+        name: m.name,
+        x: m.x,
+        y: 0,
+        z: m.z,
+        hp: m.hp,
+        maxHp: m.maxHp,
+        alive: m.alive,
+        mesh: g,
+      };
+
+      return {
+        id: m.id,
+        group: g,
+        body,
+        targetPos: new T.Vector3(m.x, 0, m.z),
+        targetYaw: m.yaw || 0,
+        label,
+        entityObj,
+        flashT: 0,
+      };
+    }
+
+    function createCoopBossMesh(b) {
+      const g = new T.Group();
+      const bodyMat = new T.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x0c4a6e, roughness: 0.3, metalness: 0.4 });
+      const body = new T.Mesh(new T.BoxGeometry(2.2, 3.0, 1.6), bodyMat);
+      body.position.y = 1.7;
+      g.add(body);
+
+      const crown = new T.Mesh(new T.ConeGeometry(0.9, 1.1, 6), new T.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309 }));
+      crown.position.y = 3.7;
+      g.add(crown);
+
+      const aura = new T.Mesh(
+        new T.RingGeometry(2.0, 2.5, 24),
+        new T.MeshBasicMaterial({ color: 0x38bdf8, side: T.DoubleSide, transparent: true, opacity: 0.65 })
+      );
+      aura.rotation.x = -Math.PI / 2;
+      aura.position.y = 0.08;
+      g.add(aura);
+
+      const label = makeOverheadSprite(b.name, b.hp, b.maxHp, '#ef4444');
+      label.mesh.scale.set(1.5, 1.5, 1);
+      label.mesh.position.y = 4.9;
+      g.add(label.mesh);
+
+      g.position.set(b.x, 0, b.z);
+      mpGroup.add(g);
+
+      const entityObj = {
+        id: b.id,
+        _mpServerBoss: true,
+        isBoss: true,
+        name: b.name,
+        x: b.x,
+        y: 0,
+        z: b.z,
+        hp: b.hp,
+        maxHp: b.maxHp,
+        alive: b.alive,
+        rWorld: b.rWorld || 2.2,
+        mesh: g,
+      };
+
+      return {
+        id: b.id,
+        group: g,
+        body,
+        aura,
+        targetPos: new T.Vector3(b.x, 0, b.z),
+        targetYaw: b.yaw || 0,
+        label,
+        entityObj,
+        enraged: !!b.enraged,
+        flashT: 0,
+      };
+    }
+
+    function buildRaceTrack3D(track) {
+      if (raceTrackGroup) {
+        mpGroup.remove(raceTrackGroup);
+        raceTrackGroup = null;
+      }
+      raceCheckpointRings = [];
+      raceTrackGroup = new T.Group();
+
+      // Start Gate
+      const startMat = new T.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x15803d });
+      const p1 = new T.Mesh(new T.BoxGeometry(0.6, 5, 0.6), startMat);
+      p1.position.set(track.start.x - 5.5, 2.5, track.start.z);
+      const p2 = new T.Mesh(new T.BoxGeometry(0.6, 5, 0.6), startMat);
+      p2.position.set(track.start.x + 5.5, 2.5, track.start.z);
+      const bar = new T.Mesh(new T.BoxGeometry(11.6, 0.8, 0.6), startMat);
+      bar.position.set(track.start.x, 5.0, track.start.z);
+      raceTrackGroup.add(p1, p2, bar);
+
+      // Checkpoints + Finish Gate
+      track.checkpoints.forEach((cp, idx) => {
+        const isFinish = !!cp.isFinish;
+        const ringColor = isFinish ? 0xfacc15 : 0x38bdf8;
+        const ring = new T.Mesh(
+          new T.TorusGeometry(cp.r * 0.65, 0.35, 10, 28),
+          new T.MeshStandardMaterial({ color: ringColor, emissive: ringColor, emissiveIntensity: 0.45 })
+        );
+        ring.position.set(cp.x, cp.r * 0.65, cp.z);
+        raceTrackGroup.add(ring);
+        raceCheckpointRings.push({ index: idx, mesh: ring, cp });
+
+        // Road marker pillar
+        const beacon = new T.Mesh(
+          new T.CylinderGeometry(0.3, 0.5, 2.4, 8),
+          new T.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.5 })
+        );
+        beacon.position.set(cp.x, 1.2, cp.z);
+        raceTrackGroup.add(beacon);
+      });
+
+      mpGroup.add(raceTrackGroup);
+    }
+
+    function cleanupMPSceneObjects() {
+      for (const rp of remotePlayers.values()) mpGroup.remove(rp.group);
+      remotePlayers.clear();
+      for (const cm of coopMobMeshes.values()) mpGroup.remove(cm.group);
+      coopMobMeshes.clear();
+      if (coopBossMesh) {
+        mpGroup.remove(coopBossMesh.group);
+        coopBossMesh = null;
+      }
+      if (raceTrackGroup) {
+        mpGroup.remove(raceTrackGroup);
+        raceTrackGroup = null;
+      }
+      raceCheckpointRings = [];
+    }
+
+    // =========================================================================
+    // 3. HOOK EXISTING GAME SYSTEMS (COMBAT, ENEMIES, BOSSES, MENU)
+    // =========================================================================
+    const origEnemiesSpawn = h.enemies.spawnForMap.bind(h.enemies);
+    h.enemies.spawnForMap = function (map) {
+      if (MPStore.mode === 'coop' || MPStore.mode === 'race') {
+        // In MP, server controls all mobs (and Race has no mobs)
+        h.enemies.list = [];
+        return;
+      }
+      return origEnemiesSpawn(map);
+    };
+
+    const origBossesSpawn = h.bosses.spawnForMap.bind(h.bosses);
+    h.bosses.spawnForMap = function (map) {
+      if (MPStore.mode === 'coop' || MPStore.mode === 'race') {
+        h.bosses.list = [];
+        return;
+      }
+      return origBossesSpawn(map);
+    };
+
+    const origEnemiesUpdate = h.enemies.update.bind(h.enemies);
+    h.enemies.update = function (dt) {
+      if (MPStore.mode === 'coop' || MPStore.mode === 'race') {
+        // Server drives mob AI; client interpolates in mpFrameUpdate
+        return;
+      }
+      return origEnemiesUpdate(dt);
+    };
+
+    const origBossesUpdate = h.bosses.update.bind(h.bosses);
+    h.bosses.update = function (dt) {
+      if (MPStore.mode === 'coop' || MPStore.mode === 'race') {
+        return;
+      }
+      return origBossesUpdate(dt);
+    };
+
+    let localHitSeq = 0;
+    const origDamageEnemy = h.enemies.damageEnemy.bind(h.enemies);
+    h.enemies.damageEnemy = function (enemy, dmg, stun = 0) {
+      if (MPStore.mode === 'coop' && enemy && enemy._mpServerMob) {
+        if (!enemy.alive) return;
+        const hitId = `${MPStore.yourId}_${Date.now()}_${++localHitSeq}`;
+        MPClient.send('damage_entity', {
+          targetType: 'mob',
+          targetId: enemy.id,
+          dmg: Math.round(dmg || 15),
+          stun: stun || 0,
+          hitId,
+        });
+        return;
+      }
+      return origDamageEnemy(enemy, dmg, stun);
+    };
+
+    const origDamageBoss = h.bosses.damageBoss.bind(h.bosses);
+    h.bosses.damageBoss = function (boss, dmg) {
+      if (MPStore.mode === 'coop' && boss && boss._mpServerBoss) {
+        if (!boss.alive) return;
+        const hitId = `${MPStore.yourId}_${Date.now()}_${++localHitSeq}`;
+        MPClient.send('damage_entity', {
+          targetType: 'boss',
+          targetId: boss.id,
+          dmg: Math.round(dmg || 20),
+          stun: 0,
+          hitId,
+        });
+        return;
+      }
+      return origDamageBoss(boss, dmg);
+    };
+
+    const origReturnToMenu = window.GameUI.returnToMenu.bind(window.GameUI);
+    window.GameUI.returnToMenu = function () {
+      if (MPStore.mode !== 'solo') {
+        MPClient.leaveAndReturnSolo();
+        return;
+      }
+      return origReturnToMenu();
+    };
+
+    // =========================================================================
+    // 4. WEBSOCKET CLIENT & ROOM CONTROLLER
+    // =========================================================================
+    let ws = null;
+    let currentRoom = null;
+    let lastSendTs = 0;
+    let raceStartTime = 0;
+    let pendingAction = null;
+
+    function getDefaultServerUrl() {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+          return `${proto}//${location.hostname}:8080`;
+        }
+      }
+      return 'ws://localhost:8080';
+    }
+
+    function setConnBadge(text, bg, color) {
+      const el = document.getElementById('mp-conn-badge');
+      if (!el) return;
+      el.textContent = text;
+      el.style.background = bg;
+      el.style.color = color;
+    }
+
+    function showRewardBanner(title, html, durationMs = 6500) {
+      const box = document.getElementById('mp-reward-banner');
+      const tEl = document.getElementById('mp-reward-title');
+      const bEl = document.getElementById('mp-reward-body');
+      if (!box || !tEl || !bEl) return;
+      tEl.textContent = title;
+      bEl.innerHTML = html;
+      box.style.display = 'block';
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => { box.style.display = 'none'; }, durationMs);
+    }
+
+    function renderRoomUI(room) {
+      currentRoom = room;
+      const isCoop = room.mode === 'coop';
+      const lobbyCtrl = document.getElementById(isCoop ? 'coop-lobby-controls' : 'race-lobby-controls');
+      const activeBox = document.getElementById(isCoop ? 'coop-room-active' : 'race-room-active');
+      const codeEl = document.getElementById(isCoop ? 'coop-active-code' : 'race-active-code');
+      const listEl = document.getElementById(isCoop ? 'coop-members-list' : 'race-members-list');
+      const startBtn = document.getElementById(isCoop ? 'btn-coop-start' : 'btn-race-start-mp');
+
+      if (lobbyCtrl) lobbyCtrl.style.display = 'none';
+      if (activeBox) activeBox.style.display = 'block';
+      if (codeEl) codeEl.textContent = room.roomId;
+      if (isCoop) {
+        const info = document.getElementById('coop-instance-info');
+        if (info) info.textContent = `Bản đồ: ${room.mapKey} • ${room.status === 'playing' ? 'Đang chiến đấu' : 'Đang chờ trong phòng'}`;
+      }
+      if (listEl) {
+        listEl.innerHTML = room.members
+          .map((m) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#0f172a;border:1px solid #334155;border-radius:8px;margin-bottom:4px;">
+              <span>${m.online ? '🟢' : '⚪'} <b>${m.name}</b> ${m.isHost ? '👑 Chủ phòng' : ''}</span>
+              <span style="font-size:11px;color:#94a3b8;">${m.id === MPStore.yourId ? '(Bạn)' : 'Online'}</span>
+            </div>`)
+          .join('');
+      }
+      if (startBtn) {
+        startBtn.style.display = room.hostId === MPStore.yourId && room.status === 'lobby' ? 'block' : 'none';
+      }
+
+      const hudCount = document.getElementById('mp-hud-count');
+      if (hudCount) hudCount.textContent = `👥 ${room.members.length}`;
+    }
+
+    function updateBossBarUI(boss) {
+      const wrap = document.getElementById('boss-bar-wrap');
+      const nameEl = document.getElementById('boss-bar-name');
+      const fillEl = document.getElementById('boss-bar-fill');
+      if (!wrap || !nameEl || !fillEl) return;
+      if (!boss || !boss.alive) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = 'block';
+      nameEl.textContent = `${boss.name}${boss.enraged ? ' 🔥 [NỔI GIẬN]' : ''} (${boss.hp}/${boss.maxHp})`;
+      fillEl.style.width = `${Math.max(0, Math.min(100, (boss.hp / Math.max(1, boss.maxHp)) * 100))}%`;
+    }
+
+    function syncCoopEntitiesFromServer(mobs, boss) {
+      const seenMobIds = new Set();
+      const enemyList = [];
+      for (const m of mobs || []) {
+        seenMobIds.add(m.id);
+        if (!m.alive) {
+          const existing = coopMobMeshes.get(m.id);
+          if (existing) {
+            mpGroup.remove(existing.group);
+            coopMobMeshes.delete(m.id);
+          }
+          continue;
+        }
+        let cm = coopMobMeshes.get(m.id);
+        if (!cm) {
+          cm = createCoopMobMesh(m);
+          coopMobMeshes.set(m.id, cm);
+        }
+        cm.targetPos.set(m.x, 0, m.z);
+        cm.targetYaw = m.yaw || 0;
+        if (cm.entityObj.hp !== m.hp) {
+          cm.entityObj.hp = m.hp;
+          cm.entityObj.maxHp = m.maxHp;
+          updateOverheadCanvas(cm.label.ctx, cm.label.tex, m.name, m.hp, m.maxHp, '#f97316');
+        }
+        cm.entityObj.alive = true;
+        enemyList.push(cm.entityObj);
+      }
+      for (const [id, cm] of coopMobMeshes.entries()) {
+        if (!seenMobIds.has(id)) {
+          mpGroup.remove(cm.group);
+          coopMobMeshes.delete(id);
+        }
+      }
+      h.enemies.list = enemyList;
+
+      // Sync single shared boss
+      if (!boss || !boss.alive) {
+        if (coopBossMesh) {
+          mpGroup.remove(coopBossMesh.group);
+          coopBossMesh = null;
+        }
+        h.bosses.list = [];
+        updateBossBarUI(null);
+      } else {
+        if (!coopBossMesh || coopBossMesh.id !== boss.id) {
+          if (coopBossMesh) mpGroup.remove(coopBossMesh.group);
+          coopBossMesh = createCoopBossMesh(boss);
+        }
+        coopBossMesh.targetPos.set(boss.x, 0, boss.z);
+        coopBossMesh.targetYaw = boss.yaw || 0;
+        coopBossMesh.enraged = !!boss.enraged;
+        if (coopBossMesh.entityObj.hp !== boss.hp) {
+          coopBossMesh.entityObj.hp = boss.hp;
+          coopBossMesh.entityObj.maxHp = boss.maxHp;
+          updateOverheadCanvas(coopBossMesh.label.ctx, coopBossMesh.label.tex, boss.name, boss.hp, boss.maxHp, boss.enraged ? '#dc2626' : '#ef4444');
+        }
+        coopBossMesh.entityObj.alive = true;
+        h.bosses.list = [coopBossMesh.entityObj];
+        updateBossBarUI(boss);
+      }
+    }
+
+    function syncRemotePlayersFromServer(players) {
+      const activeIds = new Set();
+      for (const p of players || []) {
+        if (p.id === MPStore.yourId) continue;
+        activeIds.add(p.id);
+        let rp = remotePlayers.get(p.id);
+        if (!rp) {
+          rp = createRemotePlayerMesh(p);
+          remotePlayers.set(p.id, rp);
+        }
+        rp.targetPos.set(p.x, p.y || 0, p.z);
+        rp.targetYaw = p.yaw || 0;
+        rp.anim = p.anim || 'idle';
+        if (rp.hp !== p.hp || rp.maxHp !== p.maxHp || rp.name !== p.name) {
+          rp.hp = p.hp;
+          rp.maxHp = p.maxHp;
+          rp.name = p.name;
+          updateOverheadCanvas(rp.label.ctx, rp.label.tex, p.name, p.hp, p.maxHp, '#22c55e');
+        }
+      }
+      for (const [id, rp] of remotePlayers.entries()) {
+        if (!activeIds.has(id)) {
+          mpGroup.remove(rp.group);
+          remotePlayers.delete(id);
+        }
+      }
+    }
+
+    function handleServerMessage(msg) {
+      switch (msg.type) {
+        case 'welcome':
+          MPStore.yourId = msg.clientId;
+          setConnBadge('🟢 Đã kết nối', '#065f46', '#6ee7b7');
+          if (pendingAction) {
+            const fn = pendingAction;
+            pendingAction = null;
+            fn();
+          }
+          break;
+
+        case 'error':
+          h.ui?.showToast(`⚠️ ${msg.message}`, true);
+          break;
+
+        case 'room_joined':
+          MPStore.yourId = msg.yourId;
+          MPStore.roomId = msg.room.roomId;
+          renderRoomUI(msg.room);
+          break;
+
+        case 'room_updated':
+          renderRoomUI(msg.room);
+          break;
+
+        case 'room_left':
+          currentRoom = null;
+          break;
+
+        case 'game_started': {
+          // 1. Protect soloSave before entering MP session
+          snapshotSoloBeforeMP();
+          cleanupMPSceneObjects();
+
+          MPStore.mode = msg.mode;
+          MPStore.roomId = msg.roomId;
+          MPStore.mapInstanceId = msg.mapInstanceId;
+          MPStore.claimedRewardKeys.clear();
+
+          // 2. Create completely isolated session state (never touches soloSave!)
+          h.G = createIsolatedSessionState(msg.mode, msg.mapKey === 'race_track' ? 'world' : msg.mapKey);
+          h.inv?.recalcMaxHp?.();
+
+          // 3. Close modals & enter play mode
+          MPClient.closeModals();
+          const menuEl = document.getElementById('menu-screen');
+          const hudEl = document.getElementById('hud');
+          if (menuEl) menuEl.style.display = 'none';
+          if (hudEl) hudEl.style.display = 'block';
+          h.MODE = 'play';
+
+          const hudBar = document.getElementById('mp-hud-bar');
+          const badge = document.getElementById('mp-hud-badge');
+          const roomTxt = document.getElementById('mp-hud-room');
+          if (hudBar) hudBar.style.display = 'flex';
+          if (badge) badge.textContent = msg.mode === 'coop' ? '🤝 ĐỒNG ĐỘI (CO-OP)' : '🏁 ĐUA ONLINE';
+          if (roomTxt) roomTxt.textContent = `Phòng: ${msg.roomId}`;
+
+          if (msg.mode === 'coop') {
+            MPStore.coopRoomData = { roomId: msg.roomId, mapInstanceId: msg.mapInstanceId, mapKey: msg.mapKey };
+            h.sceneMgr.loadMap(msg.mapKey || 'world');
+            h.combat.clear();
+            h.vfx.clear();
+            const sp = msg.spawn || { x: 25.2, z: 54.0 };
+            if (h.player?.mesh) {
+              h.player.mesh.position.set(sp.x, 0, sp.z);
+            }
+            if (h.player) {
+              h.player.x = sp.x;
+              h.player.z = sp.z;
+            }
+            syncCoopEntitiesFromServer(msg.mobs, msg.boss);
+            h.ui?.showToast(`🤝 Đã vào Map Đồng Đội (${msg.roomId})!`, true);
+          } else if (msg.mode === 'race') {
+            MPStore.raceRoomData = { roomId: msg.roomId, mapInstanceId: msg.mapInstanceId };
+            raceStartTime = msg.raceStartTime || Date.now();
+            h.sceneMgr.loadMap('world');
+            h.combat.clear();
+            h.vfx.clear();
+            buildRaceTrack3D(msg.track);
+            const sp = msg.track.start;
+            if (h.player?.mesh) h.player.mesh.position.set(sp.x, 0, sp.z);
+            if (h.player) {
+              h.player.x = sp.x;
+              h.player.z = sp.z;
+            }
+            const raceBoard = document.getElementById('mp-race-board');
+            if (raceBoard) raceBoard.style.display = 'block';
+            h.ui?.showToast('🏁 Chuẩn bị xuất phát! Đi qua đủ 6 Checkpoint!', true);
+          }
+          h.ui?.updateHUD?.();
+          break;
+        }
+
+        case 'world_state':
+          if (MPStore.mode !== 'coop' || msg.mapInstanceId !== MPStore.mapInstanceId) return;
+          syncRemotePlayersFromServer(msg.players);
+          syncCoopEntitiesFromServer(msg.mobs, msg.boss);
+          break;
+
+        case 'entity_damaged': {
+          if (MPStore.mode !== 'coop') return;
+          if (msg.targetType === 'mob') {
+            const cm = coopMobMeshes.get(msg.targetId);
+            if (cm) {
+              cm.entityObj.hp = msg.hp;
+              cm.flashT = 0.16;
+              updateOverheadCanvas(cm.label.ctx, cm.label.tex, cm.entityObj.name, msg.hp, msg.maxHp, '#f97316');
+              h.vfx?.spawnFloatingText?.(cm.group.position.x, 2.0, cm.group.position.z, `-${msg.dmg} (${msg.attackerName})`, '#fde047');
+            }
+          } else if (msg.targetType === 'boss' && coopBossMesh && coopBossMesh.id === msg.targetId) {
+            coopBossMesh.entityObj.hp = msg.hp;
+            coopBossMesh.flashT = 0.16;
+            coopBossMesh.enraged = !!msg.enraged;
+            updateOverheadCanvas(coopBossMesh.label.ctx, coopBossMesh.label.tex, coopBossMesh.entityObj.name, msg.hp, msg.maxHp, msg.enraged ? '#dc2626' : '#ef4444');
+            updateBossBarUI({ name: coopBossMesh.entityObj.name, hp: msg.hp, maxHp: msg.maxHp, alive: msg.hp > 0, enraged: msg.enraged });
+            h.vfx?.spawnFloatingText?.(coopBossMesh.group.position.x, 3.8, coopBossMesh.group.position.z, `-${msg.dmg} (${msg.attackerName})`, '#f87171');
+            if (msg.justEnraged) {
+              h.ui?.showToast('🔥 BOSS ĐÃ NỔI GIẬN! Cẩn thận chiêu diện rộng!', true);
+            }
+          }
+          break;
+        }
+
+        case 'entity_killed':
+          if (msg.targetType === 'mob') {
+            const cm = coopMobMeshes.get(msg.targetId);
+            if (cm) {
+              mpGroup.remove(cm.group);
+              coopMobMeshes.delete(msg.targetId);
+            }
+            h.enemies.list = h.enemies.list.filter((e) => e.id !== msg.targetId);
+          }
+          break;
+
+        case 'boss_skill':
+          if (MPStore.mode === 'coop') {
+            h.ui?.showToast('❄️ Boss tung chiêu Bão Băng Diện Rộng!', false);
+          }
+          break;
+
+        case 'boss_killed': {
+          if (coopBossMesh && coopBossMesh.id === msg.bossId) {
+            mpGroup.remove(coopBossMesh.group);
+            coopBossMesh = null;
+          }
+          h.bosses.list = [];
+          updateBossBarUI(null);
+          const lines = (msg.rewards || []).map((r) => {
+            const itemTxt = (r.items || []).map((it) => it.name).join(', ');
+            return `• <b>${r.playerName}</b> (Sát thương: ${r.dmgDealt}): +${r.exp} EXP, +${r.coins} Xu Băng${itemTxt ? ` | 🎁 ${itemTxt}` : ''}`;
+          });
+          showRewardBanner(`🏆 ĐÃ HẠ GỤC ${msg.bossName}!`, lines.join('<br/>'), 9000);
+          break;
+        }
+
+        case 'reward_granted': {
+          const rk = `${MPStore.mapInstanceId}:${msg.sourceId}`;
+          if (MPStore.claimedRewardKeys.has(rk)) return;
+          MPStore.claimedRewardKeys.add(rk);
+          if (h.G && h.G.p) {
+            h.G.p.coins = (h.G.p.coins || 0) + (msg.coins || 0);
+            h.G.p.exp = (h.G.p.exp || 0) + (msg.exp || 0);
+            for (const it of msg.items || []) {
+              if (it.kind === 'sword') h.inv?.addSword?.(it.id);
+              else if (it.kind === 'armor') h.inv?.addArmor?.(it.id);
+              else if (it.kind === 'relic') h.inv?.addRelic?.(it.id);
+              else if (it.kind === 'item') h.inv?.addItem?.(it.id, it.qty || 1);
+            }
+            h.ui?.updateHUD?.();
+          }
+          h.ui?.showToast(`🎁 +${msg.coins} Xu Băng, +${msg.exp} EXP (${msg.sourceName})`, false);
+          break;
+        }
+
+        case 'player_hit':
+          if (MPStore.mode === 'coop' && h.combat?.hurtPlayer) {
+            h.combat.hurtPlayer(msg.dmg, false);
+          }
+          break;
+
+        case 'race_state': {
+          if (MPStore.mode !== 'race' || msg.mapInstanceId !== MPStore.mapInstanceId) return;
+          syncRemotePlayersFromServer(msg.players);
+          const rowsEl = document.getElementById('mp-race-rows');
+          const clockEl = document.getElementById('mp-race-clock');
+          if (clockEl) {
+            const diff = Date.now() - (msg.raceStartTime || raceStartTime);
+            if (diff < 0) clockEl.textContent = `-${Math.ceil(-diff / 1000)}s`;
+            else clockEl.textContent = `${(diff / 1000).toFixed(1)}s`;
+          }
+          if (rowsEl && msg.rankings) {
+            rowsEl.innerHTML = msg.rankings
+              .map((r) => `
+                <div style="display:flex;justify-content:space-between;padding:4px 6px;border-radius:6px;background:${r.id === MPStore.yourId ? 'rgba(250,204,21,0.2)' : 'rgba(30,41,59,0.8)'};">
+                  <span><b>#${r.rank}</b> ${r.name}</span>
+                  <span>${r.finished ? `🏁 ${(r.finishTime / 1000).toFixed(1)}s` : `${r.checkpointsPassed}/${r.totalCheckpoints}`}</span>
+                </div>`)
+              .join('');
+          }
+          break;
+        }
+
+        case 'checkpoint_passed': {
+          const cpEl = document.getElementById('mp-race-cp-status');
+          if (cpEl) cpEl.textContent = `Checkpoint: ${msg.nextCheckpoint} / ${msg.total}`;
+          h.ui?.showToast(`✅ Qua ${msg.label}!`, false);
+          break;
+        }
+
+        case 'race_player_finished': {
+          if (msg.playerId === MPStore.yourId && msg.reward) {
+            const rk = `${MPStore.mapInstanceId}:race_finish`;
+            if (!MPStore.claimedRewardKeys.has(rk)) {
+              MPStore.claimedRewardKeys.add(rk);
+              if (h.G && h.G.p) {
+                h.G.p.coins = (h.G.p.coins || 0) + msg.reward.coins;
+                h.ui?.updateHUD?.();
+              }
+            }
+            showRewardBanner(
+              `🏁 VỀ ĐÍCH ${msg.reward.title}!`,
+              `Thời gian: <b>${(msg.finishTime / 1000).toFixed(2)}s</b><br/>Phần thưởng: <b>+${msg.reward.coins} Xu Băng</b>, <b>+${msg.reward.exp} EXP</b>`,
+              8000
+            );
+          } else {
+            h.ui?.showToast(`🏁 ${msg.playerName} đã về đích Hạng #${msg.rank}!`, false);
+          }
+          break;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. PER-FRAME INTERPOLATION & STATE SYNC (15 Hz)
+    // =========================================================================
+    function mpFrameLoop() {
+      requestAnimationFrame(mpFrameLoop);
+      if (MPStore.mode === 'solo') return;
+
+      const dt = 0.016;
+      const now = performance.now();
+
+      // Send local player state at ~15 Hz
+      if (ws && ws.readyState === 1 && now - lastSendTs >= 66 && h.player && h.G) {
+        lastSendTs = now;
+        const pos = h.player.mesh ? h.player.mesh.position : { x: h.player.x || 0, y: 0, z: h.player.z || 0 };
+        const vx = h.player.vx || 0;
+        const vz = h.player.vz || 0;
+        const spd = Math.hypot(vx, vz);
+        let anim = 'idle';
+        if (h.combat?.swingT > 0) anim = 'attack';
+        else if (pos.y > 0.25) anim = 'jump';
+        else if (spd > 0.3) anim = 'run';
+
+        MPClient.send('player_state', {
+          x: pos.x,
+          y: pos.y || 0,
+          z: pos.z,
+          yaw: h.player.yaw || 0,
+          anim,
+          hp: h.G.p?.hp || 160,
+          maxHp: h.G.p?.maxHp || 160,
+          swordId: h.G.p?.swordId || 's1',
+          armorId: h.G.p?.armorId || 'a1',
+          speed: spd,
+        });
+      }
+
+      // Smoothly interpolate remote players (anti-jitter)
+      for (const rp of remotePlayers.values()) {
+        rp.group.position.lerp(rp.targetPos, 0.22);
+        rp.group.rotation.y += (rp.targetYaw - rp.group.rotation.y) * 0.25;
+        if (h.camera) rp.label.mesh.lookAt(h.camera.position);
+
+        if (rp.anim === 'run') {
+          rp.walkPhase += dt * 12;
+          rp.leftLeg.rotation.x = Math.sin(rp.walkPhase) * 0.7;
+          rp.rightLeg.rotation.x = -Math.sin(rp.walkPhase) * 0.7;
+        } else {
+          rp.leftLeg.rotation.x *= 0.8;
+          rp.rightLeg.rotation.x *= 0.8;
+        }
+        if (rp.anim === 'attack') {
+          rp.swordPivot.rotation.x = -1.2;
+        } else {
+          rp.swordPivot.rotation.x *= 0.82;
+        }
+      }
+
+      // Smoothly interpolate Co-op mobs
+      for (const cm of coopMobMeshes.values()) {
+        cm.group.position.lerp(cm.targetPos, 0.22);
+        cm.group.rotation.y += (cm.targetYaw - cm.group.rotation.y) * 0.22;
+        cm.entityObj.x = cm.group.position.x;
+        cm.entityObj.z = cm.group.position.z;
+        if (h.camera) cm.label.mesh.lookAt(h.camera.position);
+        if (cm.flashT > 0) {
+          cm.flashT -= dt;
+          cm.body.material.emissive?.setHex(cm.flashT > 0 ? 0xffffff : 0x000000);
+        }
+      }
+
+      // Smoothly interpolate Co-op Boss
+      if (coopBossMesh) {
+        coopBossMesh.group.position.lerp(coopBossMesh.targetPos, 0.2);
+        coopBossMesh.group.rotation.y += (coopBossMesh.targetYaw - coopBossMesh.group.rotation.y) * 0.2;
+        coopBossMesh.entityObj.x = coopBossMesh.group.position.x;
+        coopBossMesh.entityObj.z = coopBossMesh.group.position.z;
+        if (h.camera) coopBossMesh.label.mesh.lookAt(h.camera.position);
+        coopBossMesh.aura.rotation.z += dt * (coopBossMesh.enraged ? 3.5 : 1.2);
+        coopBossMesh.aura.material.color.setHex(coopBossMesh.enraged ? 0xef4444 : 0x38bdf8);
+        if (coopBossMesh.flashT > 0) {
+          coopBossMesh.flashT -= dt;
+          coopBossMesh.body.material.emissive?.setHex(coopBossMesh.flashT > 0 ? 0xff4444 : 0x0c4a6e);
+        }
+      }
+    }
+    requestAnimationFrame(mpFrameLoop);
+
+    // =========================================================================
+    // 6. PUBLIC MPClient API
+    // =========================================================================
+    const MPClient = {
+      connect(onReady) {
+        const urlInput = document.getElementById('mp-server-url');
+        const url = (urlInput && urlInput.value.trim()) || getDefaultServerUrl();
+        if (urlInput && !urlInput.value.trim()) urlInput.value = url;
+
+        if (ws && ws.readyState === 1) {
+          if (onReady) onReady();
+          return;
+        }
+        pendingAction = onReady || null;
+        setConnBadge('🟡 Đang kết nối...', '#854d0e', '#fef08a');
+        try {
+          ws = new WebSocket(url);
+        } catch (err) {
+          setConnBadge('🔴 Lỗi URL', '#7f1d1d', '#fca5a5');
+          h.ui?.showToast('❌ Không thể kết nối WebSocket server!', true);
+          return;
+        }
+        ws.onmessage = (ev) => {
+          try {
+            handleServerMessage(JSON.parse(ev.data));
+          } catch {}
+        };
+        ws.onclose = () => {
+          setConnBadge('🔴 Mất kết nối', '#7f1d1d', '#fca5a5');
+          ws = null;
+        };
+        ws.onerror = () => {
+          setConnBadge('🔴 Lỗi kết nối', '#7f1d1d', '#fca5a5');
+          h.ui?.showToast('❌ Không kết nối được máy chủ Multiplayer! Hãy chạy `npm start` trong thư mục server/.', true);
+        };
+      },
+
+      send(type, payload = {}) {
+        if (ws && ws.readyState === 1) {
+          ws.send(JSON.stringify({ type, ...payload }));
+        }
+      },
+
+      closeModals() {
+        const m1 = document.getElementById('modal-coop-room');
+        const m2 = document.getElementById('modal-race-room');
+        if (m1) m1.style.display = 'none';
+        if (m2) m2.style.display = 'none';
+      },
+
+      openCoopModal() {
+        h.ui?.closeModals?.();
+        this.closeModals();
+        const m = document.getElementById('modal-coop-room');
+        if (m) m.style.display = 'flex';
+        const urlInput = document.getElementById('mp-server-url');
+        if (urlInput && !urlInput.value) urlInput.value = getDefaultServerUrl();
+      },
+
+      openRaceModal() {
+        h.ui?.closeModals?.();
+        this.closeModals();
+        const m = document.getElementById('modal-race-room');
+        if (m) m.style.display = 'flex';
+      },
+
+      createRoom(mode) {
+        const name = h.save.savedPlayerName || h.G?.name || 'Hiệp Sĩ';
+        const mapKey = mode === 'coop' ? (document.getElementById('coop-map-select')?.value || 'world') : 'race_track';
+        this.connect(() => {
+          this.send('create_room', {
+            mode,
+            mapKey,
+            name,
+            swordId: h.G?.p?.swordId || 's1',
+            armorId: h.G?.p?.armorId || 'a1',
+          });
+        });
+      },
+
+      joinRoom(mode) {
+        const inputId = mode === 'coop' ? 'coop-join-code' : 'race-join-code';
+        const code = (document.getElementById(inputId)?.value || '').trim().toUpperCase();
+        if (!code) {
+          h.ui?.showToast('🔑 Vui lòng nhập mã phòng!', true);
+          return;
+        }
+        const name = h.save.savedPlayerName || h.G?.name || 'Hiệp Sĩ';
+        this.connect(() => {
+          this.send('join_room', {
+            mode,
+            roomId: code,
+            name,
+            swordId: h.G?.p?.swordId || 's1',
+            armorId: h.G?.p?.armorId || 'a1',
+          });
+        });
+      },
+
+      startGame() {
+        const mapKey = document.getElementById('coop-map-select')?.value || 'world';
+        this.send('start_game', { mapKey });
+      },
+
+      leaveRoom() {
+        this.send('leave_room', {});
+        currentRoom = null;
+        ['coop', 'race'].forEach((m) => {
+          const lc = document.getElementById(`${m}-lobby-controls`);
+          const ra = document.getElementById(`${m}-room-active`);
+          if (lc) lc.style.display = 'block';
+          if (ra) ra.style.display = 'none';
+        });
+      },
+
+      leaveAndReturnSolo() {
+        this.leaveRoom();
+        restoreSoloAfterMP();
+        h.MODE = 'menu';
+        const menuEl = document.getElementById('menu-screen');
+        const hudEl = document.getElementById('hud');
+        if (menuEl) menuEl.style.display = 'flex';
+        if (hudEl) hudEl.style.display = 'none';
+        h.ui?.showToast('🛡️ Đã rời phòng Multiplayer. Tiến trình Chơi Đơn vẫn nguyên vẹn!', true);
+      },
+    };
+
+    window.MPClient = MPClient;
+    console.log('[Metinh3D Multiplayer] Real-time Co-op & Online Race client ready.');
+  }
+
+  bootMultiplayer();
 })();
 </script>
 </body>
