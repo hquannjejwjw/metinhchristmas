@@ -93,9 +93,13 @@
     .hud-btn:hover { background: #1e293b; border-color: #facc15; }
 
     #minimap-wrap {
-      position: absolute; top: 56px; right: 12px; pointer-events: none;
-      background: rgba(10,16,30,0.84); border: 1.5px solid rgba(56,189,248,0.55);
-      border-radius: 10px; padding: 4px; transform: scale(var(--ui-scale)); transform-origin: top right;
+      position: absolute; bottom: 12px; left: 12px; pointer-events: none; z-index: 25;
+      background: rgba(10,16,30,0.86); border: 1.5px solid rgba(56,189,248,0.62);
+      border-radius: 10px; padding: 4px; transform: scale(var(--ui-scale)); transform-origin: bottom left;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    }
+    #stage-wrap.mobile-mode #minimap-wrap {
+      bottom: 8px; left: 8px; transform: scale(calc(var(--ui-scale) * 0.78)); opacity: 0.9;
     }
     #minimap-canvas { display: block; border-radius: 6px; }
 
@@ -125,7 +129,7 @@
 
     /* Quest Panel */
     #quest-panel {
-      position: absolute; right: 12px; top: 196px; width: 230px; pointer-events: auto;
+      position: absolute; right: 12px; top: 58px; width: 230px; pointer-events: auto;
       background: rgba(10,16,30,0.84); border: 1px solid rgba(250,204,21,0.45);
       border-radius: 10px; padding: 8px 10px; transition: opacity 0.2s;
       transform: scale(var(--ui-scale)); transform-origin: top right;
@@ -498,7 +502,7 @@
   display: none;
   position: absolute;
   left: 12px;
-  bottom: 12px;
+  bottom: 124px;
   z-index: 62;
   align-items: center;
   gap: 6px;
@@ -655,4 +659,102 @@
   box-shadow: 0 0 12px #facc15;
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+
+/* === SECTION 2, 3, 4 STYLES (EMOTES, CO-OP PARTY, WORLD MAP, PHOTO MODE) === */
+#quick-emote-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%) scale(var(--ui-scale));
+  transform-origin: bottom center;
+  display: flex;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(10, 16, 30, 0.78);
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  pointer-events: auto;
+  z-index: 27;
+}
+.emote-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #475569;
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.emote-btn:hover { transform: scale(1.14); border-color: #facc15; }
+.emote-btn.active { border-color: #38bdf8; background: rgba(14, 165, 233, 0.45); }
+
+#coop-party-hud {
+  display: none;
+  position: absolute;
+  left: 12px;
+  top: 205px;
+  width: 196px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(10, 16, 30, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  pointer-events: none;
+  z-index: 28;
+  transform: scale(var(--ui-scale));
+  transform-origin: top left;
+}
+.pm-title { font-size: 10.5px; font-weight: 900; color: #38bdf8; letter-spacing: 0.4px; }
+.party-member { display: flex; flex-direction: column; gap: 3px; }
+.pm-head { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #e2e8f0; }
+
+.wmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .wmap-grid { grid-template-columns: 1fr; }
+}
+.wmap-card {
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wmap-card.here { border-color: #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.28); }
+.wmap-card.locked { filter: grayscale(0.65); opacity: 0.72; }
+.wmap-head { display: flex; justify-content: space-between; align-items: center; }
+.wmap-status { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(2, 6, 23, 0.65); color: #fef08a; }
+.wmap-name { font-size: 13px; font-weight: 900; color: #fff; }
+.wmap-desc { font-size: 11px; color: #cbd5e1; flex: 1; line-height: 1.4; }
+
+#photo-mode-bar {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 70;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 94vw;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: rgba(10, 16, 30, 0.92);
+  border: 1.5px solid #facc15;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
 }

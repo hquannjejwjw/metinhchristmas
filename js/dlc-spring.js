@@ -405,8 +405,7 @@
     carveRect(4, 51, 16, 12, 'E');
     carveRect(6, 54, 11, 5, 'R');
     g[56][6] = 'O';   // Cổng về Cây Me Giáng Sinh Cổ
-    g[56][10] = 'P';  // Điểm xuất phát / mốc hoa đào
-    g[59][12] = 'P';  // Điểm hồi máu & lưu mốc
+    // (Đã bỏ các trụ P thừa ở Bến Hoa Đào vì có Suối Hoa Hồi Máu & Lưu Mốc tại 12,59)
 
     // --- KHU 2: THÔN LỒNG ĐÈN (TRUNG TÂM LÀNG — NHIỀU HẺM QUANH CO) ---
     carveRect(26, 46, 30, 17, 'E');
@@ -440,9 +439,8 @@
     // Trục ngoằn ngoèo trung tâm lên B02 (Ngã Tư Lồng Đèn Vỡ)
     carvePath([[38, 34], [38, 32], [32, 32], [32, 28], [39, 28]], 3, 'R');
     carvePath([[38, 34], [46, 34], [46, 30], [49, 30], [49, 27], [42, 27]], 3, 'R'); // Vòng đánh úp phía Đông
-    // Sân Boss B02 (Ngã Tư Lồng Đèn Vỡ)
+    // Sân Boss B02 (Ngã Tư Lồng Đèn Vỡ) — đã xóa trụ P thừa giữa sân Boss
     carveRect(35, 24, 9, 7, 'E');
-    g[27][39] = 'P';
 
     // Nhánh Tây: Ngã Ba Cổ Tự (Học Giả Bia Đá) -> Ngõ Cụt Phía Tây (B05) + Lối tắt ẩn về Bến Hoa Đào
     carveRect(24, 27, 6, 5, 'E');
@@ -474,11 +472,10 @@
     carveRect(43, 16, 11, 6, 'E'); // Sân Boss B03
 
     // --- KHU 5: CÁC SÂN ĐẤU ẨN 2 DẠNG & BỆ LÕI MÙA XUÂN (B10 — 3 DẠNG) ---
-    // 5A. Đền Rìa Hoa (B07 — 2 Dạng, góc Tây Bắc)
+    // 5A. Đền Rìa Hoa (B07 — 2 Dạng, góc Tây Bắc) — đã xóa trụ P thừa giữa sân Boss
     carvePath([[12, 25], [12, 20], [16, 20], [16, 14], [12, 14]], 2, 'R');
     carvePath([[21, 18], [16, 18], [16, 14]], 2, 'R');
     carveRect(5, 5, 13, 11, 'E'); // Sân Đền Rìa Hoa (B07 ở 10,9; Người Giữ Đền ở 15,14)
-    g[9][10] = 'P';
 
     // 5B. Hang Suối Ngầm Ngoằn Ngoèo (B08 — 2 Dạng, góc Đông Nam)
     carveRect(74, 38, 19, 24, 'M'); // Vách hang đá
@@ -487,18 +484,17 @@
     carvePath([[55, 54], [65, 54], [65, 47], [73, 47], [77, 47]], 3, 'R'); // Lối vào hang từ Đông Làng
     carvePath([[77, 47], [81, 47], [81, 42], [85, 42], [85, 51]], 3, 'R'); // Cầu đá zic-zac qua suối ngầm
     carveRect(80, 48, 10, 8, 'E'); // Sân Boss B08 (85,51)
-    g[51][85] = 'P';
 
     // 5C. Vườn Đào Phong Ấn (B09 — 2 Dạng, góc Đông Bắc)
     carvePath([[68, 26], [68, 21], [74, 21], [74, 15], [81, 15]], 3, 'R');
     carvePath([[53, 17], [65, 17], [65, 12], [75, 12]], 2, 'R'); // Đường tắt phía Bắc từ B03
     carveRect(76, 5, 15, 13, 'E'); // Sân Vườn Đào Phong Ấn (B09 ở 83,11)
-    g[11][83] = 'P';
 
     // 5D. Đài Xuân Phong & Bệ Lõi Mùa Xuân (B10 — Boss Cuối 3 Dạng, chính Bắc)
     carvePath([[48, 16], [48, 13]], 4, 'R');
     carveRect(35, 3, 27, 12, 'E'); // Sân đấu rộng thoáng viền hoa đào & đèn lồng
-    carveRect(45, 6, 7, 5, 'P');   // Bệ Lõi Mùa Xuân trung tâm (B10 ở 48,8)
+    carveRect(45, 6, 7, 5, 'E');   // Bệ Lõi Mùa Xuân 3D (đã bỏ 35 trụ P xếp kín gây rối!)
+    g[15][48] = 'P';               // 1 Trụ Hồi Sinh duy nhất ngay trước cổng Đài Xuân Phong
 
     // Đảm bảo viền ngoài 2 ô luôn là rừng kín (T)
     Ue(g, 0, 0, W, 2, 'T');
@@ -1197,12 +1193,11 @@
       const st = ensureDlcState(h.G);
       const group = mgr.mapGroup;
 
-      // 1. Vẽ cây hoa anh đào dọc viền rừng & quanh các sân đấu (tái sử dụng geometry/material)
+      // 1. Cây hoa anh đào 2 tầng tán rực rỡ dọc viền rừng & quanh các sân đấu
       const blossomSpots = [];
       for (let y = 2; y < m.h - 2; y += 3) {
         for (let x = 2; x < m.w - 2; x += 3) {
           if (m.grid[y][x] === 'T') {
-            // Chỉ đặt cây ở rìa gần đường đi để tiết kiệm draw call cho mobile
             const nearWalk = (
               (m.grid[y - 2]?.[x] && m.grid[y - 2][x] !== 'T') ||
               (m.grid[y + 2]?.[x] && m.grid[y + 2][x] !== 'T') ||
@@ -1213,22 +1208,191 @@
           }
         }
       }
-      // Giới hạn số cây tối đa để mượt 60fps trên mobile
-      const maxTrees = 150;
+      const maxTrees = 145;
       const step = Math.max(1, Math.floor(blossomSpots.length / maxTrees));
+      const matPetalGround = new T.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.48, side: T.DoubleSide, depthWrite: false });
+      const groundPetalGeo = new T.CircleGeometry(1.65, 10);
       for (let i = 0; i < blossomSpots.length; i += step) {
         const [tx, ty] = blossomSpots[i];
         const wp = B.De(tx, ty);
+        const sc = 0.92 + (i % 4) * 0.14;
         const tree = new T.Group();
         const tr = new T.Mesh(sharedPool.trunkGeo, sharedPool.matWood);
         tr.position.y = 1.4;
-        const cap = new T.Mesh(sharedPool.canopyGeo, i % 2 === 0 ? sharedPool.matBlossom1 : sharedPool.matBlossom2);
-        cap.position.y = 3.2;
-        cap.scale.set(1.15, 0.82, 1.15);
-        tree.add(tr, cap);
+        const cap1 = new T.Mesh(sharedPool.canopyGeo, i % 2 === 0 ? sharedPool.matBlossom1 : sharedPool.matBlossom2);
+        cap1.position.y = 3.1;
+        cap1.scale.set(1.22, 0.78, 1.22);
+        const cap2 = new T.Mesh(sharedPool.canopyGeo, i % 2 === 0 ? sharedPool.matBlossom2 : sharedPool.matBlossom1);
+        cap2.position.set(0.55, 3.85, -0.35);
+        cap2.scale.set(0.82, 0.65, 0.82);
+        const carpet = new T.Mesh(groundPetalGeo, matPetalGround);
+        carpet.rotation.x = -Math.PI / 2;
+        carpet.position.y = 0.06;
+        tree.add(tr, cap1, cap2, carpet);
+        tree.scale.setScalar(sc);
         tree.position.set(wp.x, 0, wp.z);
         group.add(tree);
       }
+
+      // 1B. Nhà Cổ Thôn Lồng Đèn 3D (mái ngói đỏ cong, tường gỗ ấm, cửa sổ phát sáng & đèn lồng)
+      const villageHouses = [
+        [28, 48, 3, 2], [33, 56, 3, 2], [41, 47, 3, 2],
+        [47, 50, 3, 2], [41, 58, 3, 2], [52, 48, 3, 2],
+      ];
+      const matHouseWall = new T.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 });
+      const matHouseTimber = new T.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+      const matPagodaRoof = new T.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55, metalness: 0.15 });
+      const matGoldTrim = new T.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.75, emissive: 0xca8a04, emissiveIntensity: 0.35 });
+      const matWarmWin = new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.5 });
+      villageHouses.forEach(([hx, hy, hw, hh]) => {
+        const cx = (hx + hw * 0.5) * TILE;
+        const cz = (hy + hh * 0.5) * TILE;
+        const bw = hw * TILE * 0.92;
+        const bd = hh * TILE * 0.92;
+        const hg = new T.Group();
+        const base = new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.35, bd + 0.4), matHouseTimber);
+        base.position.y = 0.18;
+        const body = new T.Mesh(new T.BoxGeometry(bw, 3.0, bd), matHouseWall);
+        body.position.y = 1.75;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        h.collision.addCameraWall(body);
+        const roof1 = new T.Mesh(new T.ConeGeometry(Math.max(bw, bd) * 0.84, 1.9, 4), matPagodaRoof);
+        roof1.position.y = 4.15;
+        roof1.rotation.y = Math.PI / 4;
+        roof1.castShadow = true;
+        const roofCap = new T.Mesh(new T.BoxGeometry(bw * 0.52, 0.22, 0.28), matGoldTrim);
+        roofCap.position.y = 5.1;
+        const door = new T.Mesh(new T.BoxGeometry(1.1, 2.0, 0.12), matHouseTimber);
+        door.position.set(0, 1.25, bd * 0.5 + 0.04);
+        [-1, 1].forEach((side) => {
+          const win = new T.Mesh(new T.BoxGeometry(0.95, 0.9, 0.1), matWarmWin);
+          win.position.set(side * bw * 0.28, 2.05, bd * 0.5 + 0.04);
+          const lan = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternRed);
+          lan.position.set(side * bw * 0.42, 3.0, bd * 0.5 + 0.42);
+          hg.add(win, lan);
+        });
+        hg.add(base, body, roof1, roofCap, door);
+        hg.position.set(cx, 0, cz);
+        group.add(hg);
+      });
+
+      // 1C. Dòng Suối Mùa Xuân lấp lánh + Hoa Sen phát sáng + 3 Cầu Gỗ Uốn Cong
+      const matSpringWater = new T.MeshStandardMaterial({
+        color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.32,
+        roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.84,
+      });
+      const streamPlane = new T.Mesh(new T.PlaneGeometry(60 * TILE, 4.2 * TILE), matSpringWater);
+      streamPlane.rotation.x = -Math.PI / 2;
+      streamPlane.position.set(44 * TILE, -0.26, 40 * TILE);
+      group.add(streamPlane);
+
+      // Suối ngầm Hang Đông Nam
+      const cavernStream = new T.Mesh(new T.PlaneGeometry(11 * TILE, 3.2 * TILE), matSpringWater);
+      cavernStream.rotation.x = -Math.PI / 2;
+      cavernStream.position.set(83.5 * TILE, -0.26, 44.5 * TILE);
+      group.add(cavernStream);
+
+      // Hoa sen & lá sen nổi trên mặt suối
+      const matLily = new T.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
+      const matLotus = new T.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.75 });
+      for (let lx = 17; lx <= 71; lx += 5) {
+        if (Math.abs(lx - 24) < 3 || Math.abs(lx - 37) < 3 || Math.abs(lx - 56) < 3) continue;
+        const lp = B.De(lx, 39.5 + (lx % 2) * 1.1);
+        const pad = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 0.05, 8), matLily);
+        pad.position.set(lp.x, -0.22, lp.z);
+        const fl = new T.Mesh(new T.OctahedronGeometry(0.24, 0), matLotus);
+        fl.position.set(lp.x, -0.04, lp.z);
+        group.add(pad, fl);
+      }
+
+      // 3 Cầu Gỗ Đỏ có lan can & đèn lồng bắc qua suối
+      [[24.5, 40], [37.5, 40], [56, 40]].forEach(([bx, by]) => {
+        const bp = B.De(bx, by);
+        const bg = new T.Group();
+        const deck = new T.Mesh(new T.BoxGeometry(3.2 * TILE, 0.28, 4.6 * TILE), matHouseTimber);
+        deck.position.y = 0.08;
+        deck.receiveShadow = true;
+        bg.add(deck);
+        [-1, 1].forEach((side) => {
+          const rail = new T.Mesh(new T.BoxGeometry(0.18, 0.16, 4.6 * TILE), matPagodaRoof);
+          rail.position.set(side * 1.55 * TILE, 0.95, 0);
+          bg.add(rail);
+          [-2.0, 0, 2.0].forEach((pz) => {
+            const p = new T.Mesh(new T.CylinderGeometry(0.1, 0.12, 1.35, 6), matPagodaRoof);
+            p.position.set(side * 1.55 * TILE, 0.68, pz * TILE);
+            bg.add(p);
+            if (pz !== 0) {
+              const l = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternGlow);
+              l.position.set(side * 1.55 * TILE, 1.55, pz * TILE);
+              bg.add(l);
+            }
+          });
+        });
+        bg.position.set(bp.x, 0, bp.z);
+        group.add(bg);
+      });
+
+      // 1D. Cổng Chào Hoa Đào (Torii Đỏ - Vàng) tại các điểm nhấn bản đồ
+      function addSpringTorii(tx, ty, rotY = 0) {
+        const tp = B.De(tx, ty);
+        const tg = new T.Group();
+        [-2.8, 2.8].forEach((px) => {
+          const col = new T.Mesh(new T.CylinderGeometry(0.24, 0.3, 5.4, 8), matPagodaRoof);
+          col.position.set(px, 2.7, 0);
+          col.castShadow = true;
+          const base = new T.Mesh(new T.CylinderGeometry(0.38, 0.44, 0.55, 8), matHouseTimber);
+          base.position.set(px, 0.28, 0);
+          const lan = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternRed);
+          lan.position.set(px * 0.72, 3.7, 0.35);
+          tg.add(col, base, lan);
+        });
+        const topBeam = new T.Mesh(new T.BoxGeometry(7.6, 0.45, 0.55), matPagodaRoof);
+        topBeam.position.y = 5.35;
+        const goldBeam = new T.Mesh(new T.BoxGeometry(6.8, 0.22, 0.42), matGoldTrim);
+        goldBeam.position.y = 4.45;
+        tg.add(topBeam, goldBeam);
+        tg.rotation.y = rotY;
+        tg.position.set(tp.x, 0, tp.z);
+        group.add(tg);
+      }
+      addSpringTorii(24, 52, Math.PI / 2); // Cổng vào Thôn Lồng Đèn
+      addSpringTorii(38, 37, 0);           // Cổng Cầu Gỗ Mê Lộ
+      addSpringTorii(48, 14, 0);           // Cổng Đài Xuân Phong
+
+      // 1E. BỆ LÕI MÙA XUÂN 3D HOÀNH TRÁNG (thay thế 35 trụ P cũ ở 48, 8)
+      const pCore = B.De(48, 8);
+      const coreGroup = new T.Group();
+      coreGroup.userData.neverCull = true;
+      const matJadeAltar = new T.MeshStandardMaterial({ color: 0x065f46, roughness: 0.32, metalness: 0.38, emissive: 0x047857, emissiveIntensity: 0.25 });
+      const dais1 = new T.Mesh(new T.CylinderGeometry(7.8, 8.6, 0.36, 24), matJadeAltar);
+      dais1.position.y = 0.18;
+      dais1.receiveShadow = true;
+      const dais2 = new T.Mesh(new T.CylinderGeometry(5.6, 6.2, 0.32, 24), matGoldTrim);
+      dais2.position.y = 0.42;
+      const magicRing = new T.Mesh(
+        new T.RingGeometry(4.2, 4.7, 32),
+        new T.MeshBasicMaterial({ color: 0xf9a8d4, side: T.DoubleSide, transparent: true, opacity: 0.85 })
+      );
+      magicRing.rotation.x = -Math.PI / 2;
+      magicRing.position.y = 0.62;
+      coreGroup.add(dais1, dais2, magicRing);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2;
+        const px = Math.cos(a) * 9.5;
+        const pz = Math.sin(a) * 9.5;
+        const col = new T.Mesh(new T.CylinderGeometry(0.42, 0.55, 6.2, 8), matJadeAltar);
+        col.position.set(px, 3.1, pz);
+        const gem = new T.Mesh(new T.OctahedronGeometry(0.52, 0), matGoldTrim);
+        gem.position.set(px, 6.65, pz);
+        coreGroup.add(col, gem);
+      }
+      const coreLight = new T.PointLight(0xfde047, 3.6, 36);
+      coreLight.position.y = 8.5;
+      coreGroup.add(coreLight);
+      coreGroup.position.set(pCore.x, 0, pCore.z);
+      group.add(coreGroup);
+      mgr.animatedProps.push({ type: 'spin', mesh: magicRing, speed: 0.45 });
 
       // 2. Đèn lồng dẫn đường tại các ngã rẽ & lối tắt (giúp người chơi không lạc)
       const guideLanternCoords = [
@@ -2976,6 +3140,10 @@
           return;
         }
         if (p.type === 'sd_heal_shrine') {
+          if (h.dialogue?.isPlayerInCombat?.()) {
+            h.ui?.showToast('⚔️ Đang đánh Boss/chiến đấu, không thể tương tác Suối Hoa Hồi Máu!');
+            return;
+          }
           h.G.p.hp = h.G.p.maxHp;
           h.G.p.warm = 100;
           h.G.spawn = { map: MAP_ID, x: 12 * 30, y: 59 * 30 };
