@@ -2,84 +2,332 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>METỊNH CHRISTMAS – Chọn Phiên Bản</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@600;800&display=swap" rel="stylesheet" />
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; min-height: 100dvh;
-      display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 25%, #1e293b, #020617 75%);
-      color: #f8fafc; font-family: 'Inter', sans-serif; padding: 20px;
-    }
-    .launcher {
-      width: min(94vw, 680px); text-align: center;
-      background: rgba(15, 23, 42, 0.88);
-      border: 2px solid rgba(250, 204, 21, 0.55);
-      border-radius: 18px; padding: 28px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    }
-    .badge {
-      display: inline-block; padding: 5px 14px; border-radius: 999px;
-      background: rgba(234, 179, 8, 0.2); border: 1px solid #facc15;
-      color: #fef08a; font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-family: 'Cinzel', serif; margin: 0 0 8px;
-      font-size: clamp(24px, 4.5vw, 38px); color: #fef08a;
-      text-shadow: 0 4px 18px rgba(250, 204, 21, 0.45);
-    }
-    .sub { margin: 0 0 24px; font-size: 13.5px; color: #bae6fd; }
-    .btn-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
-    }
-    @media (max-width: 560px) { .btn-grid { grid-template-columns: 1fr; } }
-    .ver-btn {
-      cursor: pointer; text-align: left; padding: 18px 16px;
-      border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.2);
-      color: #fff; transition: transform 0.14s, filter 0.15s, border-color 0.15s;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .ver-btn:hover { transform: translateY(-3px); filter: brightness(1.12); border-color: #fde047; }
-    .ver-btn:active { transform: translateY(1px); }
-    .ver-2d { background: linear-gradient(160deg, #0369a1, #0f172a); }
-    .ver-3d { background: linear-gradient(160deg, #b45309, #451a03); border-color: #facc15; }
-    .ver-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-    .ver-desc { font-size: 12.5px; color: #e2e8f0; line-height: 1.45; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>METỊNH CHRISTMAS – CÂY ME GIÁNG SINH (3D Action RPG)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="launcher">
-    <div class="badge">🎄 METỊNH CHRISTMAS – CÂY ME GIÁNG SINH</div>
-    <h1>CHỌN PHIÊN BẢN CHƠI</h1>
-    <p class="sub">Tiến trình lưu game và tên nhân vật được đồng bộ giữa cả 2 phiên bản</p>
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
 
-    <div class="btn-grid">
-      <button class="ver-btn ver-2d" onclick="goVersion('2d')">
-        <div class="ver-title">👾 Phiên Bản 2D Pixel</div>
-        <div class="ver-desc">Nhẹ, mượt trên mọi máy, góc nhìn từ trên xuống cổ điển.</div>
-      </button>
-
-      <button class="ver-btn ver-3d" onclick="goVersion('3d')">
-        <div class="ver-title">⚔️ Phiên Bản 3D Action</div>
-        <div class="ver-desc">Đồ họa 3D góc nhìn thứ ba, âm thanh điện ảnh & Cinematic Boss.</div>
-      </button>
+    <!-- NAME GATE -->
+    <div id="name-gate">
+      <div class="gate-card">
+        <div class="menu-badge">🎄 METỊNH CHRISTMAS • 3D ACTION RPG</div>
+        <h2 style="margin:0 0 6px;font-size:19px;color:#fef08a;">Nhập Tên Nhân Vật Của Bạn</h2>
+        <p style="margin:0 0 14px;font-size:12px;color:#94a3b8;">Bắt buộc nhập tên để vào sảnh và chơi cùng bạn bè</p>
+        <input class="opt-input" id="gate-name-input" maxlength="16" placeholder="Nhập tên của bạn..." onkeydown="if(event.key==='Enter') GameUI.confirmGateName()" />
+        <button class="pbtn gold" style="width:100%;margin-top:12px;padding:10px;" onclick="GameUI.confirmGateName()">🎄 Vào Sảnh Game 3D</button>
+      </div>
     </div>
+
+    <!-- MAIN MENU -->
+    <div id="menu-screen">
+      <div class="menu-title-box">
+        <div class="menu-badge">🎄 METỊNH CHRISTMAS • 3D ACTION ADVENTURE RPG</div>
+        <h1 class="menu-title epic-font" id="menu-title">CÂY ME GIÁNG SINH</h1>
+        <p class="menu-sub" id="menu-sub">Hành trình đi tìm Cây Me Giáng Sinh Cổ huyền thoại</p>
+      </div>
+      <div class="menu-actions">
+        <button class="pbtn gold" id="btn-start" onclick="GameUI.openGameOptions()">▶ Bắt Đầu Chơi</button>
+        <button class="pbtn green" id="btn-continue" style="display:none;" onclick="GameUI.continueGame()">⏯ Tiếp Tục</button>
+        <button class="pbtn blue" onclick="OnlineRace.openModal()">🏁 Đua Online & BXH</button>
+        <button class="pbtn green" id="btn-chat-menu" onclick="OnlineRace.openChat()">💬 Chat</button>
+        <button class="pbtn blue" id="btn-endings" onclick="GameUI.openModal('endings')">🏆 Kết Thúc (0/3)</button>
+        <button class="pbtn dark" id="btn-ach-menu" onclick="GameUI.openModal('ach')">🏅 Thành Tựu</button>
+        <button class="pbtn dark" id="btn-guide-menu" onclick="GameUI.openModal('guide')">❓ Hướng Dẫn</button>
+        
+        <button class="pbtn dark" id="btn-ctrl-menu" onclick="GameUI.toggleControlMode()">💻 PC</button>
+        <button class="pbtn dark" id="btn-rename-menu" onclick="GameUI.openNameGate()">✏️ Đổi Tên</button>
+        <button class="pbtn dark" id="btn-mute-menu" onclick="GameUI.toggleAudio()">🔊 Âm Thanh</button>
+        <button class="pbtn dark" id="btn-fs-menu" onclick="GameUI.toggleFullscreen()">⛶ Toàn Màn Hình</button>
+      </div>
+      <div class="menu-footer">WASD: Di chuyển • Space: Nhảy • Shift: Chạy • Q: Lướt • Alt: Khóa/Mở Chuột • Chuột Trái: Đánh Thường • Chuột Phải: Đánh Mạnh • Chuột Giữa: Khóa Mục Tiêu • Z/X/C: Kỹ Năng • F: Tương Tác • Tab: Túi Đồ</div>
+    </div>
+
+    <!-- INTRO -->
+    <div id="intro-screen">
+      <div class="intro-card">
+        <div id="intro-step">CẢNH 1 / 3</div>
+        <p id="intro-text"></p>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <button class="pbtn dark" onclick="GameUI.finishIntro()">⏭ Bỏ Qua</button>
+          <button class="pbtn gold" onclick="GameUI.nextIntro()">Tiếp Theo ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-stats">
+        <div class="bar-row"><span>❤️</span><div class="bar-bg"><div class="bar-fill" id="hp-fill" style="background:#ef4444;width:100%;"></div></div><span id="hp-txt">160/160</span></div>
+        <div class="bar-row"><span>🔥</span><div class="bar-bg"><div class="bar-fill" id="warm-fill" style="background:#f59e0b;width:100%;"></div></div><span id="warm-txt">100%</span></div>
+        <div class="bar-row"><span>⚡</span><div class="bar-bg"><div class="bar-fill" id="stam-fill" style="background:#22c55e;width:100%;"></div></div><span id="stam-txt">100</span></div>
+        <div class="hud-meta"><span id="hud-name">👤 Hiệp Sĩ</span><span id="hud-coins">❄️ 35</span><span id="hud-map">📍 Làng Metịnh</span></div>
+      </div>
+      <div class="hud-row">
+        <button class="hud-btn" onclick="GameUI.openModal('swords')">⚔️ 11</button>
+        <button class="hud-btn" onclick="GameUI.openModal('armors')">🛡️ 8</button>
+        <button class="hud-btn" onclick="GameUI.openModal('relics')">💎 6</button>
+        <button class="hud-btn" onclick="GameUI.openModal('inv')">🎒 (Tab)</button>
+        <button class="hud-btn" onclick="GameUI.openModal('ach')">🏅</button>
+        <button class="hud-btn" onclick="GameUI.openModal('guide')">❓</button>
+        
+        <button class="hud-btn" id="btn-ctrl-hud" onclick="GameUI.toggleControlMode()">💻 PC</button>
+        <button class="hud-btn" id="btn-edit-mobile" style="display:none;border-color:#facc15;color:#fef08a;" onclick="GameUI.toggleMobileEdit()">🎛️ Chỉnh Nút</button>
+        <button class="hud-btn" style="border-color:#38bdf8;color:#bae6fd;" onclick="OnlineRace.openModal()">🏁 Online</button>
+        <button class="hud-btn" id="btn-chat-hud" style="border-color:#22c55e;color:#86efac;" onclick="OnlineRace.openChat()">💬 Chat</button>
+        <button class="hud-btn" id="btn-mute-hud" onclick="GameUI.toggleAudio()">🔊</button>
+        <button class="hud-btn" id="btn-fs-hud" onclick="GameUI.toggleFullscreen()" title="Toàn màn hình">⛶</button>
+        <button class="hud-btn" onclick="GameUI.returnToMenu()">🏠</button>
+      </div>
+
+      <div id="minimap-wrap"><canvas id="minimap-canvas" width="160" height="96"></canvas></div>
+      <div id="lock-badge">🎯 Mục tiêu</div>
+      <div id="interact-prompt">[F] Tương tác</div>
+
+      <div id="boss-bar-wrap">
+        <div id="boss-bar-name">BOSS</div>
+        <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
+      </div>
+
+      <div id="quest-panel">
+        <div class="quest-head">
+          <span class="quest-title" id="quest-panel-title">📜 Nhiệm Vụ</span>
+          <div style="display:flex;gap:4px;">
+            <button class="q-ctrl" onclick="GameUI.toggleQuestDim()">👁</button>
+            <button class="q-ctrl" id="btn-q-min" onclick="GameUI.toggleQuestMin()">–</button>
+          </div>
+        </div>
+        <div id="quest-list"></div>
+      </div>
+
+      <div id="hotbar">
+        <div class="slot active" id="slot-1" onclick="GameUI.toggleSword()"><span class="k">1</span><div>⚔️</div><div class="cd" id="cd-sword">K1</div></div>
+        <div class="slot" id="slot-z" onclick="GameUI.castSkill('z')"><span class="k">Q/Z</span><div>⚡</div><div class="cd" id="cd-z">Z</div></div>
+        <div class="slot" id="slot-x" onclick="GameUI.castSkill('x')"><span class="k">E/X</span><div>🔥</div><div class="cd" id="cd-x">X</div></div>
+        <div class="slot" id="slot-c" onclick="GameUI.castSkill('c')"><span class="k">R/C</span><div>🌟</div><div class="cd" id="cd-c">C</div></div>
+        <div class="slot" id="slot-q" onclick="GameUI.dodge()"><span class="k">Ctrl</span><div>💨</div><div class="cd" id="cd-q">Né</div></div>
+        <div class="slot" id="slot-2" onclick="GameUI.useItem('tea')"><span class="k">2</span><div>🍵</div><div class="cd" id="cnt-tea">x1</div></div>
+        <div class="slot" id="slot-3" onclick="GameUI.useItem('cookie')"><span class="k">3</span><div>🍪</div><div class="cd" id="cnt-cookie">x0</div></div>
+        <div class="slot" id="slot-4" onclick="GameUI.useItem('candy')"><span class="k">4</span><div>🍬</div><div class="cd" id="cnt-candy">x0</div></div>
+      </div>
+    </div>
+
+    <!-- MOBILE CONTROLS -->
+    <div id="mobile-controls">
+      <div id="mobile-cam-pad"></div>
+      <div class="m-ctrl" id="mc-dpad" data-cid="dpad"><div class="m-joy-base"><div class="m-joy-knob" id="m-joy-knob"></div></div></div>
+      <div class="m-ctrl" id="mc-atk" data-cid="atk"><div class="m-btn atk">⚔️<span class="sub">Chém</span></div></div>
+      <div class="m-ctrl" id="mc-heavy" data-cid="heavy"><div class="m-btn">💥<span class="sub">Mạnh</span></div></div>
+      <div class="m-ctrl" id="mc-jump" data-cid="jump"><div class="m-btn">⬆️<span class="sub">Nhảy</span></div></div>
+      <div class="m-ctrl" id="mc-dodge" data-cid="dodge"><div class="m-btn dodge">💨<span class="sub">Né</span></div></div>
+      <div class="m-ctrl" id="mc-act" data-cid="act"><div class="m-btn act">F<span class="sub">Nói</span></div></div>
+      <div class="m-ctrl" id="mc-sk1" data-cid="sk1"><div class="m-btn sk">⚡<span class="sub">Q</span></div></div>
+      <div class="m-ctrl" id="mc-sk2" data-cid="sk2"><div class="m-btn sk">🔥<span class="sub">E</span></div></div>
+      <div class="m-ctrl" id="mc-sk3" data-cid="sk3"><div class="m-btn sk">🌟<span class="sub">R</span></div></div>
+    </div>
+    <div id="mobile-edit-bar">
+      <span style="color:#fde047;">🎛️ Kéo nút để chỉnh</span>
+      <label>Cỡ: <input type="range" id="m-size-slider" min="60" max="180" value="100" oninput="GameUI.onMobileSize(this.value)" /><span id="m-size-val" style="color:#38bdf8;">100%</span></label>
+      <button class="pbtn red" onclick="GameUI.resetMobileLayout()">↺ Mặc Định</button>
+      <button class="pbtn green" onclick="GameUI.toggleMobileEdit(false)">✅ Xong</button>
+    </div>
+
+    <div id="cine-banner"><div id="cine-title"></div><div id="cine-sub"></div></div>
+        <div id="cine-overlay" style="display:none;position:absolute;inset:0;z-index:48;flex-direction:column;justify-content:space-between;pointer-events:auto;">
+      <div style="height:64px;background:rgba(2,6,23,0.92);border-bottom:1px solid rgba(250,204,21,0.3);display:flex;align-items:center;justify-content:flex-end;padding:0 18px;">
+        <button class="pbtn dark" onclick="GameUI.skipCinematic()">⏭ Bỏ Qua Cinematic (Esc)</button>
+      </div>
+      <div id="cine-chapter-title" class="epic-font" style="display:none;text-align:center;text-shadow:0 4px 18px #000;padding:12px 24px;background:radial-gradient(circle,rgba(2,6,23,0.7),transparent 70%);"></div>
+      <div style="min-height:112px;background:rgba(2,6,23,0.92);border-top:1px solid rgba(250,204,21,0.35);padding:14px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+        <div id="cine-speaker" style="font-size:13px;font-weight:900;color:#34d399;letter-spacing:1px;margin-bottom:5px;"></div>
+        <div id="cine-subtitle" style="max-width:780px;font-size:15px;line-height:1.55;color:#f8fafc;font-weight:600;"></div>
+      </div>
+    </div>
+    <div id="cine-flash" style="position:absolute;inset:0;z-index:49;pointer-events:none;opacity:0;transition:opacity 0.65s ease;"></div>
+    <div id="toast-wrap"></div>
+
+    <div id="invite-popup">
+      <div style="font-size:12px;font-weight:800;color:#86efac;margin-bottom:4px;">📨 LỜI MỜI ĐUA ONLINE</div>
+      <div id="invite-text" style="font-size:12.5px;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="pbtn green" style="flex:1;" onclick="OnlineRace.acceptInvite()">✅ Chấp Nhận</button>
+        <button class="pbtn red" style="flex:1;" onclick="OnlineRace.declineInvite()">✕ Từ Chối</button>
+      </div>
+    </div>
+
+    <div id="race-hud">
+      <div id="race-timer" style="font-weight:800;font-size:14px;color:#fde047;">⏱️ 00:00.0</div>
+      <div id="race-opponents" style="margin-top:2px;font-size:11px;color:#bae6fd;">Đang kết nối...</div>
+    </div>
+
+    <div id="dialogue-box">
+      <div id="dlg-name">NPC</div>
+      <div id="dlg-text"></div>
+      <div id="dlg-choices"></div>
+    </div>
+
+    <div id="ending-screen">
+      <div id="end-badge"></div>
+      <h2 id="end-title"></h2>
+      <p id="end-desc"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button class="pbtn blue" id="end-explore" style="display:none;" onclick="GameUI.continueAfterWin()">▶ Tiếp Tục Khám Phá</button>
+        <button class="pbtn gold" id="end-respawn" style="display:none;" onclick="GameUI.respawn()">✨ Hồi Sinh Tại Điểm Spawn</button>
+        <button class="pbtn green" onclick="GameUI.openGameOptions()">↻ Chơi Lại</button>
+        <button class="pbtn dark" onclick="GameUI.returnToMenu()">🏠 Menu Chính</button>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-bg" id="modal-save-confirm">
+      <div class="modal-card" style="max-width:440px;text-align:center;">
+        <div class="modal-head"><h3 class="modal-title">⚠️ Cảnh Báo Tiến Trình</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div>
+        <p style="font-size:13px;line-height:1.55;color:#fef08a;margin:8px 0 16px;">Phát hiện bạn đã có tiến trình chơi trước đó (kể cả dữ liệu từ bản 2D cũ)! Bạn có muốn chơi mới và ghi đè không?</p>
+        <div style="display:flex;gap:10px;"><button class="pbtn green" style="flex:1;" onclick="GameUI.confirmOverwriteToOptions()">✅ Chơi Mới</button><button class="pbtn blue" style="flex:1;" onclick="GameUI.closeModals();GameUI.continueGame()">⏯ Tiếp Tục Cũ</button></div>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="modal-options">
+      <div class="modal-card">
+        <div class="modal-head"><h3 class="modal-title">⚙️ Tùy Chọn Trò Chơi 3D</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div>
+        <div class="opt-group"><label>Độ Khó</label><div class="opt-row">
+          <button class="pbtn dark dbtn" data-diff="easy" onclick="GameUI.setDiff('easy')">🌱 Dễ</button>
+          <button class="pbtn gold dbtn" data-diff="normal" onclick="GameUI.setDiff('normal')">⚔️ Thường</button>
+          <button class="pbtn dark dbtn" data-diff="hard" onclick="GameUI.setDiff('hard')">🔥 Khó</button>
+        </div></div>
+        <div class="opt-group"><label>Chất Lượng Đồ Họa 3D</label><div class="opt-row">
+          <button class="pbtn dark qbtn" data-qual="low" onclick="GameUI.setQuality('low')">⚡ Thấp</button>
+          <button class="pbtn green qbtn" data-qual="medium" onclick="GameUI.setQuality('medium')">✨ Trung Bình</button>
+          <button class="pbtn dark qbtn" data-qual="high" onclick="GameUI.setQuality('high')">🌟 Cao (Bloom + Bóng Đổ)</button>
+        </div></div>
+        <div class="opt-group"><label>Mật Độ Tuyết Rơi</label><div class="opt-row">
+          <button class="pbtn dark sbtn" data-snow="low" onclick="GameUI.setSnow('low')">Ít</button>
+          <button class="pbtn blue sbtn" data-snow="med" onclick="GameUI.setSnow('med')">Vừa</button>
+          <button class="pbtn dark sbtn" data-snow="high" onclick="GameUI.setSnow('high')">Bão Tuyết</button>
+        </div></div>
+        <div class="opt-group"><label>Chế Độ Điều Khiển</label><div class="opt-row">
+          <button class="pbtn blue cbtn" data-ctrl="pc" onclick="GameUI.setControlMode('pc')">💻 PC</button>
+          <button class="pbtn dark cbtn" data-ctrl="mobile" onclick="GameUI.setControlMode('mobile')">📱 Mobile</button>
+        </div></div>
+        <div id="opt-save-warn" style="display:none;margin-top:10px;padding:10px;border-radius:8px;background:rgba(120,53,15,0.45);border:1px solid #facc15;color:#fef08a;font-size:12px;">⚠️ Bắt đầu mới sẽ ghi đè tiến trình cũ.</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button class="pbtn dark" onclick="GameUI.closeModals()">Hủy</button>
+          <button class="pbtn blue" id="opt-cont-btn" style="display:none;" onclick="GameUI.closeModals();GameUI.continueGame()">⏯ Tiếp Tục</button>
+          <button class="pbtn green" onclick="GameUI.startNewGame()">🎄 Bắt Đầu Phiêu Lưu 3D</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-bg" id="modal-swords"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">⚔️ Kho Kiếm (11 Thanh Kiếm 3D)</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="swords-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-armors"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">🛡️ Kho Giáp (8 Bộ Giáp 3D)</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="armors-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-relics"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">💎 Vật Phẩm Ẩn (6 Cổ Vật)</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="relics-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-inv"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">🎒 Túi Đồ & Bảo Vật</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="inv-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-shop"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">🏪 Tiệm Tạp Hóa Cô Cớp</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="shop-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-ach"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">🏅 Hệ Thống Thành Tựu</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="ach-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-endings"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">🏆 Bộ Sưu Tập Kết Thúc</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="endings-list" style="display:flex;flex-direction:column;gap:7px;"></div></div></div>
+    <div class="modal-bg" id="modal-guide"><div class="modal-card"><div class="modal-head"><h3 class="modal-title">❓ Hướng Dẫn Chơi 3D</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div><div id="guide-body" style="font-size:12.5px;line-height:1.65;color:#cbd5e1;"></div></div></div>
+
+    <div class="modal-bg" id="modal-wheel"><div class="modal-card" style="max-width:420px;text-align:center;">
+      <div class="modal-head"><h3 class="modal-title">🎡 Vòng Quay May Mắn</h3><button class="pbtn dark" id="wheel-close-btn" onclick="GameUI.closeModals()">✕</button></div>
+      <div style="position:relative;width:240px;height:240px;margin:8px auto 12px;"><div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:5;font-size:22px;">🔻</div><canvas id="wheel-canvas" width="240" height="240" style="border-radius:50%;border:3px solid #facc15;"></canvas></div>
+      <div id="wheel-status" style="font-size:13px;font-weight:800;color:#fef08a;"></div>
+    </div></div>
+
+    <div class="modal-bg" id="modal-admin"><div class="modal-card">
+      <div class="modal-head"><h3 class="modal-title">🛠️ ADMIN MENU (ẨN)</h3><button class="pbtn dark" onclick="GameUI.closeModals()">✕</button></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <button class="pbtn gold" onclick="GameUI.renderAdminTab('items')">🎁 Trang Bị</button>
+        <button class="pbtn green" onclick="GameUI.renderAdminTab('quests')">📜 Nhiệm Vụ</button>
+        <button class="pbtn blue" onclick="GameUI.renderAdminTab('tp')">🌀 Dịch Chuyển 8 Khu Vực</button>
+      </div>
+      <div id="admin-content" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div></div>
+
+    <div id="chat-modal" onclick="if(event.target===this) OnlineRace.closeChat()"><div class="chat-card">
+      <div class="modal-head"><h3 class="modal-title" style="color:#38bdf8;">💬 Kênh Chat Trực Tuyến</h3><button class="pbtn dark" onclick="OnlineRace.closeChat()">✕</button></div>
+      <div id="chat-messages">Đang tải tin nhắn...</div>
+      <div style="display:flex;gap:6px;"><input id="chat-input" class="opt-input" style="flex:1;" maxlength="30" placeholder="Nhập tin nhắn (tối đa 30 chữ)..." onkeydown="if(event.key==='Enter') OnlineRace.sendChat()" /><button class="pbtn green" onclick="OnlineRace.sendChat()">Gửi</button></div>
+    </div></div>
+
+    <div class="modal-bg" id="modal-online"><div class="modal-card" style="max-width:460px;">
+      <div class="modal-head"><h3 class="modal-title">🌐 Đua Online & BXH (hquanxmetinh)</h3><button class="pbtn dark" onclick="OnlineRace.closeModal()">✕</button></div>
+      <div class="online-tabs">
+        <button id="tab-room-btn" class="active" onclick="OnlineRace.switchTab('room')">🏁 Phòng Đua (4 số)</button>
+        <button id="tab-live-btn" onclick="OnlineRace.switchTab('live')">🟢 Đang Chơi</button>
+        <button id="tab-lb-btn" onclick="OnlineRace.switchTab('lb')">🏆 Bảng Xếp Hạng</button>
+      </div>
+      <div id="tab-room">
+        <div class="opt-group"><label>Tên người chơi:</label><input id="ol-name" class="opt-input" maxlength="16" placeholder="Nhập tên..." /></div>
+        <div id="room-lobby">
+          <button class="pbtn green" style="width:100%;margin-bottom:8px;" onclick="OnlineRace.createRoom()">➕ Tạo Phòng Mới</button>
+          <div style="display:flex;gap:8px;"><input id="ol-code" class="opt-input" style="flex:1;" maxlength="4" placeholder="Mã 4 số..." /><button class="pbtn blue" onclick="OnlineRace.joinRoom()">🚪 Vào Phòng</button></div>
+        </div>
+        <div id="room-active" style="display:none;margin-top:8px;">
+          <div style="background:#1e293b;border:1px solid #475569;padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:11px;color:#94a3b8;font-weight:800;">MÃ PHÒNG</div>
+            <div id="active-room-code" style="font-size:26px;font-weight:900;letter-spacing:6px;color:#fde047;">----</div>
+          </div>
+          <div id="room-players" class="online-list"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button id="btn-start-race" class="pbtn gold" style="flex:1;display:none;" onclick="OnlineRace.startRace()">🚀 Bắt Đầu Đua</button>
+            <button class="pbtn red" style="flex:1;" onclick="OnlineRace.leaveRoom()">Rời Phòng</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-live" style="display:none;"><div id="live-players-list" class="online-list">Đang tải...</div></div>
+      <div id="tab-lb" style="display:none;"><div id="lb-list" class="online-list">Đang tải...</div><div style="display:flex;justify-content:flex-end;margin-top:10px;"><button class="pbtn blue" onclick="OnlineRace.loadLeaderboard()">🔄 Tải Lại</button></div></div>
+    </div></div>
   </div>
 
-  <script>
-    // Đổi tên 2 file dưới đây cho khớp đúng với tên file trên máy của bạn
-    const FILES = {
-      '2d': 'game_2d.html',
-      '3d': 'game_3d.html'
-    };
+    <!-- CINEMATIC OVERLAYS & AUDIO UNLOCK -->
+    <div id="cine-bar-top" class="cine-bar"></div>
+    <div id="cine-bar-bot" class="cine-bar"></div>
+    <div id="ending-vignette"></div>
+    <div id="cine-video-wrap"><video id="cine-video" playsinline></video></div>
+    <div id="cine-boss-card">
+      <div id="cbc-name">BĂNG VƯƠNG LÃO HẮC</div>
+      <div id="cbc-title">KẺ THỐNG TRỊ VĨNH CỬU CỦA MIỀN BĂNG GIÁ</div>
+      <div id="cbc-quote"></div>
+    </div>
+    <button id="cine-skip-btn" class="pbtn dark">⏭ Bỏ Qua (Skip)</button>
+    <div id="audio-unlock-bar">🔊 Nhấn vào đây hoặc phím bất kỳ để kích hoạt Âm Thanh Điện Ảnh 3D</div>
 
-    function goVersion(ver) {
-      localStorage.setItem('metinh_last_version', ver);
-      window.location.href = FILES[ver];
-    }
-  </script>
+    <!-- AUDIO MIXER MODAL -->
+    <div class="modal-bg" id="modal-audio-mixer">
+      <div class="modal-card" style="max-width:520px;">
+        <div class="modal-head">
+          <h3 class="modal-title">🎛️ Bảng Điều Khiển Âm Thanh (6 Kênh)</h3>
+          <button class="pbtn dark" onclick="document.getElementById('modal-audio-mixer').style.display='none'">✕</button>
+        </div>
+        <div class="audio-mixer-grid" id="audio-mixer-sliders"></div>
+        <div style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#1e293b;border:1px solid #334155;font-size:11.5px;color:#94a3b8;line-height:1.5;">
+          💡 <b>Hệ thống âm thanh 3D:</b> Đang chạy bộ tổng hợp Web Audio đa lớp (3D Spatial + Reverb + Crossfade 3 Phase) và hỗ trợ nạp file <code>.mp3/.ogg</code> qua <code>window.AudioAssets.register(key, url)</code>.
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button class="pbtn dark" id="btn-audio-reset">↺ Mặc Định</button>
+          <button class="pbtn gold" onclick="document.getElementById('modal-audio-mixer').style.display='none'">✅ Đóng</button>
+        </div>
+      </div>
+    </div>
+
+  <script defer src="js/core-engine.js"></script>
+  <script defer src="js/audio-cinematic.js"></script>
+  <script defer src="js/spring-open-world.js"></script>
+  <script defer src="js/dlc-spring.js"></script>
+  <script defer src="js/spring-npcs-pro.js"></script>
+  <script defer src="js/combat-upgrade.js"></script>
+  <script defer src="js/new-content.js"></script>
+  <script defer src="js/save-slots.js"></script>
+  <script defer src="js/settings-graphics-pro.js"></script>
+  <script defer src="js/character-progression.js"></script>
+  <script defer src="js/online-social.js"></script>
+  <script defer src="js/world-utilities.js"></script>
 </body>
 </html>

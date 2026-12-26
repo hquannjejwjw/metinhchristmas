@@ -16,7 +16,12 @@
     { id: 'void_edge', icon: '🌌', name: 'Ngoài Rìa Cây Giới Hạn', tx: 34, ty: 13, check: (G) => !!(G.q?.bossOuter || G.visitedMaps?.void_edge), desc: 'Rìa hư không nơi Bóng Ma Rìa Tuyết ẩn náu.', grad: 'linear-gradient(135deg,#09090b,#312e81)' },
     { id: 'desert_edge', icon: '🏜️', name: 'Rìa Sa Mạc & Hang Cổ', tx: 10, ty: 15, check: (G) => !!(G.q?.bossFinal || G.visitedMaps?.desert_edge), desc: 'Vùng cát cổ đại nối sang Chapter III.', grad: 'linear-gradient(135deg,#78350f,#b45309)' },
     { id: 'spring_kingdom', icon: '🐭', name: 'Bản Chuột (Chapter III)', tx: 11, ty: 49, check: (G) => !!(G.ch3?.portalOpen || G.visitedMaps?.spring_kingdom), desc: 'Vương quốc Bản Chuột & hang ổ Vua Độc.', grad: 'linear-gradient(135deg,#14532d,#047857)' },
-    { id: 'spring_dlc', icon: '🌸', name: 'Vương Quốc Mùa Xuân Phích', tx: 10, ty: 56, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Thôn Lồng Đèn, suối hoa anh đào & 10 Boss Vịch.', grad: 'linear-gradient(135deg,#831843,#065f46)' },
+    { id: 'spring_dlc', icon: '🏰', name: 'Vương Quốc Mùa Xuân — Thủ Đô', tx: 72, ty: 91, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Thế giới mở 6 vùng: Thủ Đô Hoàng Gia, Rừng Anh Đào, Thung Lũng, Núi Thần, Hồ Pha Lê & Rừng Cổ Đại.', grad: 'linear-gradient(135deg,#0284c7,#065f46)' },
+    { id: 'spring_dlc_sakura', mapOverride: 'spring_dlc', icon: '🌸', name: 'Vùng 2: Rừng Hoa Anh Đào', tx: 36, ty: 44, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Rừng anh đào ngập cánh hoa bay, hồ nước & Đền Cổ.', grad: 'linear-gradient(135deg,#9d174d,#be185d)' },
+    { id: 'spring_dlc_valley', mapOverride: 'spring_dlc', icon: '🌾', name: 'Vùng 3: Thung Lũng Mùa Xuân', tx: 28, ty: 108, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Đồng cỏ hoa, cối xay gió, suối uốn lượn & trang trại.', grad: 'linear-gradient(135deg,#15803d,#65a30d)' },
+    { id: 'spring_dlc_mtn', mapOverride: 'spring_dlc', icon: '⛰️', name: 'Vùng 4: Núi Thần & Thác Nước', tx: 72, ty: 38, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Núi cao hùng vĩ, thác nước khổng lồ, cầu treo & Bệ Lõi.', grad: 'linear-gradient(135deg,#334155,#0369a1)' },
+    { id: 'spring_dlc_lake', mapOverride: 'spring_dlc', icon: '💎', name: 'Vùng 5: Hồ Pha Lê', tx: 96, ty: 112, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Hồ nước trong suốt, cầu đá trắng & Cung Điện Pha Lê.', grad: 'linear-gradient(135deg,#0e7490,#7e22ce)' },
+    { id: 'spring_dlc_ancient', mapOverride: 'spring_dlc', icon: '🌳', name: 'Vùng 6: Khu Rừng Cổ Đại', tx: 112, ty: 56, check: (G) => !!(G.springDlc?.portalUnlocked || G.visitedMaps?.spring_dlc), desc: 'Cây cổ thụ khổng lồ, tàn tích cổ & tinh linh rừng.', grad: 'linear-gradient(135deg,#064e3b,#166534)' },
   ];
 
   const BESTIARY = [
@@ -97,8 +102,9 @@
       const grid = document.getElementById('world-map-grid');
       if (!grid || !h.G) return;
       grid.innerHTML = WORLD_NODES.map((n) => {
-        const unlocked = !!(n.always || h.G.visitedMaps?.[n.id] || (n.check && n.check(h.G)));
-        const isHere = h.G.map === n.id;
+        const targetMap = n.mapOverride || n.id;
+        const unlocked = !!(n.always || h.G.visitedMaps?.[targetMap] || (n.check && n.check(h.G)));
+        const isHere = !n.mapOverride && h.G.map === n.id;
         return `
           <div class="wmap-card ${isHere ? 'here' : ''} ${unlocked ? '' : 'locked'}" style="background:${n.grad};">
             <div class="wmap-head">
@@ -109,7 +115,7 @@
             <div class="wmap-desc">${n.desc}</div>
             <button class="pbtn ${isHere ? 'dark' : unlocked ? 'gold' : 'dark'}" style="width:100%;margin-top:8px;padding:6px;"
               ${!unlocked || isHere ? 'disabled' : ''}
-              onclick="WorldUtilsUI.fastTravel('${n.id}', ${n.tx}, ${n.ty})">
+              onclick="WorldUtilsUI.fastTravel('${targetMap}', ${n.tx}, ${n.ty}, '${n.name}')">
               ${isHere ? 'Đang tại khu vực này' : unlocked ? '🌀 Dịch Chuyển Nhanh' : '🔒 Khám phá để mở khóa'}
             </button>
           </div>
@@ -346,7 +352,7 @@
           if (el) el.style.display = 'none';
         });
       },
-      fastTravel(mapId, tx, ty) {
+      fastTravel(mapId, tx, ty, customLabel) {
         if (!h.G) return;
         if (h.dialogue?.isPlayerInCombat?.()) {
           h.ui?.showToast('⚔️ Đang đánh Boss/chiến đấu, không thể Dịch Chuyển Nhanh!');
@@ -354,7 +360,7 @@
         }
         this.closeAll();
         h.changeMap(mapId, tx, ty);
-        h.ui?.showToast(`🌀 Đã dịch chuyển nhanh tới ${WORLD_NODES.find((x) => x.id === mapId)?.name || mapId}!`, true);
+        h.ui?.showToast(`🌀 Đã dịch chuyển nhanh tới ${customLabel || WORLD_NODES.find((x) => x.id === mapId)?.name || mapId}!`, true);
       },
       togglePhotoMode,
       setPhotoFilter(idx) {

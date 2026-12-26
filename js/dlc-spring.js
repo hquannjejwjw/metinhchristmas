@@ -61,12 +61,12 @@
         hp: 3100,
         dmg: 22,
         spd: 4.3,
-        tx: 38,
-        ty: 36,
+        tx: 36,
+        ty: 44,
         color: '#f59e0b',
         accent: '#fef08a',
         scale: 1.25,
-        zone: { vi: 'Cổng Cầu Gỗ Đầu Mê Lộ' },
+        zone: { vi: 'Rừng Hoa Anh Đào — Cầu Gỗ Hồ Đào' },
         name: { vi: '🦆 Vịch Húc Cầu Gỗ' },
         title: { vi: 'Tiên Phong Chiếm Cầu' },
         quote: { vi: '"Quác! Không một kẻ nào được bước qua cây cầu gỗ này!"' },
@@ -86,12 +86,12 @@
         hp: 3900,
         dmg: 25,
         spd: 4.5,
-        tx: 39,
-        ty: 27,
+        tx: 38,
+        ty: 98,
         color: '#ef4444',
         accent: '#fb923c',
         scale: 1.3,
-        zone: { vi: 'Ngã Tư Lồng Đèn Vỡ' },
+        zone: { vi: 'Thung Lũng Mùa Xuân — Ngã Tư Hoa' },
         name: { vi: '🔥 Vịch Viêm Lồng Đèn' },
         title: { vi: 'Kẻ Đốt Lồng Đèn' },
         quote: { vi: '"Ánh đèn mùa xuân sẽ hóa tro tàn dưới vòng lửa của ta!"' },
@@ -111,12 +111,12 @@
         hp: 4900,
         dmg: 29,
         spd: 4.8,
-        tx: 48,
-        ty: 19,
+        tx: 72,
+        ty: 42,
         color: '#10b981',
         accent: '#6ee7b7',
         scale: 1.38,
-        zone: { vi: 'Cửa Ngõ Đài Xuân Phong' },
+        zone: { vi: 'Núi Thần Mùa Xuân — Đèo Xuân Phong' },
         name: { vi: '🌪️ Vịch Cuồng Phong' },
         title: { vi: 'Hộ Vệ Cơn Lốc' },
         quote: { vi: '"Cơn lốc xuân phong này sẽ nghiền nát ý chí của ngươi!"' },
@@ -136,12 +136,12 @@
         hp: 5200,
         dmg: 28,
         spd: 4.7,
-        tx: 25,
-        ty: 19,
+        tx: 32,
+        ty: 28,
         color: '#facc15',
         accent: '#fef9c3',
         scale: 1.35,
-        zone: { vi: 'Đền Ánh Sáng Ngã Rẽ' },
+        zone: { vi: 'Rừng Hoa Anh Đào — Đền Ánh Sáng' },
         name: { vi: '✨ Ảo Ảnh Đèn Giao Lộ' },
         title: { vi: 'Bẫy Quang Minh' },
         quote: { vi: '"Ngươi đã thắp đủ 3 ngọn đèn ngã rẽ — vậy hãy bước vào bẫy sáng của ta!"' },
@@ -161,12 +161,12 @@
         hp: 5500,
         dmg: 30,
         spd: 5.1,
-        tx: 12,
-        ty: 29,
+        tx: 16,
+        ty: 118,
         color: '#ec4899',
         accent: '#fbcfe8',
         scale: 1.32,
-        zone: { vi: 'Ngõ Cụt Phía Tây' },
+        zone: { vi: 'Thung Lũng Mùa Xuân — Trại Thảo Nguyên Tây' },
         name: { vi: '⚔️ Thống Lĩnh Vịch Phục Kích' },
         title: { vi: 'Chỉ Huy Đàn Vịch Tây' },
         quote: { vi: '"Muốn cứu con tin ở ngõ cụt này? Đón lấy mưa đạn và binh đoàn Vịch!"' },
@@ -186,12 +186,12 @@
         hp: 5800,
         dmg: 31,
         spd: 5.3,
-        tx: 68,
-        ty: 29,
+        tx: 116,
+        ty: 60,
         color: '#8b5cf6',
         accent: '#ddd6fe',
         scale: 1.35,
-        zone: { vi: 'Thánh Tích Hẻm Cổ Vật' },
+        zone: { vi: 'Khu Rừng Cổ Đại — Tàn Tích Cổ Vật' },
         name: { vi: '🔮 Hư Ảnh Hẻm Cổ Vật' },
         title: { vi: 'Kẻ Đánh Cắp Cổ Vật' },
         quote: { vi: '"Ba cổ vật trong các hẻm đã gọi ta tỉnh dậy! Đừng hòng bắt kịp tia quét!"' },
@@ -211,12 +211,12 @@
         hp: 7200,
         dmg: 34,
         spd: 5.2,
-        tx: 10,
-        ty: 9,
+        tx: 18,
+        ty: 18,
         color: '#f472b6',
         accent: '#be185d',
         scale: 1.48,
-        zone: { vi: 'Đền Rìa Hoa' },
+        zone: { vi: 'Rừng Hoa Anh Đào — Đền Cổ Hoa Đào' },
         name: { vi: '🌸 Kiếm Linh Rìa Hoa' },
         title: { vi: 'Thủ Hộ Đền Rìa Hoa' },
         quote: { vi: '"Dáng vẻ thanh thoát này chỉ là khởi đầu... khi nổi giận, cả ngôi đền sẽ đổi sắc!"' },
@@ -236,12 +236,12 @@
         hp: 7800,
         dmg: 36,
         spd: 5.0,
-        tx: 85,
-        ty: 51,
+        tx: 114,
+        ty: 112,
         color: '#06b6d4',
         accent: '#1d4ed8',
         scale: 1.52,
-        zone: { vi: 'Hang Suối Ngầm Ngoằn Ngoèo' },
+        zone: { vi: 'Hồ Pha Lê — Cung Điện Pha Lê Giữa Hồ' },
         name: { vi: '🌊 Thủy Triều Suối Ngầm' },
         title: { vi: 'Chúa Tể Suối Ngầm' },
         quote: { vi: '"Dòng suối ngầm sẽ cuốn phăng kẻ xâm nhập, rồi tách đôi chiến trường bằng bão xoáy!"' },
@@ -261,12 +261,12 @@
         hp: 8400,
         dmg: 38,
         spd: 5.5,
-        tx: 83,
-        ty: 11,
+        tx: 120,
+        ty: 26,
         color: '#fb7185',
         accent: '#9f1239',
         scale: 1.5,
-        zone: { vi: 'Vườn Đào Phong Ấn' },
+        zone: { vi: 'Khu Rừng Cổ Đại — Rừng Cổ Thụ Phong Ấn' },
         name: { vi: '🗡️ Kiếm Sĩ Cánh Sắt' },
         title: { vi: 'Phong Ấn Vườn Đào' },
         quote: { vi: '"Ngươi đã quét sạch đám Vịch để phá phong ấn... hãy thử chống lại kiếm khí và mưa cánh sắt!"' },
@@ -286,12 +286,12 @@
         hp: 19200, // Được nhân thêm bởi finalBossTuning theo từng dạng
         dmg: 42,
         spd: 5.4,
-        tx: 48,
-        ty: 8,
+        tx: 72,
+        ty: 16,
         color: '#f59e0b',
         accent: '#dc2626',
         scale: 1.85,
-        zone: { vi: 'Bệ Lõi Mùa Xuân' },
+        zone: { vi: 'Núi Thần Mùa Xuân — Bệ Lõi Mùa Xuân' },
         name: { vi: '👑 Thần Vịch Tối Thượng' },
         title: { vi: 'Chúa Tể Xâm Lược Mùa Xuân' },
         quote: { vi: '"Ngươi tưởng vài nhát kiếm nhỏ bé có thể giành lại mùa xuân sao?"' },
@@ -305,24 +305,24 @@
       },
     },
 
-    // DANH SÁCH 16 NPC SONG NGỮ VIỆT/ANH
+    // DANH SÁCH 16 NPC GỐC NGUYÊN BẢN CỦA VƯƠNG QUỐC MÙA XUÂN PHÍCH (PHÂN BỐ 6 VÙNG)
     npcs: [
-      { id: 'sd_npc_01', map: 'spring_dlc', tx: 9, ty: 55, col: '#10b981', acc: 'dragon', name: { vi: '🐉 Xuân Tặc Xuân Phích' }, role: 'guide' },
-      { id: 'sd_npc_02', map: 'spring_dlc', tx: 38, ty: 52, col: '#f472b6', acc: 'elder_hat', name: { vi: '🌸 Trưởng Làng Hoa Xuân (Ông Đào)' }, role: 'elder' },
-      { id: 'sd_npc_03', map: 'spring_dlc', tx: 44, ty: 54, col: '#14b8a6', acc: 'apron', name: { vi: '⚒️ Thợ Rèn Ngọc Bích (Bà Ngọc)' }, role: 'smith' },
-      { id: 'sd_npc_04', map: 'spring_dlc', tx: 34, ty: 43, col: '#38bdf8', acc: 'cape', name: { vi: '🕊️ Sứ Giả Kháng Vịch (Chàng Én)' }, role: 'herald' },
-      { id: 'sd_npc_05', map: 'spring_dlc', tx: 15, ty: 14, col: '#e879f9', acc: 'halo', name: { vi: '⛩️ Người Giữ Đền Rìa Hoa' }, role: 'temple_keeper' },
-      { id: 'sd_npc_06', map: 'spring_dlc', tx: 30, ty: 56, col: '#fbbf24', acc: 'scarf', name: { vi: '🧧 Người Bán Bùa Xuân' }, role: 'charm_shop' },
-      { id: 'sd_npc_07', map: 'spring_dlc', tx: 36, ty: 46, col: '#a855f7', acc: 'wizard_hat', name: { vi: '🔮 Nhà Chiêm Tinh Cánh Hoa' }, role: 'astrologer' },
-      { id: 'sd_npc_08', map: 'spring_dlc', tx: 24, ty: 41, col: '#0ea5e9', acc: 'conical_hat', name: { vi: '🎣 Lão Câu Cá Suối Cạn' }, role: 'angler' },
-      { id: 'sd_npc_09', map: 'spring_dlc', tx: 56, ty: 43, col: '#dc2626', acc: 'helm', name: { vi: '🛡️ Đội Trưởng Tuần Tra' }, role: 'captain' },
-      { id: 'sd_npc_10', map: 'spring_dlc', tx: 27, ty: 29, col: '#6366f1', acc: 'scroll', name: { vi: '📜 Học Giả Bia Đá' }, role: 'scholar' },
-      { id: 'sd_npc_11', map: 'spring_dlc', tx: 52, ty: 56, col: '#f97316', acc: 'lantern', name: { vi: '🏮 Thợ Làm Lồng Đèn' }, role: 'lantern_maker' },
-      { id: 'sd_npc_12', map: 'spring_dlc', tx: 77, ty: 46, col: '#22c55e', acc: 'herbs', name: { vi: '🌿 Dược Sư Rễ Ngọc' }, role: 'apothecary' },
-      { id: 'sd_npc_13', map: 'spring_dlc', tx: 15, ty: 36, col: '#94a3b8', acc: 'cloak', name: { vi: '❄️ Kẻ Sống Sót Rìa Tuyết' }, role: 'survivor' },
-      { id: 'sd_npc_14', map: 'spring_dlc', tx: 48, ty: 14, col: '#fde047', acc: 'halo', name: { vi: '✨ Bóng Linh Giữ Lõi' }, role: 'core_spirit' },
-      { id: 'sd_npc_15', map: 'spring_dlc', tx: 14, ty: 59, col: '#c084fc', acc: 'scroll', name: { vi: '🎬 Người Lưu Ký Ức' }, role: 'archivist' },
-      { id: 'sd_npc_16', map: 'spring_dlc', tx: 49, ty: 60, col: '#d97706', acc: 'scarf', name: { vi: '🏺 Thương Nhân Cổ Vật' }, role: 'trader' },
+      { id: 'sd_npc_01', map: 'spring_dlc', tx: 70, ty: 91, col: '#10b981', acc: 'dragon', name: { vi: '🐉 Xuân Tặc Xuân Phích' }, role: 'guide' },
+      { id: 'sd_npc_02', map: 'spring_dlc', tx: 72, ty: 82, col: '#f472b6', acc: 'elder_hat', name: { vi: '🌸 Trưởng Làng Hoa Xuân (Ông Đào)' }, role: 'elder' },
+      { id: 'sd_npc_03', map: 'spring_dlc', tx: 79, ty: 82, col: '#14b8a6', acc: 'apron', name: { vi: '⚒️ Thợ Rèn Ngọc Bích (Bà Ngọc)' }, role: 'smith' },
+      { id: 'sd_npc_04', map: 'spring_dlc', tx: 46, ty: 58, col: '#38bdf8', acc: 'cape', name: { vi: '🕊️ Sứ Giả Kháng Vịch (Chàng Én)' }, role: 'herald' },
+      { id: 'sd_npc_05', map: 'spring_dlc', tx: 24, ty: 22, col: '#e879f9', acc: 'halo', name: { vi: '⛩️ Người Giữ Đền Rìa Hoa' }, role: 'temple_keeper' },
+      { id: 'sd_npc_06', map: 'spring_dlc', tx: 65, ty: 82, col: '#fbbf24', acc: 'scarf', name: { vi: '🧧 Người Bán Bùa Xuân' }, role: 'charm_shop' },
+      { id: 'sd_npc_07', map: 'spring_dlc', tx: 66, ty: 46, col: '#a855f7', acc: 'wizard_hat', name: { vi: '🔮 Nhà Chiêm Tinh Cánh Hoa' }, role: 'astrologer' },
+      { id: 'sd_npc_08', map: 'spring_dlc', tx: 93, ty: 110, col: '#0ea5e9', acc: 'conical_hat', name: { vi: '🎣 Lão Câu Cá Suối Cạn' }, role: 'angler' },
+      { id: 'sd_npc_09', map: 'spring_dlc', tx: 42, ty: 94, col: '#dc2626', acc: 'helm', name: { vi: '🛡️ Đội Trưởng Tuần Tra' }, role: 'captain' },
+      { id: 'sd_npc_10', map: 'spring_dlc', tx: 108, ty: 62, col: '#6366f1', acc: 'scroll', name: { vi: '📜 Học Giả Bia Đá' }, role: 'scholar' },
+      { id: 'sd_npc_11', map: 'spring_dlc', tx: 28, ty: 108, col: '#f97316', acc: 'lantern', name: { vi: '🏮 Thợ Làm Lồng Đèn' }, role: 'lantern_maker' },
+      { id: 'sd_npc_12', map: 'spring_dlc', tx: 104, ty: 92, col: '#22c55e', acc: 'herbs', name: { vi: '🌿 Dược Sư Rễ Ngọc' }, role: 'apothecary' },
+      { id: 'sd_npc_13', map: 'spring_dlc', tx: 40, ty: 48, col: '#94a3b8', acc: 'cloak', name: { vi: '❄️ Kẻ Sống Sót Rìa Tuyết' }, role: 'survivor' },
+      { id: 'sd_npc_14', map: 'spring_dlc', tx: 72, ty: 26, col: '#fde047', acc: 'halo', name: { vi: '✨ Bóng Linh Giữ Lõi' }, role: 'core_spirit' },
+      { id: 'sd_npc_15', map: 'spring_dlc', tx: 74, ty: 91, col: '#c084fc', acc: 'scroll', name: { vi: '🎬 Người Lưu Ký Ức' }, role: 'archivist' },
+      { id: 'sd_npc_16', map: 'spring_dlc', tx: 96, ty: 98, col: '#d97706', acc: 'scarf', name: { vi: '🏺 Thương Nhân Cổ Vật' }, role: 'trader' },
     ],
 
     // CÔNG THỨC RÈN / ĐỔI VŨ KHÍ & GIÁP BOSS TẠI BÀ NGỌC
@@ -381,130 +381,8 @@
   // 2. XÂY DỰNG BẢN ĐỒ LƯỚI NGOẰN NGOÈO — VƯƠNG QUỐC MÙA XUÂN PHÍCH (96x68)
   // ==========================================================================
   function buildSpringDlcGrid(pi, Ue) {
-    const W = 96, H = 68;
-    // Bắt đầu bằng rừng đào (T) để chạm khắc hệ thống mê lộ nhiều ngã rẽ & lối nhỏ
-    const g = pi(W, H, 'T');
-
-    // Helper khắc đường nối ngoằn ngoèo giữa 2 điểm với độ rộng w (mặc định 3 ô)
-    const carveRect = (x, y, w, h, ch = 'E') => Ue(g, x, y, w, h, ch);
-    const carvePath = (pts, width = 3, ch = 'R') => {
-      const half = Math.floor(width / 2);
-      for (let i = 0; i < pts.length - 1; i++) {
-        let [x0, y0] = pts[i];
-        let [x1, y1] = pts[i + 1];
-        while (x0 !== x1 || y0 !== y1) {
-          carveRect(x0 - half, y0 - half, width, width, ch);
-          if (x0 !== x1) x0 += Math.sign(x1 - x0);
-          else if (y0 !== y1) y0 += Math.sign(y1 - y0);
-        }
-        carveRect(x1 - half, y1 - half, width, width, ch);
-      }
-    };
-
-    // --- KHU 1: BẾN HOA ĐÀO (KHU AN TOÀN & XUẤT PHÁT, Tây Nam) ---
-    carveRect(4, 51, 16, 12, 'E');
-    carveRect(6, 54, 11, 5, 'R');
-    g[56][6] = 'O';   // Cổng về Cây Me Giáng Sinh Cổ
-    // (Đã bỏ các trụ P thừa ở Bến Hoa Đào vì có Suối Hoa Hồi Máu & Lưu Mốc tại 12,59)
-
-    // --- KHU 2: THÔN LỒNG ĐÈN (TRUNG TÂM LÀNG — NHIỀU HẺM QUANH CO) ---
-    carveRect(26, 46, 30, 17, 'E');
-    // Các ngôi nhà tạo thành mạng hẻm lồng đèn ngoằn ngoèo
-    carveRect(28, 48, 3, 2, 'H');
-    carveRect(33, 56, 3, 2, 'H');
-    carveRect(41, 47, 3, 2, 'H');
-    carveRect(47, 50, 3, 2, 'H');
-    carveRect(41, 58, 3, 2, 'H');
-    carveRect(52, 48, 3, 2, 'H');
-    // Hẻm nối ngoằn ngoèo trong làng
-    carvePath([[18, 56], [22, 56], [22, 52], [27, 52], [32, 52], [38, 52], [44, 54], [52, 54], [52, 59], [48, 60]], 2, 'R');
-    carvePath([[30, 56], [30, 59], [37, 59], [37, 52]], 2, 'R');
-    carvePath([[36, 46], [36, 51]], 2, 'R');
-    g[52][38] = 'P';
-
-    // --- KHU 3: SUỐI HOA & CẦU GỖ ZIC-ZAC ---
-    carveRect(14, 38, 60, 4, 'W'); // Dòng suối mùa xuân chắn ngang
-    // 3 Cầu gỗ zic-zac băng qua suối
-    carvePath([[24, 46], [24, 42], [26, 42], [26, 39], [23, 39], [23, 35]], 3, 'R'); // Cầu Tây (Lão Câu Cá)
-    carvePath([[36, 46], [36, 43], [38, 43], [38, 36]], 3, 'R');                     // Cầu Chính (B01)
-    carvePath([[55, 48], [55, 43], [58, 43], [58, 39], [54, 39], [54, 35]], 3, 'R'); // Cầu Đông (Đội Trưởng Tuần Tra)
-    // Bãi bờ suối cho NPC
-    carveRect(22, 40, 4, 3, 'E');
-    carveRect(33, 42, 4, 3, 'E');
-    carveRect(54, 42, 5, 3, 'E');
-
-    // --- KHU 4: MÊ LỘ VỊCH CHIẾM (ĐƯỜNG NGOẰN NGOÈO, NGÃ RẼ, ĐÁNH VÒNG, NGÕ CỤT CÓ THƯỞNG) ---
-    // Sân Boss B01 (Cổng Cầu Gỗ Đầu Mê Lộ)
-    carveRect(34, 33, 9, 5, 'E');
-    // Trục ngoằn ngoèo trung tâm lên B02 (Ngã Tư Lồng Đèn Vỡ)
-    carvePath([[38, 34], [38, 32], [32, 32], [32, 28], [39, 28]], 3, 'R');
-    carvePath([[38, 34], [46, 34], [46, 30], [49, 30], [49, 27], [42, 27]], 3, 'R'); // Vòng đánh úp phía Đông
-    // Sân Boss B02 (Ngã Tư Lồng Đèn Vỡ) — đã xóa trụ P thừa giữa sân Boss
-    carveRect(35, 24, 9, 7, 'E');
-
-    // Nhánh Tây: Ngã Ba Cổ Tự (Học Giả Bia Đá) -> Ngõ Cụt Phía Tây (B05) + Lối tắt ẩn về Bến Hoa Đào
-    carveRect(24, 27, 6, 5, 'E');
-    carvePath([[35, 28], [28, 28]], 3, 'R');
-    carvePath([[23, 35], [27, 35], [27, 30]], 3, 'R');
-    carvePath([[25, 29], [20, 29], [20, 32], [15, 32], [15, 29], [12, 29]], 3, 'R');
-    carveRect(7, 25, 10, 9, 'E'); // Sân Boss B05 (Ngõ Cụt Phía Tây)
-    // Lối tắt hẹp từ Bến Hoa Đào lên phía Tây (qua Kẻ Sống Sót Rìa Tuyết)
-    carvePath([[10, 51], [10, 45], [14, 45], [14, 36], [18, 36], [18, 31]], 2, 'R');
-    carveRect(13, 34, 5, 4, 'E'); // Chỗ đứng Kẻ Sống Sót Rìa Tuyết
-
-    // Nhánh Tây Bắc: Đền Ánh Sáng (B04 — 3 đèn ngã rẽ)
-    carvePath([[27, 27], [27, 23], [25, 23], [25, 19]], 3, 'R');
-    carvePath([[37, 24], [37, 21], [30, 21], [27, 21]], 2, 'R'); // Vòng nối tắt giữa B02 & B04
-    carveRect(21, 16, 9, 6, 'E'); // Sân Boss B04
-
-    // Nhánh Đông: Hẻm Cổ Vật (B06) & các ngõ cụt có cổ vật/rương thưởng
-    carvePath([[54, 35], [61, 35], [61, 31], [67, 31]], 3, 'R');
-    carvePath([[49, 27], [56, 27], [56, 24], [63, 24], [63, 28], [67, 28]], 3, 'R');
-    carveRect(64, 26, 10, 8, 'E'); // Sân Boss B06
-    // Ngõ cụt có thưởng (cổ vật 1, 2, 3 & rương ẩn)
-    carvePath([[22, 52], [19, 52], [19, 47]], 2, 'R'); // Ngõ cụt Cổ Vật 1 (19,47)
-    carvePath([[55, 48], [63, 48], [63, 51]], 2, 'R'); // Ngõ cụt Cổ Vật 2 (63,51)
-    carvePath([[68, 33], [68, 36], [71, 36]], 2, 'R'); // Ngõ cụt Cổ Vật 3 (71,36)
-
-    // Trục lên Cửa Ngõ Đài Xuân Phong (B03)
-    carvePath([[39, 24], [39, 21], [44, 21], [44, 19], [48, 19]], 3, 'R');
-    carvePath([[56, 24], [56, 19], [50, 19]], 3, 'R'); // Nhánh vòng Đông lên B03
-    carveRect(43, 16, 11, 6, 'E'); // Sân Boss B03
-
-    // --- KHU 5: CÁC SÂN ĐẤU ẨN 2 DẠNG & BỆ LÕI MÙA XUÂN (B10 — 3 DẠNG) ---
-    // 5A. Đền Rìa Hoa (B07 — 2 Dạng, góc Tây Bắc) — đã xóa trụ P thừa giữa sân Boss
-    carvePath([[12, 25], [12, 20], [16, 20], [16, 14], [12, 14]], 2, 'R');
-    carvePath([[21, 18], [16, 18], [16, 14]], 2, 'R');
-    carveRect(5, 5, 13, 11, 'E'); // Sân Đền Rìa Hoa (B07 ở 10,9; Người Giữ Đền ở 15,14)
-
-    // 5B. Hang Suối Ngầm Ngoằn Ngoèo (B08 — 2 Dạng, góc Đông Nam)
-    carveRect(74, 38, 19, 24, 'M'); // Vách hang đá
-    carveRect(76, 40, 15, 20, 'E'); // Lòng hang
-    carveRect(78, 43, 11, 3, 'W');  // Suối ngầm trong hang
-    carvePath([[55, 54], [65, 54], [65, 47], [73, 47], [77, 47]], 3, 'R'); // Lối vào hang từ Đông Làng
-    carvePath([[77, 47], [81, 47], [81, 42], [85, 42], [85, 51]], 3, 'R'); // Cầu đá zic-zac qua suối ngầm
-    carveRect(80, 48, 10, 8, 'E'); // Sân Boss B08 (85,51)
-
-    // 5C. Vườn Đào Phong Ấn (B09 — 2 Dạng, góc Đông Bắc)
-    carvePath([[68, 26], [68, 21], [74, 21], [74, 15], [81, 15]], 3, 'R');
-    carvePath([[53, 17], [65, 17], [65, 12], [75, 12]], 2, 'R'); // Đường tắt phía Bắc từ B03
-    carveRect(76, 5, 15, 13, 'E'); // Sân Vườn Đào Phong Ấn (B09 ở 83,11)
-
-    // 5D. Đài Xuân Phong & Bệ Lõi Mùa Xuân (B10 — Boss Cuối 3 Dạng, chính Bắc)
-    carvePath([[48, 16], [48, 13]], 4, 'R');
-    carveRect(35, 3, 27, 12, 'E'); // Sân đấu rộng thoáng viền hoa đào & đèn lồng
-    carveRect(45, 6, 7, 5, 'E');   // Bệ Lõi Mùa Xuân 3D (đã bỏ 35 trụ P xếp kín gây rối!)
-    g[15][48] = 'P';               // 1 Trụ Hồi Sinh duy nhất ngay trước cổng Đài Xuân Phong
-
-    // Đảm bảo viền ngoài 2 ô luôn là rừng kín (T)
-    Ue(g, 0, 0, W, 2, 'T');
-    Ue(g, 0, H - 2, W, 2, 'T');
-    Ue(g, 0, 0, 2, H, 'T');
-    Ue(g, W - 2, 0, 2, H, 'T');
-
-    return { w: W, h: H, grid: g, secretZones: [] };
+    return window.SpringOpenWorld.buildGrid(pi, Ue);
   }
-
   // ==========================================================================
   // 3. KHỞI TẠO & CÀI ĐẶT DLC SAU KHI CORE GAME SẴN SÀNG
   // ==========================================================================
@@ -1142,15 +1020,8 @@
     // ========================================================================
     const origGetHeight = h.collision.getHeight.bind(h.collision);
     h.collision.getHeight = function (wx, wz, mapKey = this.mapKey) {
-      if (mapKey === MAP_ID) {
-        const m = B.Ft[MAP_ID];
-        const tx = Math.max(0, Math.min(m.w - 1, Math.floor(wx / TILE)));
-        const ty = Math.max(0, Math.min(m.h - 1, Math.floor(wz / TILE)));
-        const ch = m.grid[ty]?.[tx] || 'E';
-        if (ch === 'W') return -0.78;
-        if (ch === 'M') return 2.9;
-        if (ch === 'R' || ch === 'P' || ch === 'O' || ch === 'H') return 0.02;
-        return Math.sin(wx * 0.08) * Math.cos(wz * 0.08) * 0.16;
+      if (mapKey === MAP_ID && window.SpringOpenWorld) {
+        return window.SpringOpenWorld.getHeight(wx, wz);
       }
       return origGetHeight(wx, wz, mapKey);
     };
@@ -1189,356 +1060,14 @@
     };
 
     function decorateSpringDlcMap(mgr) {
-      const m = B.Ft[MAP_ID];
-      const st = ensureDlcState(h.G);
-      const group = mgr.mapGroup;
-
-      // 1. Cây hoa anh đào 2 tầng tán rực rỡ dọc viền rừng & quanh các sân đấu
-      const blossomSpots = [];
-      for (let y = 2; y < m.h - 2; y += 3) {
-        for (let x = 2; x < m.w - 2; x += 3) {
-          if (m.grid[y][x] === 'T') {
-            const nearWalk = (
-              (m.grid[y - 2]?.[x] && m.grid[y - 2][x] !== 'T') ||
-              (m.grid[y + 2]?.[x] && m.grid[y + 2][x] !== 'T') ||
-              (m.grid[y]?.[x - 2] && m.grid[y][x - 2] !== 'T') ||
-              (m.grid[y]?.[x + 2] && m.grid[y][x + 2] !== 'T')
-            );
-            if (nearWalk) blossomSpots.push([x, y]);
-          }
+      try {
+        const st = ensureDlcState(h.G);
+        window.SpringOpenWorld.buildScene(h, B, T, mgr, st, dlcWorld);
+        if (st.kingdomRestored) {
+          spawnTetFestivalProps(mgr.mapGroup);
         }
-      }
-      const maxTrees = 145;
-      const step = Math.max(1, Math.floor(blossomSpots.length / maxTrees));
-      const matPetalGround = new T.MeshBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.48, side: T.DoubleSide, depthWrite: false });
-      const groundPetalGeo = new T.CircleGeometry(1.65, 10);
-      for (let i = 0; i < blossomSpots.length; i += step) {
-        const [tx, ty] = blossomSpots[i];
-        const wp = B.De(tx, ty);
-        const sc = 0.92 + (i % 4) * 0.14;
-        const tree = new T.Group();
-        const tr = new T.Mesh(sharedPool.trunkGeo, sharedPool.matWood);
-        tr.position.y = 1.4;
-        const cap1 = new T.Mesh(sharedPool.canopyGeo, i % 2 === 0 ? sharedPool.matBlossom1 : sharedPool.matBlossom2);
-        cap1.position.y = 3.1;
-        cap1.scale.set(1.22, 0.78, 1.22);
-        const cap2 = new T.Mesh(sharedPool.canopyGeo, i % 2 === 0 ? sharedPool.matBlossom2 : sharedPool.matBlossom1);
-        cap2.position.set(0.55, 3.85, -0.35);
-        cap2.scale.set(0.82, 0.65, 0.82);
-        const carpet = new T.Mesh(groundPetalGeo, matPetalGround);
-        carpet.rotation.x = -Math.PI / 2;
-        carpet.position.y = 0.06;
-        tree.add(tr, cap1, cap2, carpet);
-        tree.scale.setScalar(sc);
-        tree.position.set(wp.x, 0, wp.z);
-        group.add(tree);
-      }
-
-      // 1B. Nhà Cổ Thôn Lồng Đèn 3D (mái ngói đỏ cong, tường gỗ ấm, cửa sổ phát sáng & đèn lồng)
-      const villageHouses = [
-        [28, 48, 3, 2], [33, 56, 3, 2], [41, 47, 3, 2],
-        [47, 50, 3, 2], [41, 58, 3, 2], [52, 48, 3, 2],
-      ];
-      const matHouseWall = new T.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 });
-      const matHouseTimber = new T.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
-      const matPagodaRoof = new T.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55, metalness: 0.15 });
-      const matGoldTrim = new T.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3, metalness: 0.75, emissive: 0xca8a04, emissiveIntensity: 0.35 });
-      const matWarmWin = new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.5 });
-      villageHouses.forEach(([hx, hy, hw, hh]) => {
-        const cx = (hx + hw * 0.5) * TILE;
-        const cz = (hy + hh * 0.5) * TILE;
-        const bw = hw * TILE * 0.92;
-        const bd = hh * TILE * 0.92;
-        const hg = new T.Group();
-        const base = new T.Mesh(new T.BoxGeometry(bw + 0.4, 0.35, bd + 0.4), matHouseTimber);
-        base.position.y = 0.18;
-        const body = new T.Mesh(new T.BoxGeometry(bw, 3.0, bd), matHouseWall);
-        body.position.y = 1.75;
-        body.castShadow = true;
-        body.receiveShadow = true;
-        h.collision.addCameraWall(body);
-        const roof1 = new T.Mesh(new T.ConeGeometry(Math.max(bw, bd) * 0.84, 1.9, 4), matPagodaRoof);
-        roof1.position.y = 4.15;
-        roof1.rotation.y = Math.PI / 4;
-        roof1.castShadow = true;
-        const roofCap = new T.Mesh(new T.BoxGeometry(bw * 0.52, 0.22, 0.28), matGoldTrim);
-        roofCap.position.y = 5.1;
-        const door = new T.Mesh(new T.BoxGeometry(1.1, 2.0, 0.12), matHouseTimber);
-        door.position.set(0, 1.25, bd * 0.5 + 0.04);
-        [-1, 1].forEach((side) => {
-          const win = new T.Mesh(new T.BoxGeometry(0.95, 0.9, 0.1), matWarmWin);
-          win.position.set(side * bw * 0.28, 2.05, bd * 0.5 + 0.04);
-          const lan = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternRed);
-          lan.position.set(side * bw * 0.42, 3.0, bd * 0.5 + 0.42);
-          hg.add(win, lan);
-        });
-        hg.add(base, body, roof1, roofCap, door);
-        hg.position.set(cx, 0, cz);
-        group.add(hg);
-      });
-
-      // 1C. Dòng Suối Mùa Xuân lấp lánh + Hoa Sen phát sáng + 3 Cầu Gỗ Uốn Cong
-      const matSpringWater = new T.MeshStandardMaterial({
-        color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.32,
-        roughness: 0.12, metalness: 0.45, transparent: true, opacity: 0.84,
-      });
-      const streamPlane = new T.Mesh(new T.PlaneGeometry(60 * TILE, 4.2 * TILE), matSpringWater);
-      streamPlane.rotation.x = -Math.PI / 2;
-      streamPlane.position.set(44 * TILE, -0.26, 40 * TILE);
-      group.add(streamPlane);
-
-      // Suối ngầm Hang Đông Nam
-      const cavernStream = new T.Mesh(new T.PlaneGeometry(11 * TILE, 3.2 * TILE), matSpringWater);
-      cavernStream.rotation.x = -Math.PI / 2;
-      cavernStream.position.set(83.5 * TILE, -0.26, 44.5 * TILE);
-      group.add(cavernStream);
-
-      // Hoa sen & lá sen nổi trên mặt suối
-      const matLily = new T.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.7 });
-      const matLotus = new T.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 0.75 });
-      for (let lx = 17; lx <= 71; lx += 5) {
-        if (Math.abs(lx - 24) < 3 || Math.abs(lx - 37) < 3 || Math.abs(lx - 56) < 3) continue;
-        const lp = B.De(lx, 39.5 + (lx % 2) * 1.1);
-        const pad = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 0.05, 8), matLily);
-        pad.position.set(lp.x, -0.22, lp.z);
-        const fl = new T.Mesh(new T.OctahedronGeometry(0.24, 0), matLotus);
-        fl.position.set(lp.x, -0.04, lp.z);
-        group.add(pad, fl);
-      }
-
-      // 3 Cầu Gỗ Đỏ có lan can & đèn lồng bắc qua suối
-      [[24.5, 40], [37.5, 40], [56, 40]].forEach(([bx, by]) => {
-        const bp = B.De(bx, by);
-        const bg = new T.Group();
-        const deck = new T.Mesh(new T.BoxGeometry(3.2 * TILE, 0.28, 4.6 * TILE), matHouseTimber);
-        deck.position.y = 0.08;
-        deck.receiveShadow = true;
-        bg.add(deck);
-        [-1, 1].forEach((side) => {
-          const rail = new T.Mesh(new T.BoxGeometry(0.18, 0.16, 4.6 * TILE), matPagodaRoof);
-          rail.position.set(side * 1.55 * TILE, 0.95, 0);
-          bg.add(rail);
-          [-2.0, 0, 2.0].forEach((pz) => {
-            const p = new T.Mesh(new T.CylinderGeometry(0.1, 0.12, 1.35, 6), matPagodaRoof);
-            p.position.set(side * 1.55 * TILE, 0.68, pz * TILE);
-            bg.add(p);
-            if (pz !== 0) {
-              const l = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternGlow);
-              l.position.set(side * 1.55 * TILE, 1.55, pz * TILE);
-              bg.add(l);
-            }
-          });
-        });
-        bg.position.set(bp.x, 0, bp.z);
-        group.add(bg);
-      });
-
-      // 1D. Cổng Chào Hoa Đào (Torii Đỏ - Vàng) tại các điểm nhấn bản đồ
-      function addSpringTorii(tx, ty, rotY = 0) {
-        const tp = B.De(tx, ty);
-        const tg = new T.Group();
-        [-2.8, 2.8].forEach((px) => {
-          const col = new T.Mesh(new T.CylinderGeometry(0.24, 0.3, 5.4, 8), matPagodaRoof);
-          col.position.set(px, 2.7, 0);
-          col.castShadow = true;
-          const base = new T.Mesh(new T.CylinderGeometry(0.38, 0.44, 0.55, 8), matHouseTimber);
-          base.position.set(px, 0.28, 0);
-          const lan = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternRed);
-          lan.position.set(px * 0.72, 3.7, 0.35);
-          tg.add(col, base, lan);
-        });
-        const topBeam = new T.Mesh(new T.BoxGeometry(7.6, 0.45, 0.55), matPagodaRoof);
-        topBeam.position.y = 5.35;
-        const goldBeam = new T.Mesh(new T.BoxGeometry(6.8, 0.22, 0.42), matGoldTrim);
-        goldBeam.position.y = 4.45;
-        tg.add(topBeam, goldBeam);
-        tg.rotation.y = rotY;
-        tg.position.set(tp.x, 0, tp.z);
-        group.add(tg);
-      }
-      addSpringTorii(24, 52, Math.PI / 2); // Cổng vào Thôn Lồng Đèn
-      addSpringTorii(38, 37, 0);           // Cổng Cầu Gỗ Mê Lộ
-      addSpringTorii(48, 14, 0);           // Cổng Đài Xuân Phong
-
-      // 1E. BỆ LÕI MÙA XUÂN 3D HOÀNH TRÁNG (thay thế 35 trụ P cũ ở 48, 8)
-      const pCore = B.De(48, 8);
-      const coreGroup = new T.Group();
-      coreGroup.userData.neverCull = true;
-      const matJadeAltar = new T.MeshStandardMaterial({ color: 0x065f46, roughness: 0.32, metalness: 0.38, emissive: 0x047857, emissiveIntensity: 0.25 });
-      const dais1 = new T.Mesh(new T.CylinderGeometry(7.8, 8.6, 0.36, 24), matJadeAltar);
-      dais1.position.y = 0.18;
-      dais1.receiveShadow = true;
-      const dais2 = new T.Mesh(new T.CylinderGeometry(5.6, 6.2, 0.32, 24), matGoldTrim);
-      dais2.position.y = 0.42;
-      const magicRing = new T.Mesh(
-        new T.RingGeometry(4.2, 4.7, 32),
-        new T.MeshBasicMaterial({ color: 0xf9a8d4, side: T.DoubleSide, transparent: true, opacity: 0.85 })
-      );
-      magicRing.rotation.x = -Math.PI / 2;
-      magicRing.position.y = 0.62;
-      coreGroup.add(dais1, dais2, magicRing);
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * Math.PI * 2;
-        const px = Math.cos(a) * 9.5;
-        const pz = Math.sin(a) * 9.5;
-        const col = new T.Mesh(new T.CylinderGeometry(0.42, 0.55, 6.2, 8), matJadeAltar);
-        col.position.set(px, 3.1, pz);
-        const gem = new T.Mesh(new T.OctahedronGeometry(0.52, 0), matGoldTrim);
-        gem.position.set(px, 6.65, pz);
-        coreGroup.add(col, gem);
-      }
-      const coreLight = new T.PointLight(0xfde047, 3.6, 36);
-      coreLight.position.y = 8.5;
-      coreGroup.add(coreLight);
-      coreGroup.position.set(pCore.x, 0, pCore.z);
-      group.add(coreGroup);
-      mgr.animatedProps.push({ type: 'spin', mesh: magicRing, speed: 0.45 });
-
-      // 2. Đèn lồng dẫn đường tại các ngã rẽ & lối tắt (giúp người chơi không lạc)
-      const guideLanternCoords = [
-        [10, 56], [18, 56], [24, 52], [38, 52], [52, 54],
-        [24, 42], [38, 42], [55, 42], [38, 33], [39, 27],
-        [27, 29], [15, 36], [14, 29], [25, 22], [61, 31],
-        [68, 29], [48, 20], [48, 14], [15, 14], [75, 47], [75, 15],
-      ];
-      guideLanternCoords.forEach(([tx, ty]) => {
-        const wp = B.De(tx, ty);
-        const post = new T.Mesh(sharedPool.postGeo, sharedPool.matWood);
-        post.position.set(wp.x + 0.9, 1.25, wp.z + 0.9);
-        const orb = new T.Mesh(sharedPool.lanternGeo, sharedPool.matLanternGlow);
-        orb.position.set(wp.x + 0.9, 2.55, wp.z + 0.9);
-        group.add(post, orb);
-      });
-
-      // 3. Cổng dịch chuyển về Cây Me Giáng Sinh Cổ tại Bến Hoa Đào (6, 56)
-      const pHome = B.De(6, 56);
-      const portalRing = new T.Mesh(
-        new T.TorusGeometry(1.35, 0.14, 8, 20),
-        new T.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.3 })
-      );
-      portalRing.position.set(pHome.x, 1.6, pHome.z);
-      group.add(portalRing);
-      mgr.interactables.push({
-        type: 'sd_portal_home',
-        id: 'sd_portal_home',
-        x: pHome.x, z: pHome.z, r: 3.4,
-        label: L() === 'vi' ? '🌀 Về Cây Me Giáng Sinh Cổ' : '🌀 Return to Ancient Tamarind Tree',
-      });
-
-      // 4. Điểm hồi máu & lưu mốc tại Bến Hoa Đào (12, 59)
-      const pHeal = B.De(12, 59);
-      const shrine = new T.Mesh(
-        new T.CylinderGeometry(0.65, 0.85, 1.2, 8),
-        new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.7 })
-      );
-      shrine.position.set(pHeal.x, 0.6, pHeal.z);
-      group.add(shrine);
-      mgr.interactables.push({
-        type: 'sd_heal_shrine',
-        id: 'sd_heal_shrine',
-        x: pHeal.x, z: pHeal.z, r: 3.2,
-        label: L() === 'vi' ? '🌸 Suối Hoa Hồi Máu & Lưu Mốc' : '🌸 Blossom Heal & Checkpoint',
-      });
-
-      // 5. Ba ngọn đèn ngã rẽ cần thắp để mở Boss ẩn B04
-      const lanternDefs = [
-        { id: 'L1', tx: 32, ty: 32 },
-        { id: 'L2', tx: 48, ty: 30 },
-        { id: 'L3', tx: 25, ty: 22 },
-      ];
-      lanternDefs.forEach((ld) => {
-        const wp = B.De(ld.tx, ld.ty);
-        const lit = st.litLanterns.includes(ld.id);
-        const mat = new T.MeshStandardMaterial({
-          color: lit ? 0xfde047 : 0x64748b,
-          emissive: lit ? 0xf59e0b : 0x000000,
-          emissiveIntensity: lit ? 1.8 : 0,
-        });
-        const pillar = new T.Mesh(new T.CylinderGeometry(0.22, 0.3, 1.8, 7), sharedPool.matWood);
-        pillar.position.set(wp.x, 0.9, wp.z);
-        const lamp = new T.Mesh(new T.OctahedronGeometry(0.38, 0), mat);
-        lamp.position.set(wp.x, 2.05, wp.z);
-        group.add(pillar, lamp);
-        dlcWorld.lanternRefs[ld.id] = lamp;
-        mgr.interactables.push({
-          type: 'sd_lantern',
-          id: ld.id,
-          x: wp.x, z: wp.z, r: 3.3,
-          label: L() === 'vi' ? `🏮 Thắp Đèn Ngã Rẽ (${ld.id})` : `🏮 Light Crossroads Lantern (${ld.id})`,
-        });
-      });
-
-      // 6. Ba cổ vật rải rác trong các ngõ cụt để mở Boss ẩn B06
-      const artifactDefs = [
-        { id: 'A1', tx: 19, ty: 47 },
-        { id: 'A2', tx: 63, ty: 51 },
-        { id: 'A3', tx: 71, ty: 36 },
-      ];
-      artifactDefs.forEach((ad) => {
-        const wp = B.De(ad.tx, ad.ty);
-        const taken = st.collectedArtifacts.includes(ad.id);
-        const orb = new T.Mesh(
-          new T.OctahedronGeometry(0.42, 0),
-          new T.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x9333ea, emissiveIntensity: 1.5 })
-        );
-        orb.position.set(wp.x, 1.0, wp.z);
-        orb.visible = !taken;
-        group.add(orb);
-        dlcWorld.artifactRefs[ad.id] = orb;
-        mgr.interactables.push({
-          type: 'sd_artifact',
-          id: ad.id,
-          x: wp.x, z: wp.z, r: 3.2,
-          label: L() === 'vi' ? `🏺 Nhặt Cổ Vật Hẻm (${ad.id})` : `🏺 Collect Alley Relic (${ad.id})`,
-        });
-      });
-
-      // 7. Rương thưởng ở các ngõ cụt
-      const chestDefs = [
-        { id: 'C1', tx: 19, ty: 49, coins: 120, mat: 'sd_shard_basic' },
-        { id: 'C2', tx: 64, ty: 50, coins: 150, mat: 'sd_shard_core' },
-        { id: 'C3', tx: 11, ty: 45, coins: 100, mat: 'sd_charm_heal' },
-      ];
-      chestDefs.forEach((cd) => {
-        const wp = B.De(cd.tx, cd.ty);
-        const opened = st.chestsOpened.includes(cd.id);
-        const box = new T.Mesh(
-          new T.BoxGeometry(0.95, 0.65, 0.72),
-          new T.MeshStandardMaterial({ color: opened ? 0x64748b : 0xd97706, emissive: opened ? 0 : 0x92400e, emissiveIntensity: 0.4 })
-        );
-        box.position.set(wp.x, 0.35, wp.z);
-        group.add(box);
-        mgr.interactables.push({
-          type: 'sd_chest',
-          id: cd.id,
-          coins: cd.coins,
-          mat: cd.mat,
-          mesh: box,
-          x: wp.x, z: wp.z, r: 3.0,
-          label: L() === 'vi' ? '🎁 Mở Rương Ngõ Cụt' : '🎁 Open Dead-End Chest',
-        });
-      });
-
-      // 8. Cánh hoa anh đào rơi liên tục (giới hạn hạt cho mobile)
-      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-      const pCount = isMobile ? CFG.perf.maxPetalsMobile : CFG.perf.maxPetalsDesktop;
-      const pGeo = new T.BufferGeometry();
-      const pPos = new Float32Array(pCount * 3);
-      for (let i = 0; i < pCount; i++) {
-        pPos[i * 3] = Math.random() * m.w * TILE;
-        pPos[i * 3 + 1] = Math.random() * 18 + 1;
-        pPos[i * 3 + 2] = Math.random() * m.h * TILE;
-      }
-      pGeo.setAttribute('position', new T.BufferAttribute(pPos, 3));
-      const pMat = new T.PointsMaterial({ color: CFG.palette.peachPink, size: 0.34, transparent: true, opacity: 0.88, depthWrite: false });
-      const petals = new T.Points(pGeo, pMat);
-      petals.userData = { W: m.w * TILE, H: m.h * TILE };
-      group.add(petals);
-      dlcWorld.petals = petals;
-
-      // 9. Nếu đã hạ Boss cuối B10 -> Dựng cảnh Tết ấm no (quầy bánh chưng/bánh tét, lồng đèn đỏ vàng)
-      if (st.kingdomRestored) {
-        spawnTetFestivalProps(group);
+      } catch (err) {
+        console.error('[SpringOpenWorld] buildScene error:', err);
       }
     }
 
@@ -1553,7 +1082,7 @@
       const matTie = new T.MeshStandardMaterial({ color: 0xfde047, roughness: 0.5 });
 
       const stallPositions = [
-        [35, 51], [41, 51], [35, 54], [46, 55],
+        [67, 84], [77, 84], [67, 74], [77, 74],
       ];
       stallPositions.forEach(([tx, ty], idx) => {
         const wp = B.De(tx, ty);
@@ -1590,7 +1119,7 @@
           lRed.position.set(lx, 1.95, 0.55);
           stall.add(lRed);
         });
-        stall.position.set(wp.x, 0, wp.z);
+        stall.position.set(wp.x, h.collision.getHeight(wp.x, wp.z, MAP_ID), wp.z);
         fg.add(stall);
       });
 
@@ -1617,29 +1146,37 @@
     // 3.6. SPAWN QUÁI THƯỜNG (LOÀI VỊCH: VỊCH BINH & VỊCH CHIẾN)
     // ========================================================================
     const DUCK_SPAWNS = [
-      // Cụm tuần tra dọc khúc cua & ngã rẽ Mê Lộ Vịch Chiếm
-      { id: 'sd_d01', elite: false, tx: 35, ty: 35, hp: 145, dmg: 16, spd: 3.6, coins: 24 },
-      { id: 'sd_d02', elite: false, tx: 42, ty: 34, hp: 145, dmg: 16, spd: 3.6, coins: 24 },
-      { id: 'sd_d03', elite: true,  tx: 46, ty: 33, hp: 310, dmg: 25, spd: 3.2, coins: 52 },
-      { id: 'sd_d04', elite: false, tx: 32, ty: 30, hp: 155, dmg: 17, spd: 3.7, coins: 26 },
-      { id: 'sd_d05', elite: false, tx: 48, ty: 29, hp: 155, dmg: 17, spd: 3.7, coins: 26 },
-      { id: 'sd_d06', elite: true,  tx: 29, ty: 28, hp: 325, dmg: 26, spd: 3.2, coins: 55 },
-      { id: 'sd_d07', elite: false, tx: 20, ty: 30, hp: 160, dmg: 18, spd: 3.8, coins: 28 },
-      { id: 'sd_d08', elite: true,  tx: 16, ty: 29, hp: 340, dmg: 27, spd: 3.3, coins: 58 },
-      { id: 'sd_d09', elite: false, tx: 56, ty: 35, hp: 165, dmg: 18, spd: 3.8, coins: 28 },
-      { id: 'sd_d10', elite: false, tx: 60, ty: 31, hp: 165, dmg: 18, spd: 3.8, coins: 28 },
-      { id: 'sd_d11', elite: true,  tx: 63, ty: 26, hp: 350, dmg: 28, spd: 3.3, coins: 60 },
-      { id: 'sd_d12', elite: false, tx: 36, ty: 21, hp: 175, dmg: 19, spd: 3.9, coins: 30 },
-      { id: 'sd_d13', elite: false, tx: 55, ty: 22, hp: 175, dmg: 19, spd: 3.9, coins: 30 },
-      { id: 'sd_d14', elite: true,  tx: 44, ty: 20, hp: 370, dmg: 29, spd: 3.4, coins: 64 },
-      { id: 'sd_d15', elite: false, tx: 66, ty: 48, hp: 170, dmg: 19, spd: 3.8, coins: 30 },
-      { id: 'sd_d16', elite: true,  tx: 74, ty: 17, hp: 390, dmg: 30, spd: 3.5, coins: 68 },
-      { id: 'sd_d17', elite: false, tx: 71, ty: 21, hp: 185, dmg: 20, spd: 3.9, coins: 32 },
-      { id: 'sd_d18', elite: true,  tx: 16, ty: 17, hp: 390, dmg: 30, spd: 3.4, coins: 68 },
+      // Quái Vịch phân bố tự nhiên khắp các vùng ngoại ô (Rừng Hoa Anh Đào, Thung Lũng, Núi Thần, Rừng Cổ Đại)
+      { id: 'sd_d01', elite: false, tx: 42, ty: 52, hp: 145, dmg: 16, spd: 3.6, coins: 24 },
+      { id: 'sd_d02', elite: false, tx: 34, ty: 46, hp: 145, dmg: 16, spd: 3.6, coins: 24 },
+      { id: 'sd_d03', elite: true,  tx: 28, ty: 26, hp: 310, dmg: 25, spd: 3.2, coins: 52 },
+      { id: 'sd_d04', elite: false, tx: 22, ty: 38, hp: 155, dmg: 17, spd: 3.7, coins: 26 },
+      { id: 'sd_d05', elite: false, tx: 42, ty: 94, hp: 155, dmg: 17, spd: 3.7, coins: 26 },
+      { id: 'sd_d06', elite: true,  tx: 32, ty: 104, hp: 325, dmg: 26, spd: 3.2, coins: 55 },
+      { id: 'sd_d07', elite: false, tx: 20, ty: 112, hp: 160, dmg: 18, spd: 3.8, coins: 28 },
+      { id: 'sd_d08', elite: true,  tx: 26, ty: 120, hp: 340, dmg: 27, spd: 3.3, coins: 58 },
+      { id: 'sd_d09', elite: false, tx: 64, ty: 46, hp: 165, dmg: 18, spd: 3.8, coins: 28 },
+      { id: 'sd_d10', elite: false, tx: 80, ty: 46, hp: 165, dmg: 18, spd: 3.8, coins: 28 },
+      { id: 'sd_d11', elite: true,  tx: 76, ty: 36, hp: 350, dmg: 28, spd: 3.3, coins: 60 },
+      { id: 'sd_d12', elite: false, tx: 104, ty: 72, hp: 175, dmg: 19, spd: 3.9, coins: 30 },
+      { id: 'sd_d13', elite: false, tx: 110, ty: 56, hp: 175, dmg: 19, spd: 3.9, coins: 30 },
+      { id: 'sd_d14', elite: true,  tx: 122, ty: 46, hp: 370, dmg: 29, spd: 3.4, coins: 64 },
+      { id: 'sd_d15', elite: false, tx: 92, ty: 102, hp: 170, dmg: 19, spd: 3.8, coins: 30 },
+      { id: 'sd_d16', elite: true,  tx: 116, ty: 34, hp: 390, dmg: 30, spd: 3.5, coins: 68 },
+      { id: 'sd_d17', elite: false, tx: 108, ty: 28, hp: 185, dmg: 20, spd: 3.9, coins: 32 },
+      { id: 'sd_d18', elite: true,  tx: 94, ty: 30, hp: 390, dmg: 30, spd: 3.4, coins: 68 },
+      // Bổ sung quái đặc trưng cho bờ Hồ Pha Lê & Khu Rừng Cổ Đại & Đồi Hoa
+      { id: 'sd_d19', elite: false, tx: 90, ty: 118, hp: 180, dmg: 19, spd: 3.8, coins: 30 },
+      { id: 'sd_d20', elite: true,  tx: 114, ty: 84, hp: 360, dmg: 28, spd: 3.4, coins: 62 },
+      { id: 'sd_d21', elite: false, tx: 124, ty: 70, hp: 190, dmg: 21, spd: 3.9, coins: 34 },
+      { id: 'sd_d22', elite: true,  tx: 18, ty: 44, hp: 330, dmg: 26, spd: 3.3, coins: 56 },
     ];
 
     function spawnSingleDuck(def) {
-      const wp = B.De(def.tx, def.ty);
+      let wp = B.De(def.tx, def.ty);
+      if (window.SpringOpenWorld?.colliders) {
+        wp = window.SpringOpenWorld.colliders.resolveAgainstSolids(wp.x, wp.z, 0.9);
+      }
       const y = h.collision.getHeight(wp.x, wp.z, MAP_ID);
       const mdl = buildDuckModel(def.elite);
       mdl.root.position.set(wp.x, y, wp.z);
@@ -1707,6 +1244,18 @@
       const t = h.time || performance.now() * 0.001;
       for (const e of this.list) {
         if (!e.isDuck || e.hp <= 0) continue;
+        // Giữ quái luôn bám đúng địa hình 3D, không xuyên công trình và ở trong vùng đã phân
+        const homeD = Math.hypot(e.x - e.homeX, e.z - e.homeZ);
+        if (homeD > 26) {
+          const backAng = Math.atan2(e.homeX - e.x, e.homeZ - e.z);
+          const backRes = h.collision.resolveMove(e.x, e.z, e.x + Math.sin(backAng) * e.spd * 1.4 * dt, e.z + Math.cos(backAng) * e.spd * 1.4 * dt, 0.7);
+          e.x = backRes.x; e.z = backRes.z;
+        } else if (window.SpringOpenWorld?.colliders) {
+          const pushed = window.SpringOpenWorld.colliders.resolveAgainstSolids(e.x, e.z, 0.65);
+          e.x = pushed.x; e.z = pushed.z;
+        }
+        e.y = h.collision.getHeight(e.x, e.z, MAP_ID);
+        if (e.mdl?.root) e.mdl.root.position.set(e.x, e.y, e.z);
         if (e.mdl?.parts?.wingL) {
           const flap = Math.sin(t * (e.isEliteDuck ? 8 : 11) + e.homeX) * 0.55;
           e.mdl.parts.wingL.rotation.z = 0.35 + flap;
@@ -1849,8 +1398,10 @@
         // Lao húc + sóng đẩy
         spawnWarningRing(px, b.y, pz, 3.6, cfg.color, 0.9, () => {
           if (!b.alive) return;
-          const res = h.collision.resolveMove(b.x, b.z, px, pz, 0.7);
+          const res = h.collision.resolveMove(b.x, b.z, px, pz, 1.0);
           b.x = res.x; b.z = res.z;
+          b.y = h.collision.getHeight(b.x, b.z, MAP_ID);
+          b.mdl.root.position.set(b.x, b.y, b.z);
           dlcAudio.playLayered('boss_impact', b.x, b.z);
           h.vfx?.spawnRing(b.x, b.y, b.z, 4.8, cfg.color, 0.5);
           if (h.player && Math.hypot(h.player.x - b.x, h.player.z - b.z) < 4.5) {
@@ -1909,8 +1460,10 @@
       } else if (code === 'B06') {
         // Dịch chuyển ngắn + quét tia
         const tx = px - Math.sin(ang) * 4.5, tz = pz - Math.cos(ang) * 4.5;
-        const res = h.collision.resolveMove(b.x, b.z, tx, tz, 0.7);
+        const res = h.collision.resolveMove(b.x, b.z, tx, tz, 1.0);
         b.x = res.x; b.z = res.z;
+        b.y = h.collision.getHeight(b.x, b.z, MAP_ID);
+        b.mdl.root.position.set(b.x, b.y, b.z);
         h.vfx?.spawnRing(b.x, b.y, b.z, 3.2, '#8b5cf6', 0.4);
         for (let i = -1; i <= 1; i++) {
           const a = ang + i * 0.22;
@@ -1960,8 +1513,10 @@
           }
           spawnWarningRing(px, b.y, pz, 4.4, '#ef4444', 0.95, () => {
             if (!b.alive) return;
-            const res = h.collision.resolveMove(b.x, b.z, px, pz, 0.9);
+            const res = h.collision.resolveMove(b.x, b.z, px, pz, 1.1);
             b.x = res.x; b.z = res.z;
+            b.y = h.collision.getHeight(b.x, b.z, MAP_ID);
+            b.mdl.root.position.set(b.x, b.y, b.z);
             dlcAudio.playLayered('boss_impact', b.x, b.z);
             h.cam?.shake(0.35, 0.3);
             h.vfx?.spawnRing(b.x, b.y, b.z, 5.2, '#ef4444', 0.5);
@@ -2165,6 +1720,11 @@
         origBossesUpdate(dt);
       }
 
+      // Cập nhật hệ sinh thái Thế Giới Mở (Mây, Cối Xay Gió, Thác Nước, Ngày/Đêm, Vùng Đất)
+      if (h.G?.map === MAP_ID && window.SpringOpenWorld) {
+        window.SpringOpenWorld.update(h, dlcWorld, dt);
+      }
+
       // Cập nhật cánh hoa anh đào rơi trên spring_dlc
       if (dlcWorld.petals && h.G?.map === MAP_ID) {
         const pos = dlcWorld.petals.geometry.attributes.position;
@@ -2239,17 +1799,24 @@
         if (!b.engaged && dist < 15) b.engaged = true;
         if (!b.engaged) continue;
 
-        // Di chuyển truy đuổi & xoay mặt về phía người chơi
+        // Di chuyển truy đuổi & xoay mặt về phía người chơi (luôn ở trong vùng đã phân & không xuyên công trình)
         b.yaw = Math.atan2(h.player.x - b.x, h.player.z - b.z);
         b.mdl.root.rotation.y = b.yaw;
         const spdMult = b.dlcCode === 'B10' ? CFG.finalBossTuning.phaseSpeedMult[b.phase - 1] : (b.phase >= 2 ? 1.18 : 1.0);
-        if (dist > 3.1 && dist < 34) {
-          const step = b.spd * spdMult * dt;
-          const res = h.collision.resolveMove(b.x, b.z, b.x + Math.sin(b.yaw) * step, b.z + Math.cos(b.yaw) * step, 0.85);
+        const homeDist = Math.hypot(b.x - b.homeX, b.z - b.homeZ);
+        if (homeDist > 30) {
+          // Quay về lãnh địa nếu bị kéo quá xa khỏi vùng
+          const backAng = Math.atan2(b.homeX - b.x, b.homeZ - b.z);
+          const step = b.spd * 1.4 * dt;
+          const res = h.collision.resolveMove(b.x, b.z, b.x + Math.sin(backAng) * step, b.z + Math.cos(backAng) * step, 1.05);
           b.x = res.x; b.z = res.z;
-          b.y = h.collision.getHeight(b.x, b.z, MAP_ID);
-          b.mdl.root.position.set(b.x, b.y, b.z);
+        } else if (dist > 3.1 && dist < 34) {
+          const step = b.spd * spdMult * dt;
+          const res = h.collision.resolveMove(b.x, b.z, b.x + Math.sin(b.yaw) * step, b.z + Math.cos(b.yaw) * step, 1.05);
+          b.x = res.x; b.z = res.z;
         }
+        b.y = h.collision.getHeight(b.x, b.z, MAP_ID);
+        b.mdl.root.position.set(b.x, b.y, b.z);
 
         // Đòn cận chiến
         b.atkCd -= dt;
@@ -2898,7 +2465,7 @@
                   st.portalUnlocked = true;
                   h.save?.saveGame();
                   h.dialogue.closeDialogue();
-                  h.changeMap(MAP_ID, 10, 56);
+                  h.changeMap(MAP_ID, 72, 91);
                 },
               },
               { label: vi ? 'Để sau' : 'Later', fn: () => h.dialogue.closeDialogue() },
@@ -3146,9 +2713,9 @@
           }
           h.G.p.hp = h.G.p.maxHp;
           h.G.p.warm = 100;
-          h.G.spawn = { map: MAP_ID, x: 12 * 30, y: 59 * 30 };
+          h.G.spawn = { map: MAP_ID, x: 72 * 30, y: 91 * 30 };
           dlcAudio.playLayered('spring_chime');
-          h.ui?.showToast(L() === 'vi' ? '🌸 Đã hồi đầy máu & lưu mốc tại Bến Hoa Đào!' : '🌸 Full HP restored & checkpoint saved!', true);
+          h.ui?.showToast(L() === 'vi' ? '🌸 Đã hồi đầy máu & lưu mốc tại Thủ Đô Vương Quốc Mùa Xuân!' : '🌸 Full HP restored & checkpoint saved!', true);
           h.ui?.updateHUD();
           h.save?.saveGame();
           return;
@@ -3234,9 +2801,9 @@
       const st = ensureDlcState(h.G);
       if (st) { st.seenIntro = true; h.save?.saveGame(); }
       const vi = L() === 'vi';
-      const pVillage = B.De(38, 52);
-      const pBridge = B.De(38, 38);
-      const pStart = B.De(10, 56);
+      const pVillage = B.De(72, 78);
+      const pBridge = B.De(36, 44);
+      const pStart = B.De(72, 91);
 
       const shots = [
         {
@@ -3397,8 +2964,8 @@
       h.save?.saveGame();
       if (h.G.map === MAP_ID) spawnTetFestivalProps(h.sceneMgr.mapGroup);
       const vi = L() === 'vi';
-      const pCore = B.De(48, 8);
-      const pVillage = B.De(38, 52);
+      const pCore = B.De(72, 16);
+      const pVillage = B.De(72, 78);
 
       h.cine.playSequence([
         {
@@ -3462,33 +3029,33 @@
             id: 'sd_t1',
             done: !!(st.portalUnlocked && st.talkedNpcs.sd_npc_02),
             map: st.portalUnlocked ? MAP_ID : 'hill',
-            tx: st.portalUnlocked ? 38 : 25,
-            ty: st.portalUnlocked ? 52 : 13,
-            t: vi ? 'Tầng 1: Mở cổng Xuân Phích & gặp Ông Đào (Thôn Lồng Đèn)' : 'Tier 1: Open Spring Portal & meet Elder Đào',
+            tx: st.portalUnlocked ? 72 : 25,
+            ty: st.portalUnlocked ? 82 : 13,
+            t: vi ? 'Tầng 1: Mở cổng Xuân Phích & gặp Ông Đào (Thủ Đô Mùa Xuân)' : 'Tier 1: Open Spring Portal & meet Elder Đào',
             reward: '🌸 Mở khóa DLC',
           },
           {
             id: 'sd_t2',
             done: main3 >= 3,
             map: MAP_ID,
-            tx: !st.defeatedBosses.B01 ? 38 : !st.defeatedBosses.B02 ? 39 : 48,
-            ty: !st.defeatedBosses.B01 ? 36 : !st.defeatedBosses.B02 ? 27 : 19,
-            t: vi ? `Tầng 2: Khám phá ngã rẽ & hạ 3 Boss đường đi (${main3}/3)` : `Tier 2: Clear paths & defeat 3 path Bosses (${main3}/3)`,
+            tx: !st.defeatedBosses.B01 ? 36 : !st.defeatedBosses.B02 ? 38 : 72,
+            ty: !st.defeatedBosses.B01 ? 44 : !st.defeatedBosses.B02 ? 98 : 42,
+            t: vi ? `Tầng 2: Khám phá 6 Vùng & hạ 3 Boss đường đi (${main3}/3)` : `Tier 2: Explore & defeat 3 path Bosses (${main3}/3)`,
             reward: '⚔️ Vũ khí/Giáp Boss Đường Đi',
           },
           {
             id: 'sd_t3',
             done: hidden6 >= 6,
             map: MAP_ID,
-            tx: 36, ty: 46,
+            tx: 72, ty: 73,
             t: vi ? `Tầng 3: Thắp đèn (${st.litLanterns.length}/3), Cổ vật (${st.collectedArtifacts.length}/3) & hạ Boss ẩn (${hidden6}/6)` : `Tier 3: Lanterns (${st.litLanterns.length}/3), Relics (${st.collectedArtifacts.length}/3) & Hidden Bosses (${hidden6}/6)`,
-            reward: '🔮 Mở 6 Boss Ẩn & Bệ Lõi',
+            reward: '🔮 Mở 6 Boss Ẩn & Núi Thần',
           },
           {
             id: 'sd_t4',
             done: !!st.defeatedBosses.B10,
             map: MAP_ID,
-            tx: 48, ty: 8,
+            tx: 72, ty: 16,
             t: vi ? `Tầng 4: Hạ Thần Vịch Tối Thượng (3 Dạng) & rèn trang bị Boss (${dlcGear}/15)` : `Tier 4: Defeat 3-Phase Final Boss (B10) & forge Boss gear (${dlcGear}/15)`,
             reward: '👑 Bộ Tối Thượng & Tết Ấm No',
           },
@@ -3697,19 +3264,19 @@
       if (tab === 'tp') {
         const btn1 = document.createElement('button');
         btn1.className = 'pbtn green';
-        btn1.textContent = '🌸 Vương Quốc Mùa Xuân Phích (DLC - Bến Hoa Đào)';
+        btn1.textContent = '🌸 Thế Giới Mở Vương Quốc Mùa Xuân (Thủ Đô)';
         btn1.onclick = () => {
           ensureDlcState(h.G).portalUnlocked = true;
-          window.GameUI.tp(MAP_ID, 10, 56);
+          window.GameUI.tp(MAP_ID, 72, 91);
         };
         const btn2 = document.createElement('button');
         btn2.className = 'pbtn gold';
-        btn2.textContent = '👑 DLC: Bệ Lõi Mùa Xuân (Thần Vịch Tối Thượng)';
+        btn2.textContent = '👑 Núi Thần: Bệ Lõi Mùa Xuân (Boss B10)';
         btn2.onclick = () => {
           const st = ensureDlcState(h.G);
           st.portalUnlocked = true;
           ['B01', 'B02', 'B03', 'B04', 'B05', 'B06'].forEach((c) => { st.defeatedBosses[c] = true; }); if (h.G.ch3) h.G.ch3.bossSpringEmperor = true;
-          window.GameUI.tp(MAP_ID, 48, 13);
+          window.GameUI.tp(MAP_ID, 72, 26);
         };
         row.appendChild(btn1);
         row.appendChild(btn2);
@@ -3819,7 +3386,7 @@
         if (!h.G.spawn || !h.G.spawn.map) {
           h.G.spawn = { map: 'world', x: 10 * 30, y: 22 * 30 };
         } else if (h.G.spawn.map === MAP_ID && h.G.spawn.x < 60 && h.G.spawn.y < 100) {
-          h.G.spawn = { map: MAP_ID, x: 12 * 30, y: 59 * 30 };
+          h.G.spawn = { map: MAP_ID, x: 72 * 30, y: 91 * 30 };
         }
         const spMap = h.G.spawn.map;
         const spTx = Math.max(2, Math.floor(h.G.spawn.x / 30));
