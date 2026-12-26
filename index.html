@@ -281,15 +281,25 @@
     const statusBox = document.getElementById("status-box");
     const statusText = document.getElementById("status-text");
 
+    const gameFiles = {
+      "2D": "game_2d.html",
+      "3D": "game_3d.html",
+    };
+
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         const version = btn.dataset.version;
+        const targetFile = gameFiles[version];
 
         buttons.forEach((b) => b.classList.remove("selected"));
         btn.classList.add("selected");
 
-        statusText.textContent = `Đã chọn phiên bản Me Tinh Christmas (${version}) — sẵn sàng khởi chạy!`;
+        statusText.textContent = `Đang mở Me Tinh Christmas (${version})...`;
         statusBox.classList.remove("hidden");
+
+        if (targetFile) {
+          window.location.href = targetFile;
+        }
       });
     });
   </script>
