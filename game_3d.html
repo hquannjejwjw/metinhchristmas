@@ -17,14 +17,66 @@
 
     <!-- NAME GATE -->
     <div id="name-gate">
-      <div class="gate-card">
+      <form class="gate-card" id="name-gate-form" onsubmit="event.preventDefault(); window.__submitNameGate();">
         <div class="menu-badge">🎄 METỊNH CHRISTMAS • 3D ACTION RPG</div>
         <h2 style="margin:0 0 6px;font-size:19px;color:#fef08a;">Nhập Tên Nhân Vật Của Bạn</h2>
         <p style="margin:0 0 14px;font-size:12px;color:#94a3b8;">Bắt buộc nhập tên để vào sảnh và chơi cùng bạn bè</p>
-        <input class="opt-input" id="gate-name-input" maxlength="16" placeholder="Nhập tên của bạn..." onkeydown="if(event.key==='Enter') GameUI.confirmGateName()" />
-        <button class="pbtn gold" style="width:100%;margin-top:12px;padding:10px;" onclick="GameUI.confirmGateName()">🎄 Vào Sảnh Game 3D</button>
-      </div>
+        <input class="opt-input" id="gate-name-input" type="text" maxlength="16" enterkeyhint="go" autocomplete="nickname" placeholder="Nhập tên của bạn..." />
+        <button type="submit" id="btn-gate-confirm" class="pbtn gold" style="width:100%;margin-top:12px;padding:12px;font-size:14px;">🎄 Vào Sảnh Game 3D</button>
+      </form>
     </div>
+    <script>
+      (function () {
+        var submitting = false;
+        window.__submitNameGate = function () {
+          if (submitting) return;
+          var inp = document.getElementById('gate-name-input');
+          var gate = document.getElementById('name-gate');
+          var val = ((inp && inp.value) || '').trim().slice(0, 16);
+          if (!val) {
+            if (inp) { inp.focus(); inp.style.borderColor = '#ef4444'; }
+            if (window.__METINH3D__ && window.__METINH3D__.ui) {
+              window.__METINH3D__.ui.showToast('⚠️ Vui lòng nhập tên trước khi vào sảnh!', true);
+            }
+            return;
+          }
+          submitting = true;
+          if (inp) { inp.style.borderColor = ''; inp.blur(); }
+          try { localStorage.setItem('metinh_xmas_player_name_v1', val); } catch (_) {}
+          try {
+            if (window.GameUI && typeof window.GameUI.confirmGateName === 'function') {
+              window.GameUI.confirmGateName();
+            }
+          } catch (err) {
+            console.warn('[NameGate] Fallback close:', err);
+          }
+          if (gate) gate.style.display = 'none';
+          // Sync with engine if core-engine.js was still loading on slow mobile network
+          if (!window.GameUI) {
+            var retry = setInterval(function () {
+              if (window.GameUI && window.__METINH3D__ && window.__METINH3D__.save) {
+                clearInterval(retry);
+                try {
+                  window.__METINH3D__.save.savePlayerName(val);
+                  if (window.OnlineRace && window.OnlineRace.setPresenceName) {
+                    window.OnlineRace.setPresenceName(val);
+                  }
+                } catch (_) {}
+              }
+            }, 150);
+          }
+          setTimeout(function () { submitting = false; }, 350);
+        };
+        // Mobile fix: handle tap directly before virtual keyboard blur swallows click
+        var btn = document.getElementById('btn-gate-confirm');
+        if (btn) {
+          btn.addEventListener('touchend', function (e) {
+            e.preventDefault();
+            window.__submitNameGate();
+          }, { passive: false });
+        }
+      })();
+    </script>
 
     <!-- MAIN MENU -->
     <div id="menu-screen">
