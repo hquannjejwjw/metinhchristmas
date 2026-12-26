@@ -258,14 +258,10 @@
       origSceneUpdatePro(dt);
       const t = h.time || performance.now() * 0.001;
 
-      // Subtle wind sway on instanced foliage & shimmer on water when enabled
+      // Subtle shimmer on water when enabled (avoid rotating InstancedMesh around origin)
       if (cfg.windSway && cfg.preset !== 'ultra_low' && cfg.preset !== 'low') {
-        const sway = Math.sin(t * 1.45) * 0.012;
         for (let i = 0; i < this.mapGroup.children.length; i++) {
           const ch = this.mapGroup.children[i];
-          if (ch.isInstancedMesh && ch.geometry?.type === 'ConeGeometry') {
-            ch.rotation.z = sway;
-          }
           if (cfg.reflections && ch.isMesh && ch.material && ch.material.opacity && ch.material.opacity < 0.9 && ch.rotation.x < -1.4) {
             ch.material.roughness = 0.08 + Math.sin(t * 2.2) * 0.04;
           }

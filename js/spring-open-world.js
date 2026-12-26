@@ -1161,9 +1161,8 @@
       w.mesh.position.set(w.bx + Math.sin(t * 1.2 + w.ph) * 1.4, w.by + Math.sin(t * 2.4 + w.ph) * 0.7, w.bz + Math.cos(t * 1.1 + w.ph) * 1.4);
     }
     const sway = Math.sin(t * 1.35) * 0.011;
-    for (let i = 0; i < anim.swayInstanced.length; i++) {
-      anim.swayInstanced[i].rotation.z = sway;
-    }
+    // Note: Do not rotate InstancedMesh.rotation.z around (0,0,0) as it shifts distant canopies vertically!
+    void sway;
 
     if (anim.autoCycle && !h.bosses?.list?.some((b) => b.isSpringDlcBoss && b.alive && b.engaged && b.phase >= 2)) {
       anim.dayTime = (anim.dayTime + dt / 240) % 1;
